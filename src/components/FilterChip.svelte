@@ -17,9 +17,9 @@
   type="button"
   aria-pressed={active}
   {disabled}
-  class="inline-flex max-w-full items-center gap-1 truncate rounded-ui border px-2.5 text-[length:var(--text-whisper-lg)] leading-tight transition disabled:opacity-40 {active
-    ? 'border-[var(--text-primary)] bg-surface font-bold text-ink'
-    : 'border-line text-ink-soft hover:bg-surface hover:text-ink'} {className}"
+  class="inline-flex min-h-7 max-w-full items-center gap-1 truncate rounded-ui border px-2.5 text-whisper-lg leading-tight transition disabled:opacity-40 max-sm:min-h-11 touch:min-h-11 {active
+    ? 'border-ink bg-surface font-bold text-ink forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]'
+    : 'border-line-control text-ink-soft hover:bg-surface hover:text-ink'} {className}"
   on:click
   {...$$restProps}
 >

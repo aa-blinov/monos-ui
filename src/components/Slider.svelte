@@ -17,6 +17,7 @@
   export let hint = '';
   export let error = '';
   export let disabled = false;
+  export let name = '';
   export let showValue = true;
   export let format = null;
 
@@ -55,6 +56,7 @@
   <input
     id={fieldId}
     type="range"
+    name={name || undefined}
     {min}
     {max}
     {step}
@@ -82,6 +84,10 @@
     cursor: pointer;
     background: transparent;
   }
+  /* The filled part follows the thumb, which starts on the right in right-to-left text. */
+  .ui-slider:dir(rtl) {
+    --ui-slider-to: left;
+  }
   .ui-slider:disabled {
     cursor: not-allowed;
     opacity: 0.4;
@@ -90,7 +96,7 @@
     height: 4px;
     border-radius: var(--ui-radius);
     background: linear-gradient(
-      to right,
+      to var(--ui-slider-to, right),
       var(--ui-ink) 0,
       var(--ui-ink) var(--ui-slider-fill),
       var(--ui-surface-2) var(--ui-slider-fill),
@@ -103,7 +109,7 @@
     height: 16px;
     width: 16px;
     margin-top: -6px;
-    border: 2px solid var(--ui-canvas);
+    border: 2px solid var(--ui-bg);
     border-radius: 9999px;
     background: var(--ui-ink);
   }
@@ -120,7 +126,7 @@
   .ui-slider::-moz-range-thumb {
     height: 16px;
     width: 16px;
-    border: 2px solid var(--ui-canvas);
+    border: 2px solid var(--ui-bg);
     border-radius: 9999px;
     background: var(--ui-ink);
   }

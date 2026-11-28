@@ -29,7 +29,7 @@
   <h2 class="text-lg font-bold tracking-tight">Device profiles</h2>
   <p class="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
     Six profiles: desktop, laptop, tablet, iPhone, Android and watch. The two phones differ in the way their platforms
-    do: iOS centres the title over a 44px bar and keeps small tab labels, Android left-aligns it over a 56px bar, marks
+    do: iOS centres the title over a 44px bar and keeps small tab labels, Android start-aligns it over a 56px bar, marks
     the current tab with a pill and rounds the action. Put <code class="font-mono text-xs">data-profile</code> on an app
     root and the bars, rows and touch targets take that device's size;
     <code class="font-mono text-xs">DeviceFrame</code> shows a layout at the real screen size, scaled to fit.
@@ -45,32 +45,40 @@
         <ProfileDemo {profile} />
       </DeviceFrame>
     </div>
-    <dl class="space-y-4 text-sm lg:pt-2">
-      <div>
-        <dt class="text-whisper uppercase tracking-widest text-ink-faint">Screen</dt>
-        <dd class="mt-1">{spec.width} x {spec.height} px</dd>
-      </div>
-      <div>
-        <dt class="text-whisper uppercase tracking-widest text-ink-faint">Input</dt>
-        <dd class="mt-1">{spec.input}</dd>
-      </div>
-      <div>
-        <dt class="text-whisper uppercase tracking-widest text-ink-faint">Bar height</dt>
-        <dd class="mt-1">{spec.bar}</dd>
-      </div>
-      <div>
-        <dt class="text-whisper uppercase tracking-widest text-ink-faint">Touch target</dt>
-        <dd class="mt-1">{spec.touch}</dd>
-      </div>
-      <div>
-        <dt class="text-whisper uppercase tracking-widest text-ink-faint">Safe area</dt>
-        <dd class="mt-1">top {spec.safe.top}, bottom {spec.safe.bottom}</dd>
-      </div>
-      <pre class="overflow-x-auto rounded-ui border border-line bg-surface p-3 font-mono text-xs"><code
+    <div class="space-y-4 text-sm lg:pt-2">
+      <dl class="space-y-4">
+        <div>
+          <dt class="text-whisper uppercase tracking-widest text-ink-faint">Screen</dt>
+          <dd class="mt-1">{spec.width} x {spec.height} px</dd>
+        </div>
+        <div>
+          <dt class="text-whisper uppercase tracking-widest text-ink-faint">Input</dt>
+          <dd class="mt-1">{spec.input}</dd>
+        </div>
+        <div>
+          <dt class="text-whisper uppercase tracking-widest text-ink-faint">Bar height</dt>
+          <dd class="mt-1">{spec.bar}</dd>
+        </div>
+        <div>
+          <dt class="text-whisper uppercase tracking-widest text-ink-faint">Touch target</dt>
+          <dd class="mt-1">{spec.touch}</dd>
+        </div>
+        <div>
+          <dt class="text-whisper uppercase tracking-widest text-ink-faint">Safe area</dt>
+          <dd class="mt-1">top {spec.safe.top}, bottom {spec.safe.bottom}</dd>
+        </div>
+      </dl>
+      <!-- A block that scrolls sideways must take keyboard focus (WCAG 2.1.1). -->
+      <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
+      <pre
+        dir="ltr"
+        tabindex="0"
+        aria-label="Markup for the {profile} profile"
+        class="overflow-x-auto rounded-ui border border-line bg-surface p-3 font-mono text-xs"><code
           >&lt;div data-profile="{profile}"&gt;
   ...
 &lt;/div&gt;</code
         ></pre>
-    </dl>
+    </div>
   </div>
 </section>

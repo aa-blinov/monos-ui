@@ -27,7 +27,7 @@
   for={fieldId}
   class="group inline-flex min-h-6 select-none items-center gap-2.5 {disabled
     ? 'cursor-not-allowed opacity-50'
-    : 'cursor-pointer'} max-sm:min-h-11 {className}"
+    : 'cursor-pointer'} max-sm:min-h-11 touch:min-h-11 {className}"
 >
   <span class="relative inline-flex h-4 w-4 items-center justify-center">
     <input
@@ -37,12 +37,12 @@
       aria-label={ariaLabel || undefined}
       bind:checked
       {disabled}
-      class="peer absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none rounded-ui border border-line bg-canvas transition-colors duration-fast checked:border-ink checked:bg-ink group-hover:border-line-strong disabled:cursor-not-allowed"
+      class="peer absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none rounded-ui border border-line-control bg-canvas transition-colors duration-fast checked:border-ink checked:bg-ink forced-colors:checked:border-[Highlight] forced-colors:checked:bg-[Highlight] group-hover:border-ink-faint disabled:cursor-not-allowed"
       on:change
     />
     {#if indeterminate}
       <svg
-        class="pointer-events-none absolute inset-0 m-auto h-3 w-3 text-canvas"
+        class="pointer-events-none absolute inset-0 m-auto h-3 w-3 text-canvas forced-colors:text-[HighlightText]"
         viewBox="0 0 24 24"
         fill="none"
         aria-hidden="true"
@@ -51,7 +51,7 @@
       </svg>
     {:else}
       <svg
-        class="pointer-events-none absolute inset-0 m-auto h-3 w-3 text-canvas opacity-0 peer-checked:opacity-100"
+        class="pointer-events-none absolute inset-0 m-auto h-3 w-3 text-canvas opacity-0 peer-checked:opacity-100 forced-colors:text-[HighlightText]"
         viewBox="0 0 24 24"
         fill="none"
         aria-hidden="true"

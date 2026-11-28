@@ -13,7 +13,18 @@
  * modifier is not available on them; use `color-mix()` for a translucent
  * surface, exactly as the kit's own components do.
  */
+import plugin from 'tailwindcss/plugin';
+
 export default {
+  // Width says nothing about the finger: a 1024px tablet is touch, a narrow
+  // desktop window is not. `touch:` follows the pointer, so a control can be
+  // dense under a mouse and 44px under a finger at any width. It is a variant,
+  // not a screen: one object in `screens` switches off every `max-*` variant.
+  plugins: [
+    plugin(({ addVariant }) => {
+      addVariant('touch', '@media (pointer: coarse)');
+    }),
+  ],
   theme: {
     extend: {
       colors: {
@@ -29,6 +40,7 @@ export default {
         line: {
           DEFAULT: 'var(--ui-line)',
           strong: 'var(--ui-line-strong)',
+          control: 'var(--ui-line-control)',
         },
         accent: 'var(--ui-accent)',
         danger: 'var(--ui-danger)',
@@ -40,6 +52,8 @@ export default {
         'warning-text': 'var(--ui-warning-text)',
         'success-text': 'var(--ui-success-text)',
         'info-text': 'var(--ui-info-text)',
+        scrim: 'var(--ui-scrim)',
+        media: 'var(--ui-media)',
       },
       borderRadius: {
         ui: 'var(--ui-radius)',
@@ -70,6 +84,14 @@ export default {
       transitionDuration: {
         fast: 'var(--ui-duration-fast)',
         base: 'var(--ui-duration-base)',
+        exit: 'var(--ui-duration-exit)',
+      },
+      // New names, not Tailwind's own: a preset applies to the host's whole app,
+      // and redefining `ease-out` or the default curve would retime its motion.
+      transitionTimingFunction: {
+        'ui-out': 'var(--ui-ease-out)',
+        'ui-in': 'var(--ui-ease-in)',
+        'ui-in-out': 'var(--ui-ease-in-out)',
       },
       height: {
         bar: 'var(--ui-bar-height)',

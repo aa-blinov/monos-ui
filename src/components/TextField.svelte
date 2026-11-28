@@ -54,8 +54,8 @@
 
   $: shape =
     variant === 'boxed'
-      ? `rounded-ui border bg-surface px-3 ${error ? 'border-danger focus:border-danger' : 'border-line focus:border-ink-soft'}`
-      : `border-b bg-transparent px-1 ${error ? 'border-danger focus:border-danger' : 'border-line focus:border-ink-soft'}`;
+      ? `rounded-ui border bg-surface px-3 ${error ? 'border-danger focus:border-danger focus:shadow-[0_0_0_1px_var(--ui-danger)]' : 'border-line-control focus:border-ink focus:shadow-[0_0_0_1px_var(--ui-ink)]'}`
+      : `border-b bg-transparent px-1 ${error ? 'border-danger focus:border-danger focus:shadow-[0_1px_0_0_var(--ui-danger)]' : 'border-line-control focus:border-ink focus:shadow-[0_1px_0_0_var(--ui-ink)]'}`;
 </script>
 
 <div class={className}>
@@ -75,7 +75,7 @@
     aria-describedby={describedBy}
     class="w-full text-ink outline-none transition-colors duration-fast placeholder:text-ink-faint disabled:cursor-not-allowed disabled:opacity-50 {sizes[
       size
-    ] || sizes.md} max-sm:h-11 {shape}"
+    ] || sizes.md} max-sm:h-11 touch:h-11 {shape}"
     on:input={onInput}
     on:change={(event) => forward('change', event)}
     on:keydown={(event) => forward('keydown', event)}

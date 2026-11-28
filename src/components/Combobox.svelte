@@ -8,6 +8,7 @@
    * query; the input is the combobox, the popup is a listbox, and the active
    * option is named by `aria-activedescendant`.
    */
+  import { pop } from '../motion.js';
   import { createEventDispatcher, tick } from 'svelte';
 
   export let value = '';
@@ -19,6 +20,7 @@
   export let hint = '';
   export let error = '';
   export let disabled = false;
+  export let name = '';
   export let id = '';
 
   let className = '';
@@ -143,12 +145,15 @@
     return `${fieldId}-option-${index}`;
   }
 
-  function optionClass(option, index) {
+  // Reactive, so the highlight follows the arrow keys: a plain function would be read once per option.
+  $: optionClass = (option, index) => {
     const active = index === highlighted;
-    return `flex min-h-8 w-full items-center justify-between gap-2 rounded-ui px-2.5 text-left text-sm outline-none transition-colors duration-fast max-sm:min-h-11 ${
-      active ? 'bg-surface text-ink' : 'text-ink-soft'
+    return `flex min-h-8 w-full items-center justify-between gap-2 rounded-ui px-2.5 text-start text-sm outline-none transition-colors duration-fast max-sm:min-h-11 touch:min-h-11 ${
+      active
+        ? 'bg-surface text-ink forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]'
+        : 'text-ink-soft'
     } ${option.disabled ? 'cursor-not-allowed opacity-30' : 'cursor-pointer hover:bg-surface hover:text-ink'}`;
-  }
+  };
 </script>
 
 <svelte:window on:pointerdown={onWindowPointerDown} />
@@ -175,9 +180,9 @@
       {disabled}
       value={display}
       placeholder={placeholderText}
-      class="h-9 w-full border-b bg-transparent px-1 pr-8 text-sm text-ink outline-none transition-colors duration-fast placeholder:text-ink-faint focus:border-ink-soft disabled:cursor-not-allowed disabled:opacity-50 max-sm:h-11 {error
+      class="h-9 w-full border-b bg-transparent px-1 pe-8 text-sm text-ink outline-none transition-colors duration-fast placeholder:text-ink-faint focus:border-ink focus:shadow-[0_1px_0_0_var(--ui-ink)] disabled:cursor-not-allowed disabled:opacity-50 max-sm:h-11 touch:h-11 {error
         ? 'border-danger'
-        : 'border-line'}"
+        : 'border-line-control'}"
       on:focus={() => {
         if (!open) void openList();
       }}
@@ -188,7 +193,7 @@
       <button
         type="button"
         aria-label={clearLabel}
-        class="absolute right-0 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-ui text-ink-faint transition-colors duration-fast hover:text-ink max-sm:h-11 max-sm:w-11"
+        class="absolute end-0 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-ui text-ink-faint transition-colors duration-fast hover:text-ink max-sm:h-11 touch:h-11 max-sm:w-11 touch:w-11"
         on:click={clear}
       >
         <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -200,9 +205,11 @@
     {#if open}
       <div
         id={listId}
+        in:pop
+        out:pop
         role="listbox"
         aria-labelledby={label ? labelId : undefined}
-        class="absolute left-0 right-0 top-full z-menu mt-1 max-h-64 overflow-y-auto rounded-ui border border-line bg-canvas p-1 shadow-overlay"
+        class="absolute start-0 end-0 top-full z-menu mt-1 max-h-64 overflow-y-auto rounded-ui border border-line bg-canvas p-1 shadow-overlay"
       >
         {#each filtered as option, index}
           <button
@@ -241,3 +248,7 @@
     <p id={hintId} class="mt-1.5 text-xs text-ink-faint">{hint}</p>
   {/if}
 </div>
+
+<!-- A hidden field carries the value into a native form and SvelteKit form actions,
+     which never see the custom control itself. -->
+{#if name}<input type="hidden" {name} value={value ?? ''} {disabled} />{/if}

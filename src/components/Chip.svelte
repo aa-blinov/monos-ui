@@ -35,7 +35,7 @@
     <button
       type="button"
       aria-label={removeLabel}
-      class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-ui text-current max-sm:h-6 max-sm:w-6 transition-opacity duration-fast hover:opacity-60"
+      class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-ui text-current max-sm:h-6 touch:h-6 max-sm:w-6 touch:w-6 transition-opacity duration-fast hover:opacity-60"
       on:click={() => dispatch('remove')}
     >
       <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" aria-hidden="true">

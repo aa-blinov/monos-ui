@@ -31,10 +31,12 @@
 </script>
 
 <div bind:clientWidth={available} class="w-full {className}" role="group" aria-label={label || spec.name}>
-  <div class="mx-auto" style="width: {outerWidth * scale}px; height: {outerHeight * scale}px;">
+  <div class="relative mx-auto" style="width: {outerWidth * scale}px; height: {outerHeight * scale}px;">
+    <!-- Pinned to the physical corner the scale grows from: in right-to-left text a
+         wide block would otherwise overflow to the left and leave the page. -->
     <div
-      class="relative"
-      style="width: {outerWidth}px; height: {outerHeight}px; transform: scale({scale}); transform-origin: top left;"
+      class="absolute top-0"
+      style="left: 0; width: {outerWidth}px; height: {outerHeight}px; transform: scale({scale}); transform-origin: top left;"
     >
       <div
         class="absolute left-0 top-0 border-2 border-line-strong bg-surface shadow-lift"

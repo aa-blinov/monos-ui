@@ -34,20 +34,25 @@
   aria-valuemin="0"
   aria-valuemax={max}
   aria-valuenow={indeterminate ? undefined : clamped}
-  class="relative w-full overflow-hidden rounded-ui bg-surface-2 {sizes[size] || sizes.md} {className}"
+  class="relative w-full overflow-hidden rounded-ui bg-surface-2 forced-colors:border forced-colors:border-[CanvasText] {sizes[
+    size
+  ] || sizes.md} {className}"
 >
   {#if indeterminate}
-    <span class="ui-progress-indeterminate {tones[tone] || tones.accent}"></span>
-    <span class="ui-progress-indeterminate ui-progress-delay {tones[tone] || tones.accent}"></span>
+    <span class="ui-progress-indeterminate {tones[tone] || tones.accent} forced-colors:bg-[Highlight]"></span>
+    <span class="ui-progress-indeterminate ui-progress-delay {tones[tone] || tones.accent} forced-colors:bg-[Highlight]"
+    ></span>
   {:else}
-    <span class="block h-full rounded-ui {tones[tone] || tones.accent} ui-progress-fill" style={`width: ${percent}%`}
+    <span
+      class="block h-full rounded-ui {tones[tone] || tones.accent} ui-progress-fill forced-colors:bg-[Highlight]"
+      style={`width: ${percent}%`}
     ></span>
   {/if}
 </div>
 
 <style>
   .ui-progress-fill {
-    transition: width 200ms ease;
+    transition: width var(--ui-duration-base) var(--ui-ease-out);
   }
   .ui-progress-indeterminate {
     position: absolute;

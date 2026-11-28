@@ -37,14 +37,14 @@
       {#if collapsible}
         <button
           type="button"
-          class="flex min-w-0 flex-1 items-center gap-1 rounded-ui text-left text-whisper font-bold uppercase tracking-widest text-ink-faint transition-colors duration-fast hover:text-ink"
+          class="flex min-w-0 flex-1 items-center gap-1 rounded-ui text-start text-whisper font-bold uppercase tracking-widest text-ink-faint transition-colors duration-fast hover:text-ink"
           aria-expanded={open}
           aria-controls={bodyId}
           data-testid={toggleTestid || undefined}
           on:click={toggle}
         >
           <svg
-            class="h-3 w-3 shrink-0 transition-transform {open ? 'rotate-90' : ''}"
+            class="h-3 w-3 shrink-0 transition-transform {open ? 'rotate-90' : 'rtl:-scale-x-100'}"
             viewBox="0 0 24 24"
             fill="none"
             aria-hidden="true"

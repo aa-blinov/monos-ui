@@ -44,7 +44,7 @@
         <span
           class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold {index ===
           current
-            ? 'border-ink bg-ink text-canvas'
+            ? 'border-ink bg-ink text-canvas forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]'
             : index < current
               ? 'border-ink text-ink'
               : 'border-line text-ink-faint'}"
@@ -72,7 +72,7 @@
         {#if clickable}
           <button
             type="button"
-            class="flex min-h-6 max-w-full items-center text-left text-sm font-bold transition-colors max-sm:min-h-11 duration-fast disabled:cursor-not-allowed {index ===
+            class="flex min-h-6 max-w-full items-center text-start text-sm font-bold transition-colors max-sm:min-h-11 touch:min-h-11 duration-fast disabled:cursor-not-allowed {index ===
             current
               ? 'text-ink'
               : 'text-ink-soft hover:text-ink'}"

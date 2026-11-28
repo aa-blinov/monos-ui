@@ -23,10 +23,10 @@
   tabindex={href && disabled ? -1 : undefined}
   aria-current={active ? 'page' : undefined}
   role={href ? 'link' : 'button'}
-  class="group flex min-h-8 w-full min-w-0 items-center gap-2 rounded-ui px-2 text-left text-sm transition-colors duration-fast max-sm:min-h-11 {active
+  class="group flex min-h-8 w-full min-w-0 items-center gap-2 rounded-ui px-2 text-start text-sm transition-colors duration-fast max-sm:min-h-11 touch:min-h-11 {active
     ? 'bg-surface font-bold text-ink'
     : 'text-ink-soft hover:bg-surface hover:text-ink'} {disabled ? 'cursor-not-allowed opacity-40' : ''} {className}"
-  style="padding-left: calc(0.5rem + {depth} * 0.875rem); {style}"
+  style="padding-inline-start: calc(0.5rem + {depth} * 0.875rem); {style}"
   on:click
   on:contextmenu
   on:keydown

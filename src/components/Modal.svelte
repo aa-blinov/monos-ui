@@ -1,8 +1,5 @@
 <script context="module">
   let counter = 0;
-  // Only the top dialog answers Escape or holds Tab: a confirmation over a panel
-  // closes alone and focus never leaks to the dialog underneath.
-  const openStack = [];
 </script>
 
 <script>
@@ -13,6 +10,9 @@
    * `open` is bindable; `close` is dispatched. `footer` is a slot, so the
    * actions stay the product's words.
    */
+  import { fade, rise } from '../motion.js';
+  import { closeOverlay, isTopModal, isTopOverlay, openOverlay } from '../overlay-stack.js';
+  import { lockScroll, unlockScroll } from '../scroll-lock.js';
   import { createEventDispatcher, onDestroy, tick } from 'svelte';
   import IconButton from './IconButton.svelte';
 
@@ -49,26 +49,6 @@
     xl: 'max-w-2xl',
   };
 
-  // Scroll locking is shared: two modals may be open during a transition, and
-  // the page must stay locked until the last one closes.
-  let locks = 0;
-  let previousOverflow = '';
-
-  function lockScroll() {
-    if (typeof document === 'undefined') return;
-    if (locks === 0) {
-      previousOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-    }
-    locks += 1;
-  }
-
-  function unlockScroll() {
-    if (typeof document === 'undefined') return;
-    locks = Math.max(0, locks - 1);
-    if (locks === 0) document.body.style.overflow = previousOverflow;
-  }
-
   function focusables() {
     if (!panel) return [];
     return [
@@ -96,12 +76,12 @@
 
   $: if (open && !wasOpen) {
     wasOpen = true;
-    openStack.push(token);
+    openOverlay(token, { modal: true });
     void activate();
   }
   $: if (!open && wasOpen) {
     wasOpen = false;
-    openStack.splice(openStack.indexOf(token), 1);
+    closeOverlay(token);
     deactivate();
   }
 
@@ -114,7 +94,7 @@
   onDestroy(() => {
     if (!wasOpen) return;
     wasOpen = false;
-    openStack.splice(openStack.indexOf(token), 1);
+    closeOverlay(token);
     deactivate();
   });
 
@@ -124,13 +104,14 @@
   }
 
   function onKeydown(event) {
-    if (!open || openStack[openStack.length - 1] !== token) return;
+    if (!open) return;
     if (event.key === 'Escape' && closeOnEscape) {
+      if (!isTopOverlay(token)) return;
       event.preventDefault();
       requestClose();
       return;
     }
-    if (event.key !== 'Tab') return;
+    if (event.key !== 'Tab' || !isTopModal(token)) return;
     const all = focusables();
     if (!all.length) {
       event.preventDefault();
@@ -153,19 +134,24 @@
 
 {#if open}
   <div class="fixed inset-0 z-modal flex items-center justify-center p-4">
-    {#if closeOnBackdrop}
-      <button
-        type="button"
-        tabindex="-1"
-        aria-label={closeLabel}
-        class="absolute inset-0 h-full w-full cursor-default bg-black/20 backdrop-blur-sm"
-        on:click={requestClose}
-      ></button>
-    {:else}
-      <div class="absolute inset-0 h-full w-full bg-black/20 backdrop-blur-sm" aria-hidden="true"></div>
-    {/if}
+    <!-- The fade sits on a wrapper in the open block, so it runs as a local transition. -->
+    <div class="absolute inset-0" in:fade out:fade>
+      {#if closeOnBackdrop}
+        <button
+          type="button"
+          tabindex="-1"
+          aria-label={closeLabel}
+          class="absolute inset-0 h-full w-full cursor-default bg-scrim backdrop-blur-sm"
+          on:click={requestClose}
+        ></button>
+      {:else}
+        <div class="absolute inset-0 h-full w-full bg-scrim backdrop-blur-sm" aria-hidden="true"></div>
+      {/if}
+    </div>
     <section
       bind:this={panel}
+      in:rise
+      out:rise
       {role}
       aria-modal="true"
       aria-labelledby={title ? titleId : undefined}
@@ -180,7 +166,7 @@
           variant="ghost"
           size="sm"
           tooltipText=""
-          class="absolute right-3 top-3"
+          class="absolute end-3 top-3"
           on:click={requestClose}
         >
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -190,7 +176,7 @@
       {/if}
 
       {#if title}
-        <h2 id={titleId} class="pr-10 {titleClass}">{title}</h2>
+        <h2 id={titleId} class="pe-10 {titleClass}">{title}</h2>
       {/if}
       {#if description}
         <p id={descriptionId} class={descriptionClass}>{description}</p>

@@ -35,3 +35,39 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run build:gallery
+      # Svelte 5 is not a dependency; it is installed beside the project only to
+      # compile the components, so a Svelte 5 app keeps working with the kit.
+      - name: Compile the components with Svelte 5
+        run: |
+          npm install --no-save --prefix .svelte5 svelte@5
+          node scripts/check-svelte5.js .svelte5
+
+  audit:
+    name: Gallery in real browsers
+    # Pinned with Playwright: its system packages are listed per Ubuntu release,
+    # and 1.49 does not know the ones a newer ubuntu-latest ships.
+    runs-on: ubuntu-24.04
+    needs: kit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:gallery
+      # Playwright and axe-core run the audit and are not dependencies of the
+      # kit; pinned here so a release of either cannot change the result.
+      - name: Install the audit tools
+        run: |
+          npm install --no-save --prefix .audit playwright@1.49.1 axe-core@4.10.2
+          .audit/node_modules/.bin/playwright install --with-deps chromium firefox webkit
+      - name: Audit the gallery
+        run: node scripts/audit-gallery.js --prefix .audit --browsers chromium,firefox,webkit
+      - name: Keep the section pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gallery-pictures
+          path: audit/
+          retention-days: 14

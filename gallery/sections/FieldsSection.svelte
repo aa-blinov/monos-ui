@@ -2,6 +2,7 @@
   import {
     Checkbox,
     FieldControl,
+    NumberField,
     RadioGroup,
     SearchField,
     SelectField,
@@ -18,6 +19,10 @@
   let switchOn = true;
   let radio = 'board';
   let nativeName = 'A native field';
+  let fontSize = 16;
+  let opacity = 0.8;
+  let copies = 2;
+  let budget = 1250;
 
   const radioOptions = [
     { value: 'board', label: 'Board', description: 'Cards with a tint and a date' },
@@ -64,6 +69,29 @@
       orientation="horizontal"
       class="max-sm:flex-col max-sm:gap-y-3"
       options={radioOptions}
+    />
+  </div>
+  <p class="mt-8 text-whisper uppercase tracking-widest text-ink-faint">Numbers</p>
+  <div class="mt-2 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <NumberField
+      label="Font size"
+      variant="boxed"
+      bind:value={fontSize}
+      min={8}
+      max={72}
+      unit="px"
+      hint="Hold a button to repeat"
+    />
+    <NumberField label="Opacity" variant="boxed" bind:value={opacity} min={0} max={1} step={0.05} />
+    <NumberField label="Copies" bind:value={copies} min={1} max={10} />
+    <NumberField
+      variant="boxed"
+      label="Budget"
+      bind:value={budget}
+      min={0}
+      step={50}
+      format={{ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }}
+      error={budget > 2000 ? 'Over the limit of 2000' : ''}
     />
   </div>
 </section>

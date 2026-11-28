@@ -37,7 +37,7 @@
     <button
       type="button"
       aria-label={dismissLabel}
-      class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-ui text-ink-soft transition-colors duration-fast hover:text-ink max-sm:h-11 max-sm:w-11"
+      class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-ui text-ink-soft transition-colors duration-fast hover:text-ink max-sm:h-11 touch:h-11 max-sm:w-11 touch:w-11"
       on:click={() => dispatch('dismiss')}
     >
       <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">

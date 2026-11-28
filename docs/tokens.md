@@ -12,31 +12,32 @@ src/tailwind-preset.js    the same names as Tailwind utilities
 
 Every theme/mode pair sets all of them. Components never name a palette colour.
 
-| Token               | Tailwind             | Role                                               |
-| ------------------- | -------------------- | -------------------------------------------------- |
-| `--ui-bg`           | `bg-canvas`          | the page                                           |
-| `--ui-surface`      | `bg-surface`         | a card, a panel, a hovered row                     |
-| `--ui-surface-2`    | `bg-surface-2`       | a deeper layer: track, pressed state               |
-| `--ui-ink`          | `text-ink`           | readable text                                      |
-| `--ui-ink-soft`     | `text-ink-soft`      | supporting text                                    |
-| `--ui-ink-faint`    | `text-ink-faint`     | metadata, hints                                    |
-| `--ui-ink-muted`    | `text-ink-muted`     | decoration, disabled, placeholders; not a sentence |
-| `--ui-line`         | `border-line`        | every hairline                                     |
-| `--ui-line-strong`  | `border-line-strong` | hover and focus borders (derived)                  |
-| `--ui-accent`       | `bg-accent`          | selection, dots and fills                          |
-| `--ui-danger`       | `bg-danger`          | destructive fills and dots                         |
-| `--ui-warning`      | `bg-warning`         | attention dots and fills                           |
-| `--ui-success`      | `bg-success`         | done dots and fills                                |
-| `--ui-info`         | `bg-info`            | information dots and fills                         |
-| `--ui-accent-text`  | `text-accent-text`   | the accent as a word, AA on bg and surface         |
-| `--ui-danger-text`  | `text-danger-text`   | the destructive word, AA on bg and surface         |
-| `--ui-warning-text` | `text-warning-text`  | the attention word, AA on bg and surface           |
-| `--ui-success-text` | `text-success-text`  | the done word, AA on bg and surface                |
-| `--ui-info-text`    | `text-info-text`     | the information word, AA on bg and surface         |
-| `--ui-focus`        | —                    | 2px focus line (derived)                           |
-| `--ui-selection`    | —                    | text selection (derived)                           |
+| Token               | Tailwind              | Role                                                  |
+| ------------------- | --------------------- | ----------------------------------------------------- |
+| `--ui-bg`           | `bg-canvas`           | the page                                              |
+| `--ui-surface`      | `bg-surface`          | a card, a panel, a hovered row                        |
+| `--ui-surface-2`    | `bg-surface-2`        | a deeper layer: track, pressed state                  |
+| `--ui-ink`          | `text-ink`            | readable text                                         |
+| `--ui-ink-soft`     | `text-ink-soft`       | supporting text                                       |
+| `--ui-ink-faint`    | `text-ink-faint`      | metadata, hints                                       |
+| `--ui-ink-muted`    | `text-ink-muted`      | decoration, disabled, placeholders; not a sentence    |
+| `--ui-line`         | `border-line`         | every hairline                                        |
+| `--ui-line-strong`  | `border-line-strong`  | hover and focus borders (derived)                     |
+| `--ui-line-control` | `border-line-control` | the edge of a control, 3:1 in every theme (derived)   |
+| `--ui-accent`       | `bg-accent`           | selection, dots and fills                             |
+| `--ui-danger`       | `bg-danger`           | destructive fills and dots                            |
+| `--ui-warning`      | `bg-warning`          | attention dots and fills                              |
+| `--ui-success`      | `bg-success`          | done dots and fills                                   |
+| `--ui-info`         | `bg-info`             | information dots and fills                            |
+| `--ui-accent-text`  | `text-accent-text`    | the accent as a word, AA on bg, surface and surface-2 |
+| `--ui-danger-text`  | `text-danger-text`    | the destructive word, AA on bg, surface and surface-2 |
+| `--ui-warning-text` | `text-warning-text`   | the attention word, AA on bg and surface              |
+| `--ui-success-text` | `text-success-text`   | the done word, AA on bg and surface                   |
+| `--ui-info-text`    | `text-info-text`      | the information word, AA on bg, surface and surface-2 |
+| `--ui-focus`        | —                     | 2px focus line (derived)                              |
+| `--ui-selection`    | —                     | text selection (derived)                              |
 
-Derived tokens are `color-mix()` over `--ui-ink` / `--ui-ink-soft` / `--ui-accent`; a theme does not set them. The `*-text` status roles are generated from the signal by darkening it on a light theme (or lightening it on a dark one) until the word clears AA on both `--ui-bg` and `--ui-surface`; the hue stays.
+Derived tokens are `color-mix()` over `--ui-ink` / `--ui-ink-soft` / `--ui-accent`; a theme does not set them. The `*-text` status roles are generated from the signal by darkening it on a light theme (or lightening it on a dark one) until the word clears AA on `--ui-bg`, `--ui-surface` and `--ui-surface-2`; the hue stays.
 
 ## Typography
 
@@ -102,6 +103,11 @@ The insets are 0 off a phone. A page needs `viewport-fit=cover` in its viewport 
 | `--ui-shadow-overlay` | 0 25px 50px -12px rgb(0 0 0 / 0.25) | `shadow-overlay` |
 | `--ui-duration-fast`  | 150ms                               | `duration-fast`  |
 | `--ui-duration-base`  | 200ms                               | `duration-base`  |
+| `--ui-duration-exit`  | 110ms                               | `duration-exit`  |
+| `--ui-ease-out`       | `cubic-bezier(0.16, 1, 0.3, 1)`     | `ease-ui-out`    |
+| `--ui-ease-in`        | `cubic-bezier(0.4, 0, 1, 1)`        | `ease-ui-in`     |
+| `--ui-ease-in-out`    | `cubic-bezier(0.65, 0, 0.35, 1)`    | `ease-ui-in-out` |
+| `--ui-scrim`          | `rgb(0 0 0 / 0.2)`                  | `bg-scrim`       |
 | `--ui-z-menu`         | 40                                  | `z-menu`         |
 | `--ui-z-modal`        | 50                                  | `z-modal`        |
 | `--ui-z-tooltip`      | 60                                  | `z-tooltip`      |
@@ -118,6 +124,16 @@ The insets are 0 off a phone. A page needs `viewport-fit=cover` in its viewport 
 | `catppuccin` | Catppuccin        |
 
 Solarized's ink is walked slightly darker/lighter than the upstream ramp so body text clears AA on its second surface; the test records the reason.
+
+## Modes
+
+| `data-mode` | Palette                                                                |
+| ----------- | ---------------------------------------------------------------------- |
+| `light`     | the theme's light palette (the default)                                |
+| `dark`      | the theme's dark palette                                               |
+| `system`    | light, or dark while the system asks for dark (`prefers-color-scheme`) |
+
+`system` needs no script in the host. `src/theme-css.js` writes a light block for `[data-theme="…"][data-mode="system"]` (and for `:root[data-mode="system"]:not([data-theme])`, which is Gruvbox) and repeats the dark values inside `@media (prefers-color-scheme: dark)`, so the page follows a change of the system setting while it is open. Each block also sets `color-scheme`, so native scrollbars and form parts follow the same mode. A host that offers a light, dark and automatic choice writes the choice to `data-mode` and nothing else.
 
 ## Rules
 
@@ -141,4 +157,6 @@ the same row line up:
 `Button`, `IconButton`, `TextField`, `SelectField`, `Select`, `SegmentedControl`
 and `SearchField` use this scale. Width is the host's: fields and selects are
 full-width by default, `SegmentedControl` takes `full`, and `IconButton` is a
-square. On a phone the touch rule lifts the controls to 44px.
+square. Under 640px (`max-sm:`) and under any finger (`touch:`, the preset's variant for `@media (pointer: coarse)`, which a tablet matches at any width) the controls are 44px. The preset adds its curves under new names (`ease-ui-*`) and leaves Tailwind's own `ease-*` and default curve to the host, because a preset applies to the host's whole app.
+
+Under `prefers-reduced-motion: reduce` the three durations are `0ms`.

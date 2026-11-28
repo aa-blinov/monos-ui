@@ -30,14 +30,15 @@
   };
 
   const variants = {
-    outline: 'border border-line text-ink-soft hover:border-line-strong hover:text-ink',
+    outline: 'border border-line-control text-ink-soft hover:border-ink-faint hover:text-ink',
     ghost: 'text-ink-soft hover:bg-surface hover:text-ink',
   };
 
   $: base = bare
     ? 'inline-flex items-center justify-center rounded-ui transition-colors duration-fast disabled:cursor-not-allowed disabled:opacity-30'
-    : 'inline-flex items-center justify-center rounded-ui transition-colors duration-fast disabled:cursor-not-allowed disabled:opacity-30 max-sm:h-11 max-sm:w-11';
-  $: active = !bare && pressed ? 'bg-surface text-ink' : '';
+    : 'inline-flex items-center justify-center rounded-ui transition-colors duration-fast disabled:cursor-not-allowed disabled:opacity-30 max-sm:h-11 touch:h-11 max-sm:w-11 touch:w-11';
+  $: active =
+    !bare && pressed ? 'bg-surface text-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]' : '';
 </script>
 
 <button

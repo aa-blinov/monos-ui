@@ -1,10 +1,12 @@
 # Components
 
-Every component is a Svelte 4 component. Labels are props or slots; there are no locale files, stores or API calls in the kit.
+Every component is a Svelte 4 component; in a Svelte 5 app it runs in legacy mode, with events through `on:` and slots through `slot=` and `let:`. Labels are props or slots; there are no locale files, stores or API calls in the kit.
+
+A control whose value is not a native input takes `name` and renders hidden inputs, so its value is sent with a native form and reaches a SvelteKit form action. The entries below say what each one sends.
 
 ## Button
 
-Text-only action. No filled or outlined variant: the word is the button.
+A ranked action. `primary` is an ink fill and `danger` a danger fill, one per view; `secondary` is framed with `--ui-line-control`; `text` and `quiet` are words with a hover plate, for lower actions and actions inside a sentence. A filled button keeps its fill on hover (a halo) and press (it sinks to 98%), so its text stays above AA.
 
 | Prop       | Type                                              | Default   | Notes                                        |
 | ---------- | ------------------------------------------------- | --------- | -------------------------------------------- |
@@ -19,6 +21,8 @@ Text-only action. No filled or outlined variant: the word is the button.
 
 Slots: default, `icon`, `trailing`. Event: `click`.
 
+Also `loadingLabel` (`'Working'`), the name of the spinner a busy button shows. A busy button is `aria-disabled`, keeps focus and ignores clicks; it is not `disabled`. In Windows high contrast a filled button takes the system highlight and a word button draws a transparent border, so the rank survives.
+
 ## IconButton
 
 | Prop          | Type               | Default     | Notes                                |
@@ -32,6 +36,8 @@ Slots: default, `icon`, `trailing`. Event: `click`.
 | `class`       | string             | `''`        |                                      |
 
 Slot: default (the icon). Event: `click`.
+
+Also `type` (`'button'`) and `bare` (no size, frame or touch padding, for a host that draws its own). The outline variant reads `--ui-line-control`.
 
 ## TextField
 
@@ -52,6 +58,8 @@ Events: `input`, `change`, `keydown`, `focus`, `blur`.
 ## TextArea
 
 Same label, hint, error, `variant`, `disabled`, `required` and `class` props as TextField, plus `rows` (4), `name`, `placeholder`, `id`, `value` (bindable). Events: `input`, `change`, `keydown`, `focus`, `blur`.
+
+Also `label`, `hint` and `error`, as on `TextField`.
 
 ## ChatPanel
 
@@ -103,7 +111,10 @@ A themed single choice: the trigger shows the current label, the popup is drawn 
 | `placeholder` | string                           | `Select`        |
 | `size`        | `sm \| md \| lg`                 | `md`            |
 | `disabled`    | boolean                          | `false`         |
+| `name`        | string                           | `''`            |
 | `class`       | string                           | `''`            |
+
+With `name`, a hidden input sends the value with a form.
 
 Event: `change` with `{ value, option }`. The trigger opens with Enter/Space or ArrowDown/ArrowUp; arrows, Home and End move; Enter chooses; Escape closes and returns focus; an outside click closes. The list is a `role="listbox"` with `role="option"` rows and `aria-selected`.
 
@@ -120,6 +131,8 @@ Event: `change` with `{ value, option }`. The trigger opens with Enter/Space or 
 
 Events: `change`, `focus`, `blur`.
 
+Also `id`, `name`, `disabled` and `required`.
+
 ## SearchField
 
 | Prop          | Type             | Default         |
@@ -134,6 +147,8 @@ Events: `change`, `focus`, `blur`.
 
 Events: `input`, `clear`, `keydown`, `focus`, `blur`. Escape clears a non-empty value and stops there.
 
+Also `clearable`, `clearOnEscape` and `inputEl` (the native input, for focus).
+
 ## Checkbox
 
 `checked` (bindable), `indeterminate`, `disabled`, `id`, `ariaLabel`, `class`. Slot: label. Event: `change`. `ariaLabel` names a box that has no visible label, as in a table.
@@ -142,7 +157,7 @@ The row is 24px; on a touch screen it is 44px.
 
 ## Switch
 
-`checked` (bindable), `disabled`, `class`. Slot: label. Event: `change` with the new boolean. Renders `<button role="switch" aria-checked>`.
+`checked` (bindable), `disabled`, `name`, `formValue` (`'on'`), `class`. Slot: label. Event: `change` with the new boolean. Renders `<button role="switch" aria-checked>`. With `name`, a hidden input sends `formValue` only while the switch is on, the way a checkbox submits.
 
 ## FilterChip
 
@@ -172,6 +187,8 @@ Every card has `rounded-ui`, a 1px `line` border and `shadow-rest`. `interactive
 
 Do not nest another control inside an interactive card.
 
+Also `bare` (no padding or frame, for a host that draws its own surface).
+
 ## Menu
 
 | Prop        | Type                                                         | Default  |
@@ -198,6 +215,8 @@ Slot `trigger` receives:
 Without a trigger slot the menu draws a quiet button with `label`. Keyboard: the trigger opens with Enter/Space; ArrowUp/Down, Home/End move; Escape closes and returns focus; Tab closes. An outside pointerdown closes.
 
 `icon` is a Svelte component (for example a Lucide icon); it is rendered with `size={16}`, `strokeWidth="1.7"`.
+
+Also `open` (bindable), so a host can open or close the menu itself.
 
 ## Modal
 
@@ -228,6 +247,8 @@ On open it focuses the dialog, locks page scroll, traps Tab and returns focus on
 ## SegmentedControl
 
 `options` (`{ value, label?, disabled? }[]`), `value` (bindable), `label`, `size` (`sm | md`), `disabled`, `class`. Event: `change`. Renders a group of buttons with `aria-pressed`.
+
+Also `full` (the control fills its row). The chosen plate glides between segments.
 
 ## EmptyState
 
@@ -276,6 +297,8 @@ Event: `change` with the new id. One tab is in the tab order; ArrowLeft/ArrowRig
 </Tabs>
 ```
 
+Also `closable` and `closeLabel`: each tab gets a close button that dispatches `close` with its id. The current tab's line (and the pill's plate) glides between tabs.
+
 ## Accordion
 
 A stack of disclosures.
@@ -299,18 +322,20 @@ Event: `change` with the new open ids. The default slot receives `item`; without
 
 An anchored, non-modal panel for arbitrary content.
 
-| Prop                               | Type                     | Default            |
-| ---------------------------------- | ------------------------ | ------------------ |
-| `open`                             | boolean                  | `false` (bindable) |
-| `placement`                        | `bottom \| top`          | `bottom`           |
-| `align`                            | `start \| center \| end` | `start`            |
-| `width`                            | `sm \| md \| lg`         | `md`               |
-| `label`                            | string                   | `''`               |
-| `focusOnOpen`                      | boolean                  | `false`            |
-| `closeOnEscape` / `closeOnOutside` | boolean                  | `true`             |
-| `class`                            | string                   | `''`               |
+| Prop                               | Type                           | Default            |
+| ---------------------------------- | ------------------------------ | ------------------ |
+| `open`                             | boolean                        | `false` (bindable) |
+| `placement`                        | `bottom \| top`                | `bottom`           |
+| `align`                            | `start \| center \| end`       | `start`            |
+| `width`                            | `sm \| md \| lg \| xl \| auto` | `md`               |
+| `label`                            | string                         | `''`               |
+| `focusOnOpen`                      | boolean                        | `false`            |
+| `closeOnEscape` / `closeOnOutside` | boolean                        | `true`             |
+| `class`                            | string                         | `''`               |
 
 Events: `open`, `close`. The `trigger` slot receives `open`, `toggle` and `triggerProps` (spread them on the trigger). Without a slot it draws a quiet button named by `label`. The panel is a `role="dialog"`; it flips above the trigger when there is no room below. An outside pointerdown or Escape closes it; `focusOnOpen` moves focus to the first control.
+
+Also `closeOnFocusOut` (`true`): when Tab leaves the panel for another part of the page it closes, so it never covers the field a person moved to. Escape closes only the topmost overlay. The panel measures itself when it mounts, however it was opened, and grows from the side it ends up on.
 
 ## AlertDialog
 
@@ -388,8 +413,39 @@ With `src` it shows the picture; without it, the initials of `name` (two letters
 | `emptyLabel`     | string                                                    | `No rows`         |
 | `selectAllLabel` | string                                                    | `Select all rows` |
 | `selectRowLabel` | `(row, index) => string`                                  | `Select row N`    |
+| `resizable`      | boolean                                                   | `false`           |
+| `widths`         | `{ [key]: px }`                                           | `{}` (bindable)   |
+| `minColumnWidth` | number (px)                                               | `64`              |
+| `resizeLabel`    | `(column) => string`                                      | `Resize <label>`  |
+| `hiddenColumns`  | key[]                                                     | `[]` (bindable)   |
+| `columnsMenu`    | boolean                                                   | `false`           |
+| `columnsLabel`   | string                                                    | `Columns`         |
+| `virtual`        | boolean                                                   | `false`           |
+| `rowHeight`      | number (px)                                               | `40`              |
+| `height`         | number (px)                                               | `400`             |
+| `overscan`       | number (rows)                                             | `6`               |
 
-Events: `sort` with the next sort or `null`, `select` with the selected keys. A sort cycles ascending, descending and off; without `manualSort` the table sorts by the column key (or `sortValue(row)`). The header uses `aria-sort`; the caption is screen-reader only. Cells render `row[column.key]` or the `cell` slot (`let:row let:column let:value`); `empty` replaces the empty row. Row actions belong in a cell, not on the row.
+Events: `sort` with the next sort or `null`, `select` with the selected keys, `resize` with `{ key, width }` when a drag ends or a key changes a width, `columns` with the hidden keys. A sort cycles ascending, descending and off; without `manualSort` the table sorts by the column key (or `sortValue(row)`). The header uses `aria-sort`; the caption is screen-reader only. Cells render `row[column.key]` or the `cell` slot (`let:row let:column let:value`); `empty` replaces the empty row. Row actions belong in a cell, not on the row. A column's `align` (`left | center | right`) is drawn as start, centre and end, so it mirrors in right-to-left text.
+
+With `resizable`, each header carries a WAI-ARIA window splitter (`role="separator"`, named by `resizeLabel`). Drag it, or focus it and use Left/Right (16px, 64px with Shift; they follow the reading direction); Enter or a double click drops the column's entry from `widths`, back to its `width`. The separator always reports `aria-valuenow`, the stored width or the drawn one, and `aria-valuemin` is `minColumnWidth`. `columnsMenu` puts a `columnsLabel` button above the table that opens a popover of checkboxes, one per column; the last visible column cannot be hidden.
+
+With `virtual`, the table scrolls in a box at most `height` pixels tall and only the rows in view are in the page, plus `overscan` rows each side; every row has to be `rowHeight` pixels tall. The table keeps `aria-rowcount` and each row its `aria-rowindex`, so a screen reader still hears the real size and position. Rows outside the window are not in the page, as in `VirtualList`.
+
+An editable cell is an `InlineEdit` in the `cell` slot; the table stays a plain table and the host writes the change back to its rows:
+
+```svelte
+<Table {columns} rows={notes} resizable columnsMenu virtual height={360} rowHeight={44}>
+  <svelte:fragment slot="cell" let:row let:column let:value>
+    {#if column.key === 'name'}
+      <InlineEdit {value} label="Name" required on:save={(event) => rename(row, event.detail.value)} />
+    {:else}
+      {value}
+    {/if}
+  </svelte:fragment>
+</Table>
+```
+
+The gallery's "A large table" is this table with two thousand rows.
 
 ## Toaster and toast
 
@@ -446,11 +502,12 @@ A native `<input type="range">`, themed.
 | `label` / `hint` / `error` | string              | `''`              |
 | `id`                       | string              | generated         |
 | `disabled`                 | boolean             | `false`           |
+| `name`                     | string              | `''`              |
 | `showValue`                | boolean             | `true`            |
 | `format`                   | `(value) => string` | `null`            |
 | `class`                    | string              | `''`              |
 
-Events: `input` and `change` with the number. The track is filled to the value; the thumb is a circle because a thumb is round by nature. Keyboard is the browser's range behaviour.
+Events: `input` and `change` with the number. The track is filled to the value; the thumb is a circle because a thumb is round by nature. Keyboard is the browser's range behaviour. `name` goes on the native input, so the number submits with a form.
 
 ## Combobox
 
@@ -464,10 +521,11 @@ A searchable single choice. The input is the combobox; the popup is a listbox.
 | `emptyLabel` / `clearLabel` | string                           | `No results` / `Clear` |
 | `hint` / `error`            | string                           | `''`                   |
 | `disabled`                  | boolean                          | `false`                |
+| `name`                      | string                           | `''`                   |
 | `id`                        | string                           | generated              |
 | `class`                     | string                           | `''`                   |
 
-Event: `change` with `{ value, option }`; `option` is `null` when cleared. Focusing opens the list; typing filters by label and value; ArrowDown/ArrowUp, Home/End move; Enter chooses; Escape closes; Tab closes. The list has `role="listbox"` and the input names the active option with `aria-activedescendant`.
+Event: `change` with `{ value, option }`; `option` is `null` when cleared. With `name`, a hidden input sends the value with a form. Focusing opens the list; typing filters by label and value; ArrowDown/ArrowUp, Home/End move; Enter chooses; Escape closes; Tab closes. The list has `role="listbox"` and the input names the active option with `aria-activedescendant`.
 
 ## MultiSelect
 
@@ -481,10 +539,11 @@ The multiple version of Combobox. Selected values are chips inside the field.
 | `emptyLabel` / `clearLabel` / `removeLabel` | string                           | `No results` / `Clear all` / `Remove` |
 | `hint` / `error`                            | string                           | `''`                                  |
 | `disabled`                                  | boolean                          | `false`                               |
+| `name`                                      | string                           | `''`                                  |
 | `id`                                        | string                           | generated                             |
 | `class`                                     | string                           | `''`                                  |
 
-Event: `change` with the values array. The list stays open while picking; Backspace with an empty query removes the last value; each chip has a named remove button; the listbox is `aria-multiselectable="true"`.
+Event: `change` with the values array. With `name`, one hidden input per value is sent under that name, as a `<select multiple>` sends them. The list stays open while picking; Backspace with an empty query removes the last value; each chip has a named remove button; the listbox is `aria-multiselectable="true"`.
 
 ## DatePicker
 
@@ -496,15 +555,18 @@ A field with a drawn calendar.
 | `label` / `placeholder`                      | string           | `''` / `Select a date`                    |
 | `hint` / `error`                             | string           | `''`                                      |
 | `min` / `max`                                | ISO string       | `''`                                      |
-| `locale`                                     | BCP 47 tag       | `en-US`                                   |
+| `locale`                                     | BCP 47 tag       | the browser's language                    |
 | `firstDay`                                   | `0 \| 1`         | `1` (Monday)                              |
 | `clearable`                                  | boolean          | `true`                                    |
 | `clearLabel` / `previousLabel` / `nextLabel` | string           | `Clear` / `Previous month` / `Next month` |
 | `disabled` / `required`                      | boolean          | `false`                                   |
+| `name`                                       | string           | `''`                                      |
 | `id`                                         | string           | generated                                 |
 | `class`                                      | string           | `''`                                      |
 
-Event: `change` with the ISO string, or `''` when cleared. The visible date and the month/weekday names come from `Intl`; the kit owns no date engine. `min`/`max` are compared as strings, which is why the value is ISO. Keyboard: arrows move by day/week, Home/End to the week's edges, PageUp/PageDown by month, Escape closes and returns focus.
+Event: `change` with the ISO string, or `''` when cleared. With `name`, a hidden input sends the ISO string with a form. The visible date and the month/weekday names come from `Intl`; the kit owns no date engine. `min`/`max` are compared as strings, which is why the value is ISO. Keyboard: arrows move by day/week, Home/End to the week's edges, PageUp/PageDown by month, Escape closes and returns focus.
+
+Also `panelLabel` (`'Date'`, the panel's name when there is no `label`) and `requiredLabel` (`'required'`, said after the label when `required`). `locale` defaults to the browser's language. The trigger is named by the label and the chosen date together.
 
 ## FileUpload
 
@@ -626,11 +688,13 @@ Event: `change` with the step id when `clickable`. The current step has `aria-cu
 
 ## SidebarItem
 
-`href`, `active`, `disabled`, `depth` (`0`), `label`, `style`, `class`. Slots: `icon`, default, `trailing`. A link when `href` is set, a button otherwise; `depth` indents a tree row. The active row takes the surface.
+`href`, `active`, `disabled`, `depth` (`0`), `label`, `style`, `class`. Slots: `icon`, default, `trailing`. A link when `href` is set, a button otherwise; `depth` indents a tree row from the reading start (`padding-inline-start`). The active row takes the surface.
 
 ## TagInput
 
-`tags` (bindable string array), `suggestions`, `label`, `ariaLabel`, `placeholder`, `hint`, `removeLabel` (string or `(tag) => string`), `prefix`, `testid`, `suggestionsTestid`, `commitOnBlur`, `disabled`, `max` (`0` = no limit), `id`, `class`. Enter or a comma adds a tag, Backspace in an empty field removes the last, and suggestions narrow as the person types. Event: `change` with the next array.
+`tags` (bindable string array), `suggestions`, `label`, `ariaLabel`, `placeholder`, `hint`, `removeLabel` (string or `(tag) => string`), `prefix`, `testid`, `suggestionsTestid`, `commitOnBlur`, `disabled`, `max` (`0` = no limit), `name`, `id`, `class`. With `name`, one hidden input per tag is sent with a form. Enter or a comma adds a tag, Backspace in an empty field removes the last, and suggestions narrow as the person types. Event: `change` with the next array.
+
+Also `inputEl` (the native input). Focus that moves to a suggestion stays inside; leaving the whole field commits typed text without pulling focus back.
 
 ## TopBar
 
@@ -711,6 +775,8 @@ A floating pill with a word, fixed above the bottom edge and the home indicator.
 
 Slots: default, `icon`. Event: `click`.
 
+Also `type` (`'button'`).
+
 ## MindMap
 
 One idea in the middle and its branches around it, drawn in SVG. It is a WAI-ARIA tree: one node is in the tab order, arrows move between nodes, Enter or Space folds a branch, Home returns to the root. Drag the background to pan; Ctrl or Cmd with the wheel zooms.
@@ -775,3 +841,228 @@ One card per typeface, each set in its own face; a radio group. The kit ships `m
 | `class`    | string                                    | `''`              |                                                      |
 
 Event: `change` with `{ value, option }`. `data-font` sets `--ui-font`; load the faces with `@monos/ui/fonts.css` (already in `styles.css`).
+
+## CommandPalette
+
+`open` (bindable), `items` (`{ value, label, group?, hint?, icon?, shortcut?, keywords?, disabled? }[]`), `label`, `placeholder`, `emptyLabel`, `hotkey` (`'mod+k'`; `''` leaves the key to the host), `closeOnSelect`, `query` (bindable), `limit`, `closeLabel`, `escapeLabel`, `resultsLabel`, `countLabel(count)`, slot `footer`. Event: `select` with the item, `close`.
+
+The field is a combobox and keeps focus; the active row is named by `aria-activedescendant`. Matching is loose (`tgsb` finds Toggle sidebar) and the matched letters are marked. The number of results, or `emptyLabel`, is announced in a polite live region. Ctrl+Home/End jump; Escape closes the palette without closing a dialog under it; Tab stays inside, so the `footer` is for hints, not controls. `shortcut` is written as `mod+shift+p` and drawn with the platform's symbols. On a phone the panel sits at the top of the screen, clear of the keyboard.
+
+Also `keyLabels`, renaming key caps for another keyboard language (`{ ctrl: 'Strg' }`).
+
+## ContextMenu
+
+`items` (`{ value, label, icon?, shortcut?, checked?, danger?, disabled?, items?, separator?, heading? }[]`), `label`, `disabled`, `longPress` (ms, `500`). Default slot is the area that answers. Events: `open` with `{ target }` (the element clicked, so one menu can serve a list), `select` with the item, `close`.
+
+Opens on a right click, a held finger, Shift+F10 or the Menu key, and leaves the page's overflow through the body. An item with `items` opens a submenu to the side by hover, Enter or ArrowRight; on a screen under 640px it takes the parent's place with a back row. The panel measures itself after opening and stays inside the window.
+
+Also `keyLabels`, as on `CommandPalette`. A menu closed by the window (blur, resize, a scroll) still returns focus.
+
+## TreeView
+
+`items` (`{ id, label, children?, icon?, meta?, disabled? }[]`), `expanded` (ids, bindable), `selected` (id, bindable), `label`, `indent` (px), `guides`, `density` (`comfortable | compact`). Default slot receives `node`, `depth`, `expanded`, `selected`. Events: `select`, `toggle` with `{ node, expanded }`.
+
+One tab stop. Up/Down walk the visible rows; Left and Right follow the reading direction, so in left-to-right text Right opens or steps in and Left closes or steps to the parent, and in `dir="rtl"` the two swap. Home/End, Enter or Space select, `*` opens every sibling, typed letters jump. The indent is `padding-inline-start`, so a nested row steps in from the reading start.
+
+## SplitPane
+
+`size` (percent of the first pane, bindable), `defaultSize`, `min`, `max`, `step`, `orientation` (`horizontal | vertical`), `collapsible`, `stackBelow` (px), `stacked` (read-only, bindable), `label` (name it after the first pane), `disabled`. Slots `start` and `end`. Events: `resize` while dragging, `change` when done.
+
+The handle is a WAI-ARIA window splitter with `aria-controls` on the first pane: arrows move it, Shift ten times as far, Home/End, Enter collapses and restores, a double click returns to `defaultSize`. Under a finger the handle is wider, always shows its grip and does not scroll the page. Below `stackBelow` the panes stack.
+
+## NumberField
+
+`value` (number or `null`, bindable), `min`, `max`, `step`, `label`, `hint`, `error`, `unit`, `placeholder`, `locale`, `format` (`Intl.NumberFormat` options), `size`, `variant` (`underline`, the default, or `boxed`), `decrementLabel`, `incrementLabel`, `disabled`, `required`, `id`, `name`. Event: `change`.
+
+A spinbutton. ArrowUp/Down step, Shift or PageUp/PageDown ten steps, Home/End the bounds. Typing is free; the value is read, clamped and rounded to the step on blur or Enter, and an arrow starts from what was typed. Grouping and both decimal marks are understood (`1,234`, `1.234,5`, `0,5`). The buttons repeat while held and also step once on a click from a screen reader.
+
+## Calendar
+
+`mode` (`single | range`), `value` (ISO string, or `{ start, end }` in a range), `min`, `max`, `locale`, `firstDay`, `months` (1 or 2), `marks` (ISO dates with a dot), `markLabel` (said after a marked day), `isDisabled(iso)`, `label`, `previousLabel`, `nextLabel`, `month` (`YYYY-MM` shown first), slot `footer`. Events: `change`, `month`.
+
+The WAI-ARIA date grid, with exactly one tab stop that follows the month on screen. A disabled day stays focusable (`aria-disabled`) so the arrows can pass it, but it cannot be chosen. Arrows by day and week, Home/End, PageUp/PageDown by month, Shift with them by year. In a range the span under the pointer is previewed before the end is chosen; a backwards end is ordered.
+
+Also `startLabel`, `endLabel` and `inRangeLabel`, said after a day's name in a range. A day button carries `aria-pressed` for the real selection; the preview while a range is being picked is drawn but never reported as chosen. The tab stop always sits in a month on screen, also when the host sets `month`.
+
+## DateRangePicker
+
+`value` (`{ start, end }`, bindable), `label`, `placeholder`, `hint`, `error`, `min`, `max`, `locale`, `firstDay`, `presets` (`{ label, start, end }[]`), `marks`, `markLabel`, `clearable`, `clearLabel`, `panelLabel`, `previousLabel`, `nextLabel`, `separator`, `align`, `disabled`, `required`, `id`, `name`, `startName`, `endName`. Event: `change` once both ends are set. With `name` (or `startName`), two hidden inputs send the ISO ends with a form, named `startName` and `endName` or, by default, `<name>-start` and `<name>-end`.
+
+Two months on a wide screen, one on a phone. The panel closes when the end is chosen and focus returns to the field, whose name is the label and the chosen range. A panel closed with only a start keeps the previous value.
+
+Also `requiredLabel`. Focus goes to the grid when the panel opens; Clear keeps focus in the grid and is what Escape keeps afterwards.
+
+## TimePicker
+
+`value` (`HH:MM`, bindable), `label`, `placeholder`, `hint`, `error`, `step` (minutes), `min`, `max`, `locale`, `hour12`, `size`, `variant`, `listLabel`, `disabled`, `required`, `id`, `name`. Event: `change`.
+
+A combobox. `9`, `930`, `9:30 pm` and `21.30` are all read, and so are the locale's own day periods and digits (`오후 9:30`, `下午9:30`, Arabic-Indic digits); the list opens on ArrowDown or a click at the nearest time. A typed minute wins over the list until an arrow is pressed.
+
+## Toggle
+
+`pressed` (bindable), `label`, `iconOnly`, `tooltipText`, `variant` (`ghost | outline`), `size`, `disabled`. Event: `change`. Exposed as `aria-pressed`; the name never changes.
+
+## ToggleGroup
+
+`options` (`{ value, label, icon?, disabled? }[]`), `value` (string, or array when `type="multiple"`), `type` (`single | multiple`), `allowEmpty`, `label`, `iconOnly`, `size`, `orientation`, `disabled`. Event: `change` with `{ value, option }`. One tab stop, arrows move.
+
+## Toolbar
+
+`label`, `orientation`, `variant` (`bar | plain`). Default slot. The WAI-ARIA toolbar: one tab stop, the first control, for every control inside, including the buttons of a nested ToggleGroup; arrows, Home and End move and skip disabled or hidden controls; a text field keeps its own arrow keys.
+
+## CopyButton
+
+`text` (string or function), `label`, `copiedLabel`, `failedLabel`, `iconOnly`, `size`, `variant`, `resetAfter`. Events: `copy`, `error`. The confirmation is announced through a polite live region. `copyText(text)` is exported for a host's own buttons.
+
+## CodeBlock
+
+`code`, `html` (pre-highlighted markup from a trusted highlighter), `language`, `filename`, `lineNumbers`, `highlight` (line numbers or `'3-5'` ranges, with `code`), `wrap`, `copyable`, `copyLabel`, `copiedLabel`, `maxHeight`, `label`, `codeLabel`. The kit ships no syntax engine. `html` is drawn whole, so tokens that span lines keep their style; copying takes its text. While the block scrolls it is a named, focusable region.
+
+## ScrollArea
+
+`orientation` (`vertical | horizontal | both`), `maxHeight`, `label`, `fade` (px). Native scrolling with a thin bar and a fade on any edge that still hides content. Focusable as a named region when it can scroll.
+
+## HoverCard
+
+`placement`, `align`, `openDelay` (`HOVER_DELAY`), `closeDelay`, `width` (`sm | md | lg`). Slots `trigger` and default. Opens on hover after the delay and at once on keyboard focus, stays open while the pointer is inside, closes on Escape. On focus its text describes the trigger through `aria-describedby`; Tab does not enter it, so links inside are a pointer convenience. Not shown on touch.
+
+`placement` (`bottom | top | left | right`) is the preferred side, as on `Popover`. The card stays in the page while closed, hidden, so the trigger is described by it from the start; Escape closes the card alone.
+
+## PinInput
+
+`value` (bindable), `length` (6), `mask`, `type` (`numeric | alphanumeric`), `label`, `hint`, `error`, `disabled`, `autofocus`, `id`, `name`, `boxLabel(i, n)`. Events: `change`, `complete`. Paste fills from the box pasted into; the first box carries `autocomplete="one-time-code"`.
+
+## ColorPicker
+
+`value` (bindable), `swatches` (`{ value, label }[]`, any CSS colour the host supplies), `label`, `allowCustom`, `customLabel`, `pickLabel`, `areaLabel`, `hueLabel`, `hexLabel`, `eyedropperLabel`, `showName`, `disabled`, `size`, `name`, `id`. Event: `change` with `{ value, label, option }`. With `name`, a hidden input sends the colour value with a form. The swatches are a radiogroup with one tab stop. With `allowCustom`, a button after the group opens the kit's own colour panel in a popover (a saturation and brightness square and a hue strip, both sliders with arrow keys, a hex field, and an eyedropper where the browser has one); a chosen custom colour joins the group as one more radio.
+
+The panel's labels are `saturationLabel`, `brightnessLabel`, `hueLabel`, `hexLabel`, `eyedropperLabel` and `areaValueText(saturation, brightness, hex)`. The square holds two real range inputs, one per axis, so a touch screen reader can adjust each; on a keyboard all four arrows move the square from one tab stop. The swatches and the panel keep their colours in high contrast.
+
+## Timeline
+
+`items` (`{ id, title, description?, time?, datetime?, tone?, icon? }[]`), `label`, `dense`, slot `item`. An ordered list; `datetime` puts the time in a `<time>` element. One unbroken line runs from the first dot to the last.
+
+Also `toneLabels` (`{ success: 'Done', warning: 'Warning', danger: 'Problem' }`), a word said before a toned entry's title, so tone is not colour alone. The dots and the line take the system text colour in high contrast.
+
+## Stat
+
+`label`, `value`, `unit`, `delta`, `deltaUnit`, `deltaLabel`, `trend` (inferred from `delta`), `positive` (`up | down`), `spark` (numbers for a sparkline), `upWord`, `downWord`, `flatWord`, `formatDelta`. The change is spoken in words.
+
+## Rating
+
+`value` (bindable), `max` (5), `readonly`, `allowHalf` (display only), `clearable`, `disabled`, `label`, `size`, `name`, `id`, `starLabel(n, max)`, `valueText(score, max)`. Event: `change`. With `name`, a hidden input sends the score with a form. A radiogroup when interactive, an image with a spoken score when read-only; the hover preview is for a mouse only.
+
+## Carousel
+
+`items`, `current` (bindable both ways: setting it scrolls the track), `label`, `loop`, `autoplay` (ms, 0 is off), `dots`, `slideClass`, `gap`, `previousLabel`, `nextLabel`, `pauseLabel`, `playLabel`, `slideLabel(n, m)`, `dotLabel(n)`, `roleDescription`, `slideRoleDescription`, default slot with `item` and `index`. Event: `change`. Scroll snap; the slide in view is announced; the end buttons stay focusable (`aria-disabled`). Autoplay pauses on hover and focus, has a visible pause button and never runs under reduced motion.
+
+## VisuallyHidden
+
+`as`, `focusable`, `href`. Text for a screen reader only; with `focusable` and `href` it is a skip link that appears on focus.
+
+## LiveRegion
+
+`message`, `politeness` (`polite | assertive`), `clearAfter` (ms), `key`, `visible`, exported `announce(text)`. Repeats the same words when `key` changes or `announce` is called.
+
+## VirtualList
+
+`items`, `itemHeight` (px), `height`, `overscan`, `label` (names the scroll region), `getKey`, default slot with `item` and `index`, exported `scrollToIndex(index, align)`. Event: `scroll` with the range of that scroll. Draws only the rows in view; rows carry `aria-setsize` and `aria-posinset`. Rows outside the window are not in the page, so a screen reader's browse mode and Tab reach only the drawn rows; for a list someone tabs through, prefer a short page of a plain `List`.
+
+## AudioPlayer
+
+`src` or `sources` (`{ src, type }[]`), `title` (or the default slot), `subtitle`, `label` (the region's name; `title` otherwise), `preload` (`metadata`), `loop`, `autoplay`, `rates` (`[0.75, 1, 1.25, 1.5, 2]`), `playLabel`, `pauseLabel`, `muteLabel`, `unmuteLabel`, `volumeLabel`, `seekLabel`, `speedLabel`, `errorLabel`, `timeText(current, total)`. Exported `play()`, `pause()`, `toggle()`. Events: `play`, `pause`, `ended`, `timeupdate`, `error`.
+
+The kit's controls instead of the browser's: a large play button whose name follows the state, a seek bar (a real range input read as "1:23 of 4:56") with the buffered part behind it, the time, mute and volume (the volume slider is for a pointer; a phone uses its own buttons), and a speed menu. The player is a named region with its own tab stop; inside it Space or K, the arrows, J and L, M, Home, End and a digit work, and a control that owns a key (the seek bar's arrows, a button's Space) keeps it. A file that cannot play shows `errorLabel` as an alert.
+
+## VideoPlayer
+
+`src` or `sources`, `poster`, `tracks` (`{ src, kind?, srclang, label, default? }[]`, WebVTT), `label`, `preload`, `loop`, `muted`, `autoplay`, `aspect` (`'16 / 9'`), `rates` (`[0.5, 0.75, 1, 1.25, 1.5, 2]`), the labels of AudioPlayer plus `captionsLabel`, `fullscreenLabel`, `exitFullscreenLabel`, `pipLabel`, `loadingLabel`, `errorLabel`. Exported `play()`, `pause()`, `toggle()`. The element's events are passed on.
+
+The picture sits on `--ui-media` (black in every theme) above a control bar in the theme: play, seek with buffering, time, volume, speed, captions (the element's own text tracks, drawn in the kit's face), picture in picture where the browser has it, and full screen (the video's own on iOS). The first play is a large button over the poster; a click on the picture plays and pauses, a double click goes full screen. In full screen the bar steps aside while the video plays and nothing moves, and never while paused or while focus is in it. The shortcuts are AudioPlayer's plus F (full screen) and C (captions). Waiting shows a named spinner; a failed source replaces the picture with `errorLabel` as an alert.
+
+## InlineEdit
+
+`value` (bindable), `placeholder`, `label`, `multiline`, `rows` (3), `required`, `requiredLabel` (`This cannot be empty`), `maxlength`, `validate(text)` (returns a message or nothing), `editing` (bindable), `startOn` (`click | dblclick | manual`), `selectOnEdit` (`true`), `selectBaseName` (selects the name before the last dot, for a file), `disabled`, `editLabel`, `saveLabel`, `cancelLabel`, `id`, `class`. Exported `edit()`. Events: `save` with `{ value, previous }` when the text really changed, `cancel`.
+
+Text that turns into a field where it stands: a renamed note, a card title. At rest it is a button that reads as the text and adds `editLabel` for a screen reader; F2 or Enter opens the field, and so does a click or a double click by `startOn` (`manual` leaves it to `edit()` or `editing`). Enter saves (Ctrl or Cmd+Enter when `multiline`), Escape restores the old text without closing a dialog around it, and leaving the field saves unless the text is invalid, in which case the message is an alert and focus stays in the field. The save and cancel buttons beside the field keep focus on press, so a tap on Cancel is not first read as leaving and saving. Focus returns to the text after Enter, Escape or a button. In a table it goes in the `cell` slot (see `Table`).
+
+## MentionTextarea
+
+`value` (bindable), `label`, `hint`, `error`, `placeholder`, `rows` (4), `variant` (`underline | boxed`), `disabled`, `required`, `id`, `name`, `triggers` (`{ char, close?, kind }[]`, by default `[[`...`]]` for `link`, `#` for `tag`, `@` for `person`), `suggest(kind, query)` (an array or a promise of `{ value, label, description? }`), `limit` (8), `emptyLabel`, `loadingLabel`, `listLabel(kind)`, `countLabel(count)`, `class`. Events: `mention` with `{ kind, item }`, and the textarea's `focus` and `change`.
+
+A textarea that completes `[[note links]]`, `#tags` and `@people`. When the caret follows a trigger, a list opens at the trigger with what `suggest` returns, filtered loosely by the query and marked; a promise keeps the last answer on screen until the new one lands. A one-character trigger needs a word boundary before it, so `C#` and `name@host` stay text. ArrowUp/Down move, Enter or Tab insert the token and a space, Escape closes the list for that token and leaves the text alone (a dialog around it stays open). The textarea stays a textbox: it names the list through `aria-controls` and the active row through `aria-activedescendant`, and a polite region says how many suggestions there are. The list opens above the line when there is no room below.
+
+## Lightbox
+
+`open` (bindable), `items` (`{ src, alt, caption?, width?, height? }[]`), `index` (bindable), `loop`, `label` (`Pictures`), `closeLabel`, `previousLabel`, `nextLabel`, `zoomInLabel`, `zoomOutLabel`, `resetZoomLabel`, `thumbnailsLabel`, `counterText(n, total)`, `class`. Events: `change` with the new index, `close`.
+
+A full-screen viewer for pictures, and a modal dialog: Tab stays inside, the page stops scrolling, Escape closes only when it is the top overlay, and focus returns to what opened it. Left/Right move (they follow the reading direction), + and - zoom up to four times, 0 resets; a double click or double tap toggles zoom, a drag pans a zoomed picture, two fingers pinch, and a swipe sideways moves to the neighbour (mirrored in right-to-left text). The picture sits on `--ui-media`; the controls stay in the theme. A caption describes the dialog; with more than one picture a strip of thumbnails marks the current one with `aria-current`. The position and the `alt` are announced in a polite region, the neighbours are loaded ahead, and the current zoom is written to `data-zoom` on the stage.
+
+## AttachmentCard
+
+`name`, `size` (bytes), `type` (MIME), `href`, `preview` (an image URL), `progress` (0 to 100, `null` for none), `error`, `removable`, `locale`, `removeLabel`, `downloadLabel`, `uploadingLabel`, `class`. Events: `open` from the card body, `remove`.
+
+One attached file. The body is a button; beside it sit a download link when there is an `href` (and no upload or error) and a remove button when `removable`. The name is shortened in the middle so its extension stays in view (`very-long-na….pdf`, `backup.tar.gz` kept whole), and the full name is the `title` and the accessible name. The size is formatted for `locale` in steps of 1024. `progress` draws an upload, `error` replaces the size with a message and marks the edge, and `preview` shows a thumbnail for an image, falling back to the kind's icon if it fails. The kind (`image | video | audio | pdf | archive | text | other`, from the MIME type, then the name) is written to `data-kind`. The component's module also exports `splitName`, `fileKind` and `formatFileSize`, but `src/index.js` does not re-export them.
+
+## SortableList
+
+`items` (bindable), `getKey` (`item.id`, or the item), `label`, `orientation` (`vertical | horizontal`), `handle` (`true`), `disabled`, `grabLabel`, `itemLabel(item)` (`label`, `title` or the item as text), `announceGrab`, `announceMove`, `announceDrop`, `announceCancel` (each `(item, position, total)`; cancel takes `(item, position)`), `class`. Slot `item` with `item`, `index` and `dragging`. Event: `change` with `{ items, from, to }` when the order really moved.
+
+A list a person puts in their own order. `items` changes only when a drag is dropped. With `handle`, a grip button at the start of each row is the only thing that drags, so the row's content stays clickable and a swipe still scrolls on a phone; without it the whole row is the button and a finger rests on it briefly before it lifts. The drag runs on pointer events, not the HTML5 drag API, so it works under a finger and scrolls its container near an edge. Keyboard: the grips are one roving tab stop; Up/Down (Left/Right when horizontal, following the reading direction) walk between them; Space or Enter picks a row up, the arrows move it, Home/End send it to an end, Space or Enter drops it and Escape puts it back. Every step is spoken through a polite live region in the words of the `announce*` props.
+
+## KanbanBoard
+
+`columns` (bindable, `{ id, title, items }[]`), `getKey`, `label`, `disabled`, `grabLabel`, `emptyLabel` (`No cards`), `itemLabel(item)`, `announceGrab`, `announceMove`, `announceDrop`, `announceCancel` (as on `SortableList`, with the column's title as the last argument), `class`. Slots `card` (`item`, `column`, `dragging`) and `column-header` (`column`, `count`). Event: `change` with `{ columns, item, from: { column, index }, to: { column, index } }`, column ids, when a card really moved.
+
+Columns of cards that move within a column and between columns. The whole card is the handle: a mouse drags after a few pixels, a finger rests on the card briefly first. Keyboard: the board is one roving tab stop; the arrows walk between cards; Space or Enter picks a card up, Up/Down move it within its column, Left/Right carry it to the neighbouring column (following the reading direction), Space or Enter drops it and Escape puts it back, each step announced. On a narrow screen the columns scroll sideways and snap; from `md` they share the width. A card is a button, so what the `card` slot draws should not hold controls of its own. The kit owns the drag and the keyboard model; what a column means and where the change is saved belong to the host.
+
+## Menubar
+
+`menus` (`{ label, items, disabled? }[]`, where `items` are the rows `ContextMenu` takes), `label` (`Application menu`), `menuLabel` (`Menu`, the folded button on a phone), `keyLabels`, `focusKey` (`'f10'`; `'alt'` for a lone Alt press, `''` to leave the keys to the host), `class`. Event: `select` with the item.
+
+An application menu bar: File, Edit, View. The bar is one tab stop; Left/Right walk its menus (following the reading direction), Home/End reach the ends, a typed letter jumps to a menu, and Down, Enter or Space open one. Once a menu is open, the arrows and the pointer carry the open state to the neighbouring menu, as a desktop bar does. Submenus open to the end side, which is the left in right-to-left text. `shortcut` on an item only draws the keys; running them is the host's, for instance through `createShortcuts`. Below 640px the bar folds into one `menuLabel` button that lists every menu under headings.
+
+## ShortcutsDialog
+
+`open` (bindable), `shortcuts` (`{ keys, label, group }[]` or a registry from `createShortcuts`), `title` (`Keyboard shortcuts`), `searchLabel`, `emptyLabel`, `otherLabel` (`General`, the group of an entry without one), `orLabel` (`or`), `closeLabel`, `hotkey` (`'?'`; `''` when the registry carries the key), `keyLabels`, `class`. Event: `close`.
+
+The keyboard help: every shortcut in groups, with the platform's key caps and a loose search over the labels. `keys` is one shortcut (`mod+shift+z`) or an array of alternatives, joined by `orLabel`. It is a `Modal` with focus on the search field; the first Escape clears a typed search, the next one closes. `hotkey` toggles it from anywhere on the page except inside a text field. Key sequences stay left to right in every language.
+
+## Shortcuts registry
+
+`createShortcuts()` and the `shortcuts` action, both exported from `@monos/ui`, keep one list of keyboard shortcuts for an app. The host declares each shortcut once; the same list runs the keys, draws `ShortcutsDialog` and warns when two features claim one key.
+
+```js
+import { createShortcuts, shortcuts } from '@monos/ui';
+
+const registry = createShortcuts();
+const off = registry.register({ id: 'new', keys: 'mod+n', label: 'New note', group: 'File', run: newNote });
+```
+
+```svelte
+<!-- keys pressed inside the node -->
+<div use:shortcuts={registry}>...</div>
+
+<!-- keys pressed anywhere on the page -->
+<div use:shortcuts={{ registry, global: true }}>...</div>
+```
+
+`register({ id, keys, label, group, scope, when, run, allowInFields })` returns a function that removes the entry; `unregister(id)` does the same. `list` is a readable store of the entries, which is what `ShortcutsDialog` reads. `handle(event)` runs the first entry that matches and returns `true` when one ran. `keys` is one shortcut or an array, written as `mod+shift+z`; `mod` is Cmd on a Mac and Ctrl elsewhere, and a punctuation key such as `?` ignores Shift unless Shift is written, because the character, not the key under it, is the shortcut. No entry fires while focus is in a text field unless it sets `allowInFields`; a key a control already handled (`defaultPrevented`) or a key pressed while composing text is left alone; `when(event)` can refuse. Outside a production build, two entries in the same `scope` with the same keys print a warning, and the first registered runs. `scope` only decides which entries are compared; `handle` does not filter by it, so shortcuts in different scopes that share keys rely on the host to have only one of them registered or listening at a time. The action listens on its node, so keys only fire while focus is inside it, or on the window with `global: true`.
+
+## RangeSlider
+
+`value` (`[low, high]`, bindable), `min` / `max` / `step` (`0` / `100` / `1`), `minDistance` (`0`), `label`, `minLabel` (`Minimum`), `maxLabel` (`Maximum`), `hint`, `format(number)`, `name`, `disabled`, `id`, `class`. Events: `input` and `change` with the pair.
+
+The WAI-ARIA multi-thumb slider: two real range inputs over one track, each named and read with `format`, so the browser's keys work and a touch screen reader adjusts each thumb on its own. The thumbs never cross, and `minDistance` keeps them apart. With `name`, the two values are sent with a form as `<name>-min` and `<name>-max`.
+
+## Meter
+
+`value`, `min` (`0`), `max` (`100`), `low`, `high`, `optimum`, `label`, `valueText(value, max)` (`7 of 10`), `showValue` (`true`), `size` (`sm | md | lg`), `class`.
+
+How full something is: storage used, a quota, words against a limit. It is `role="meter"`, not a progress bar, because the value is a level rather than a task moving to its end. Without bands the fill is ink; with `low`, `high` or `optimum` it follows the native `<meter>` rule: the optimum's band is success, a band next to it warning, the band across from it danger. `valueText` is what a screen reader hears and, unless `showValue` is off, what is shown.
+
+## RelativeTime
+
+`date` (a `Date`, string or number), `locale`, `numeric` (`auto | always`), `style` (`long | short | narrow`), `live` (`true`), `titleFormat` (`Intl.DateTimeFormat` options, full date and short time), `class`.
+
+A moment said relative to now ("2 minutes ago", "yesterday") in a `<time>` element whose `datetime` and `title` carry the exact moment. With `live` it refreshes itself: every ten seconds in the first minute, every minute within the hour, every hour after that. An invalid date renders nothing. `formatRelative(date, now, locale, options)` is exported from `@monos/ui` for text outside the component.

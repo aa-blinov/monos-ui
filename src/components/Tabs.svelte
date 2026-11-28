@@ -12,7 +12,9 @@
    *     <svelte:fragment slot="panel" let:active>…</svelte:fragment>
    *   </Tabs>
    */
+  import { createIndicator } from '../motion.js';
   import { createEventDispatcher, tick } from 'svelte';
+  import { logicalKey } from '../floating.js';
 
   export let items = [];
   export let value = '';
@@ -28,6 +30,7 @@
   const baseId = `ui-tabs-${++counter}`;
   const panelId = `${baseId}-panel`;
   let listEl;
+  const { send, receive } = createIndicator();
 
   $: if (items.length && !items.some((item) => item.id === value && !item.disabled)) {
     const first = items.find((item) => !item.disabled);
@@ -42,24 +45,25 @@
     dispatch('change', value);
   }
 
-  function tabClass(item) {
+  // Reactive, so the classes follow `value`: a plain function would be read once per item.
+  $: tabClass = (item) => {
     const base =
-      'inline-flex items-center whitespace-nowrap text-xs uppercase tracking-widest max-sm:min-h-11 transition-colors duration-fast disabled:cursor-not-allowed disabled:opacity-30';
+      'inline-flex items-center whitespace-nowrap text-xs uppercase tracking-widest max-sm:min-h-11 touch:min-h-11 transition-colors duration-fast disabled:cursor-not-allowed disabled:opacity-30';
     if (variant === 'pill') {
-      return `min-h-7 rounded-ui px-3 ${base} ${value === item.id ? 'bg-canvas text-ink shadow-rest' : 'text-ink-soft hover:text-ink'} ${item.class || ''}`;
+      return `relative min-h-7 rounded-ui px-3 ${base} ${value === item.id ? 'text-ink forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]' : 'text-ink-soft hover:text-ink'} ${item.class || ''}`;
     }
     if (variant === 'bare') {
-      return `min-h-7 rounded-ui px-2 ${base} ${value === item.id ? 'bg-surface text-ink' : 'text-ink-soft hover:bg-surface hover:text-ink'} ${item.class || ''}`;
+      return `min-h-7 rounded-ui px-2 ${base} ${value === item.id ? 'bg-surface text-ink forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]' : 'text-ink-soft hover:bg-surface hover:text-ink'} ${item.class || ''}`;
     }
     return `relative px-0.5 pb-2 pt-1 ${base} ${value === item.id ? 'font-bold text-ink' : 'text-ink-faint hover:text-ink'} ${item.class || ''}`;
-  }
+  };
 
   async function onKeydown(event, index) {
     const enabled = items.map((item, at) => ({ item, at })).filter(({ item }) => !item.disabled);
     const position = enabled.findIndex(({ at }) => at === index);
     let next = position;
-    if (event.key === 'ArrowRight') next = position + 1;
-    else if (event.key === 'ArrowLeft') next = position - 1;
+    if (logicalKey(event) === 'ArrowRight') next = position + 1;
+    else if (logicalKey(event) === 'ArrowLeft') next = position - 1;
     else if (event.key === 'Home') next = 0;
     else if (event.key === 'End') next = enabled.length - 1;
     else return;
@@ -98,9 +102,22 @@
           on:click={() => select(item)}
           on:keydown={(event) => onKeydown(event, index)}
         >
-          {item.label}
+          {#if variant === 'pill' && value === item.id}
+            <span
+              class="absolute inset-0 rounded-ui bg-canvas shadow-rest"
+              in:receive={{ key: 'marker' }}
+              out:send={{ key: 'marker' }}
+              aria-hidden="true"
+            ></span>
+          {/if}
+          <span class="relative">{item.label}</span>
           {#if variant === 'line' && value === item.id}
-            <span class="absolute inset-x-0 bottom-0 h-0.5 bg-ink" aria-hidden="true"></span>
+            <span
+              class="absolute inset-x-0 bottom-0 h-0.5 bg-ink forced-colors:bg-[Highlight]"
+              in:receive={{ key: 'marker' }}
+              out:send={{ key: 'marker' }}
+              aria-hidden="true"
+            ></span>
           {/if}
         </button>
         {#if closable}
@@ -108,7 +125,7 @@
             type="button"
             aria-label={closeLabel}
             data-testid={item.closeTestid || undefined}
-            class="mr-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-ui text-ink-soft opacity-0 transition-opacity duration-fast hover:text-ink focus-visible:opacity-100 group-hover:opacity-100 {value ===
+            class="me-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-ui text-ink-soft opacity-0 transition-opacity duration-fast hover:text-ink focus-visible:opacity-100 group-hover:opacity-100 {value ===
             item.id
               ? 'opacity-60'
               : ''}"
@@ -124,7 +141,13 @@
   </div>
 
   {#if $$slots.panel}
-    <div role="tabpanel" id={panelId} aria-labelledby={activeTabId} tabindex="0" class="mt-4 outline-none">
+    <div
+      role="tabpanel"
+      id={panelId}
+      aria-labelledby={activeTabId}
+      tabindex="0"
+      class="mt-4 rounded-ui outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--ui-focus)]"
+    >
       <slot name="panel" active={value} />
     </div>
   {/if}

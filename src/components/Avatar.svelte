@@ -51,7 +51,7 @@
 
 <span class="relative inline-flex shrink-0 items-center justify-center {sizes[size] || sizes.md} {className}">
   <span
-    class="inline-flex h-full w-full items-center justify-center overflow-hidden rounded-full border border-line bg-surface-2 text-ink-soft"
+    class="inline-flex h-full w-full items-center justify-center overflow-hidden rounded-full border border-line bg-surface-2 text-ink"
   >
     {#if src && !failed}
       <img {src} alt={alt || name} class="h-full w-full object-cover" on:error={() => (failed = true)} />
@@ -61,7 +61,7 @@
   </span>
   {#if status}
     <span
-      class="absolute bottom-0 right-0 rounded-full border-canvas {statusSizes[size] || statusSizes.md} {statuses[
+      class="absolute bottom-0 end-0 rounded-full border-canvas {statusSizes[size] || statusSizes.md} {statuses[
         status
       ] || statuses.offline}"
       aria-hidden="true"

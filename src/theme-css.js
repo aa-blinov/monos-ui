@@ -33,9 +33,13 @@ function mix(a, b, weight) {
   return `#${channels.map((value) => value.toString(16).padStart(2, '0')).join('')}`;
 }
 
-/** Darken on a light theme, lighten on a dark one, keeping the hue. */
+/**
+ * Darken on a light theme, lighten on a dark one, keeping the hue. A status
+ * word can sit on the page, on a card or on a pressed or hovered row, so it has
+ * to clear AA on all three surfaces.
+ */
 export function readableStatus(signal, palette) {
-  const surfaces = [palette.bg, palette.surface];
+  const surfaces = [palette.bg, palette.surface, palette.surface2];
   const passes = (color) => surfaces.every((surface) => contrast(color, surface) >= 4.5);
   if (passes(signal)) return signal;
   const target = luminance(palette.bg) > 0.5 ? '#000000' : '#ffffff';
@@ -84,6 +88,25 @@ export function renderThemesCss(themes, modes) {
       parts.push(block(`[data-theme="${id}"][data-mode="${mode}"]`, theme[mode], mode));
     }
   }
+
+  // `data-mode="system"` follows the operating system: the light palette by
+  // default and the dark one when the person has asked for dark, live, with no
+  // script in the host.
+  parts.push(block(':root[data-mode="system"]:not([data-theme])', themes.gruvbox.light, 'light'));
+  for (const [id, theme] of Object.entries(themes)) {
+    parts.push(block(`[data-theme="${id}"][data-mode="system"]`, theme.light, 'light'));
+  }
+  const dark = [block(':root[data-mode="system"]:not([data-theme])', themes.gruvbox.dark, 'dark')];
+  for (const [id, theme] of Object.entries(themes)) {
+    dark.push(block(`[data-theme="${id}"][data-mode="system"]`, theme.dark, 'dark'));
+  }
+  const indented = dark
+    .join('\n')
+    .trimEnd()
+    .split('\n')
+    .map((line) => (line ? `  ${line}` : line))
+    .join('\n');
+  parts.push(`@media (prefers-color-scheme: dark) {\n${indented}\n}\n`);
 
   return parts.join('\n');
 }

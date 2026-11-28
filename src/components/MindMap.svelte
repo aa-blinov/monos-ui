@@ -194,12 +194,25 @@
           aria-selected={value === node.id}
           aria-expanded={node.hasChildren ? !node.collapsed : undefined}
           aria-level={node.depth + 1}
-          class="cursor-pointer outline-none [&:focus-visible>rect]:stroke-ink"
+          class="group cursor-pointer outline-none"
           transform="translate({node.x} {node.y - node.h / 2})"
           on:click={() => select(node)}
           on:dblclick={() => toggle(node)}
           on:keydown={(event) => onKeydown(event, node)}
         >
+          <!-- The kit's focus ring, drawn apart from the node: a selected node already
+               wears an ink stroke, so a focus shown on that stroke would vanish. -->
+          <rect
+            x="-4"
+            y="-4"
+            width={node.w + 8}
+            height={node.h + 8}
+            rx="8"
+            fill="none"
+            stroke-width="2"
+            class="pointer-events-none stroke-[var(--ui-focus)] opacity-0 group-focus-visible:opacity-100"
+            aria-hidden="true"
+          />
           <rect
             width={node.w}
             height={node.h}

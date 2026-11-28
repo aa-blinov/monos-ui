@@ -56,7 +56,7 @@
   }
   :global(.ui-prose ul),
   :global(.ui-prose ol) {
-    padding-left: 1.25rem;
+    padding-inline-start: 1.25rem;
   }
   :global(.ui-prose ul) {
     list-style: disc;
@@ -89,6 +89,9 @@
     font-size: 0.9em;
   }
   :global(.ui-prose pre) {
+    /* Code reads left to right whatever the language around it. */
+    direction: ltr;
+    text-align: left;
     overflow-x: auto;
     border: 1px solid var(--ui-line);
     border-radius: var(--ui-radius);

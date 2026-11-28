@@ -55,7 +55,7 @@
             <slot name="icon" {item} active={value === item.id} />
             {#if item.badge}
               <span
-                class="absolute -right-2 -top-1.5 min-w-4 rounded-full bg-accent px-1 text-center text-[0.625rem] font-bold leading-4 text-canvas"
+                class="absolute -end-2 -top-1.5 min-w-4 rounded-full bg-accent px-1 text-center text-[0.625rem] font-bold leading-4 text-canvas"
                 >{item.badge}</span
               >
             {/if}
