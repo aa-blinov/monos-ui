@@ -44,7 +44,9 @@ jobs:
 
   audit:
     name: Gallery in real browsers
-    runs-on: ubuntu-latest
+    # Pinned with Playwright: its system packages are listed per Ubuntu release,
+    # and 1.49 does not know the ones a newer ubuntu-latest ships.
+    runs-on: ubuntu-24.04
     needs: kit
     steps:
       - uses: actions/checkout@v4
