@@ -26,7 +26,7 @@ export const themes = {
       danger: '#cc241d',
       warning: '#d65d0e',
       success: '#98971a',
-      info: '#458588',
+      info: '#689d6a',
     },
     dark: {
       bg: '#282828',
@@ -41,7 +41,7 @@ export const themes = {
       danger: '#fb4934',
       warning: '#fe8019',
       success: '#b8bb26',
-      info: '#83a598',
+      info: '#8ec07c',
     },
   },
 
@@ -60,7 +60,7 @@ export const themes = {
       danger: '#cf222e',
       warning: '#bc4c00',
       success: '#1a7f37',
-      info: '#0969da',
+      info: '#8250df',
     },
     dark: {
       bg: '#0d1117',
@@ -75,7 +75,7 @@ export const themes = {
       danger: '#f85149',
       warning: '#db6d28',
       success: '#3fb950',
-      info: '#58a6ff',
+      info: '#a371f7',
     },
   },
 
@@ -94,7 +94,7 @@ export const themes = {
       danger: '#cb3a2a',
       warning: '#ad6e1b',
       success: '#4d8240',
-      info: '#036a96',
+      info: '#644ac9',
     },
     dark: {
       bg: '#282a36',
@@ -109,7 +109,7 @@ export const themes = {
       danger: '#ff5555',
       warning: '#ffb86c',
       success: '#50fa7b',
-      info: '#8be9fd',
+      info: '#bd93f9',
     },
   },
 
@@ -128,7 +128,7 @@ export const themes = {
       danger: '#bf616a',
       warning: '#d08770',
       success: '#a3be8c',
-      info: '#5e81ac',
+      info: '#b48ead',
     },
     dark: {
       bg: '#2e3440',
@@ -143,7 +143,7 @@ export const themes = {
       danger: '#bf616a',
       warning: '#d08770',
       success: '#a3be8c',
-      info: '#81a1c1',
+      info: '#b48ead',
     },
   },
 
@@ -153,7 +153,7 @@ export const themes = {
       bg: '#fdf6e3',
       surface: '#eee8d5',
       surface2: '#e0d5c1',
-      ink: '#556b72',
+      ink: '#4d6067',
       inkSoft: '#56686f',
       inkFaint: '#56686f',
       inkMuted: '#93a1a1',
@@ -162,13 +162,13 @@ export const themes = {
       danger: '#dc322f',
       warning: '#cb4b16',
       success: '#859900',
-      info: '#268bd2',
+      info: '#6c71c4',
     },
     dark: {
       bg: '#002b36',
       surface: '#073642',
       surface2: '#0a4b58',
-      ink: '#8b9c9e',
+      ink: '#a6b3b4',
       inkSoft: '#909fa3',
       inkFaint: '#909fa3',
       inkMuted: '#586e75',
@@ -177,7 +177,7 @@ export const themes = {
       danger: '#dc322f',
       warning: '#cb4b16',
       success: '#859900',
-      info: '#268bd2',
+      info: '#6c71c4',
     },
   },
 
@@ -196,7 +196,7 @@ export const themes = {
       danger: '#d20f39',
       warning: '#fe640b',
       success: '#40a02b',
-      info: '#1e66f5',
+      info: '#8839ef',
     },
     dark: {
       bg: '#1e1e2e',
@@ -211,7 +211,7 @@ export const themes = {
       danger: '#f38ba8',
       warning: '#fab387',
       success: '#a6e3a1',
-      info: '#89b4fa',
+      info: '#cba6f7',
     },
   },
 };

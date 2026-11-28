@@ -3,6 +3,7 @@
    * The region that shows `toast()` messages. Mount one near the app root.
    * It is non-blocking: the page keeps working underneath.
    */
+  import { fade, listFlip, pop } from '../motion.js';
   import { toasts, dismissToast } from '../toast.js';
 
   export let position = 'bottom-right';
@@ -39,7 +40,10 @@
 >
   {#each visible as item (item.id)}
     <div
-      class="ui-toast pointer-events-auto flex w-full items-start gap-3 rounded-ui border border-line bg-canvas p-3 text-ink shadow-overlay"
+      animate:listFlip
+      in:pop={{ side: position.startsWith('top') ? 'bottom' : 'top', distance: 8 }}
+      out:fade
+      class="pointer-events-auto flex w-full items-start gap-3 rounded-ui border border-line bg-canvas p-3 text-ink shadow-overlay"
       role={item.tone === 'danger' ? 'alert' : 'status'}
     >
       <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full {tones[item.tone] || tones.neutral}" aria-hidden="true"></span>
@@ -53,7 +57,7 @@
         {#if item.action}
           <button
             type="button"
-            class="mt-2 inline-flex items-center text-xs font-bold uppercase tracking-widest text-ink transition-opacity duration-fast hover:opacity-60 max-sm:min-h-11"
+            class="mt-2 inline-flex items-center text-xs font-bold uppercase tracking-widest text-ink transition-opacity duration-fast hover:opacity-60 max-sm:min-h-11 touch:min-h-11"
             on:click={() => {
               item.action.onClick?.();
               dismissToast(item.id);
@@ -66,7 +70,7 @@
       <button
         type="button"
         aria-label={dismissLabel}
-        class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-ui text-ink-soft transition-colors duration-fast hover:text-ink max-sm:h-11 max-sm:w-11"
+        class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-ui text-ink-soft transition-colors duration-fast hover:text-ink max-sm:h-11 touch:h-11 max-sm:w-11 touch:w-11"
         on:click={() => dismissToast(item.id)}
       >
         <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -76,24 +80,3 @@
     </div>
   {/each}
 </div>
-
-<style>
-  .ui-toast {
-    animation: ui-toast-in 200ms ease-out;
-  }
-  @keyframes ui-toast-in {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .ui-toast {
-      animation: none;
-    }
-  }
-</style>

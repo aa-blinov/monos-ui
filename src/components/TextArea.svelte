@@ -26,8 +26,8 @@
 
   $: shape =
     variant === 'boxed'
-      ? `rounded-ui border bg-surface px-3 py-2 ${error ? 'border-danger focus:border-danger' : 'border-line focus:border-ink-soft'}`
-      : `border-b bg-transparent px-1 py-2 ${error ? 'border-danger focus:border-danger' : 'border-line focus:border-ink-soft'}`;
+      ? `rounded-ui border bg-surface px-3 py-2 ${error ? 'border-danger focus:border-danger focus:shadow-[0_0_0_1px_var(--ui-danger)]' : 'border-line-control focus:border-ink focus:shadow-[0_0_0_1px_var(--ui-ink)]'}`
+      : `border-b bg-transparent px-1 py-2 ${error ? 'border-danger focus:border-danger focus:shadow-[0_1px_0_0_var(--ui-danger)]' : 'border-line-control focus:border-ink focus:shadow-[0_1px_0_0_var(--ui-ink)]'}`;
 </script>
 
 <div class={className}>
@@ -51,7 +51,7 @@
     on:focus
     on:blur
     {...$$restProps}
-  />
+  ></textarea>
   {#if error}
     <p id="{fieldId}-error" class="mt-1.5 text-xs text-danger-text">{error}</p>
   {:else if hint}

@@ -8,8 +8,10 @@
   "type": "module",
   "license": "MIT",
   "svelte": "./src/index.js",
+  "types": "./types/index.d.ts",
   "exports": {
     ".": {
+      "types": "./types/index.d.ts",
       "svelte": "./src/index.js",
       "default": "./src/index.js"
     },
@@ -17,16 +19,40 @@
     "./tokens.css": "./src/styles/tokens.css",
     "./profiles.css": "./src/styles/profiles.css",
     "./fonts.css": "./src/styles/fonts.css",
-    "./fonts": "./src/fonts.js",
-    "./profiles": "./src/profiles.js",
+    "./fonts": {
+      "types": "./types/fonts.d.ts",
+      "default": "./src/fonts.js"
+    },
+    "./profiles": {
+      "types": "./types/profiles.d.ts",
+      "default": "./src/profiles.js"
+    },
     "./themes.css": "./src/styles/themes.css",
-    "./tailwind-preset": "./src/tailwind-preset.js",
-    "./themes": "./src/themes.js",
-    "./field": "./src/field.js",
-    "./chat": "./src/chat.js"
+    "./tailwind-preset": {
+      "types": "./types/tailwind-preset.d.ts",
+      "default": "./src/tailwind-preset.js"
+    },
+    "./themes": {
+      "types": "./types/themes.d.ts",
+      "default": "./src/themes.js"
+    },
+    "./field": {
+      "types": "./types/field.d.ts",
+      "default": "./src/field.js"
+    },
+    "./chat": {
+      "types": "./types/chat.d.ts",
+      "svelte": "./src/chat.js",
+      "default": "./src/chat.js"
+    },
+    "./motion": {
+      "types": "./types/motion.d.ts",
+      "default": "./src/motion.js"
+    }
   },
   "files": [
     "src",
+    "types",
     "docs",
     "DESIGN.md",
     "README.md",
@@ -41,6 +67,7 @@
     "build:gallery": "vite build",
     "preview": "vite preview",
     "build:themes": "node scripts/build-themes.js",
+    "build:types": "node scripts/build-types.js",
     "test": "vitest run",
     "check": "svelte-check --tsconfig ./jsconfig.json",
     "lint": "eslint . --max-warnings 0",
@@ -48,7 +75,7 @@
     "format:check": "prettier --check ."
   },
   "peerDependencies": {
-    "svelte": "^4.0.0",
+    "svelte": "^4.0.0 || ^5.0.0",
     "tailwindcss": "^3.4.0"
   },
   "devDependencies": {

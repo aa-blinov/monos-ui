@@ -10,6 +10,7 @@
    *
    *   <Accordion items={items} bind:open let:item>{item.body}</Accordion>
    */
+  import { disclosure } from '../motion.js';
   import { createEventDispatcher } from 'svelte';
 
   export let items = [];
@@ -47,12 +48,12 @@
           aria-expanded={open.includes(item.id)}
           aria-controls="{baseId}-panel-{item.id}"
           disabled={item.disabled}
-          class="flex w-full items-center justify-between gap-3 py-3 text-left text-sm font-bold text-ink transition-colors duration-fast hover:text-ink-soft disabled:cursor-not-allowed disabled:opacity-30"
+          class="flex w-full items-center justify-between gap-3 py-3 text-start text-sm font-bold text-ink transition-colors duration-fast hover:text-ink-soft disabled:cursor-not-allowed disabled:opacity-30"
           on:click={() => toggle(item)}
         >
           <span class="min-w-0">{item.title}</span>
           <svg
-            class="h-4 w-4 shrink-0 text-ink-muted transition-transform duration-fast {open.includes(item.id)
+            class="h-4 w-4 shrink-0 text-ink-soft transition-transform duration-fast {open.includes(item.id)
               ? 'rotate-180'
               : ''}"
             viewBox="0 0 24 24"
@@ -74,13 +75,15 @@
         role="region"
         aria-labelledby="{baseId}-head-{item.id}"
         hidden={!open.includes(item.id)}
-        class="pb-4 pr-7 text-sm leading-relaxed text-ink-soft"
+        use:disclosure={open.includes(item.id)}
       >
-        {#if $$slots.default}
-          <slot {item} />
-        {:else}
-          {item.content}
-        {/if}
+        <div class="pb-4 pe-7 text-sm leading-relaxed text-ink-soft">
+          {#if $$slots.default}
+            <slot {item} />
+          {:else}
+            {item.content}
+          {/if}
+        </div>
       </div>
     </div>
   {/each}

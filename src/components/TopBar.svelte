@@ -37,10 +37,10 @@
           variant="ghost"
           size="lg"
           tooltipText=""
-          class="-ml-1"
+          class="-ms-1"
           on:click={() => dispatch('back')}
         >
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <svg class="h-4 w-4 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
               d="m15 6-6 6 6 6"
               stroke="currentColor"

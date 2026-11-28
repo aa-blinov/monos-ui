@@ -17,7 +17,7 @@
 <svelte:element
   this={as}
   aria-label={label || undefined}
-  class="flex h-full min-h-0 flex-col {bordered ? 'border-r border-line' : ''} bg-canvas {className}"
+  class="flex h-full min-h-0 flex-col {bordered ? 'border-e border-line' : ''} bg-canvas {className}"
   style={width ? `width: ${width};` : undefined}
   {...$$restProps}
 >

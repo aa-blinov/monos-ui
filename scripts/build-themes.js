@@ -14,7 +14,8 @@ import { renderThemesCss } from '../src/theme-css.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const out = path.resolve(here, '../src/styles/themes.css');
 
-fs.writeFileSync(out, renderThemesCss(themes, modes));
-console.log(
-  `themes.css: ${Object.keys(themes).length} themes, ${Object.keys(themes).length * modes.length + 2} blocks`,
-);
+const css = renderThemesCss(themes, modes);
+fs.writeFileSync(out, css);
+// Counted from the output, so the system-mode blocks are included as they change.
+const blocks = css.split('\n').filter((line) => /\{\s*$/.test(line) && !line.trim().startsWith('@')).length;
+console.log(`themes.css: ${Object.keys(themes).length} themes, ${blocks} blocks`);

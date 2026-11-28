@@ -98,7 +98,7 @@
       {/each}
     </div>
     <Fab fixed={false} lift label="New" />
-    <BottomNav fixed={false} items={tabs} bind:value={tab} label="Sections">
+    <BottomNav fixed={false} items={tabs} bind:value={tab} label="Demo app sections">
       <svelte:fragment slot="icon" let:item let:active>
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path

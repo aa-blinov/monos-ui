@@ -7,20 +7,28 @@
   <ol class="mt-4 grid gap-4 md:grid-cols-2">
     <li class="min-w-0">
       <p class="text-whisper font-bold uppercase tracking-widest text-ink-soft">1. Tailwind preset</p>
+      <!-- A block that scrolls sideways must take keyboard focus (WCAG 2.1.1). -->
+      <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
       <pre
+        dir="ltr"
+        tabindex="0"
         class="mt-2 overflow-x-auto rounded-ui border border-line bg-surface p-3 font-mono text-xs leading-relaxed text-ink-soft"><code
           >import ui from '@monos/ui/tailwind-preset';
 
 export default &#123;
   presets: [ui],
   content: ['./src/**/*.&#123;svelte,js&#125;',
-    './node_modules/@monos/ui/src/**/*.svelte'],
+    './node_modules/@monos/ui/src/**/*.&#123;svelte,js&#125;'],
 &#125;;</code
         ></pre>
     </li>
     <li class="min-w-0">
       <p class="text-whisper font-bold uppercase tracking-widest text-ink-soft">2. Styles</p>
+      <!-- A block that scrolls sideways must take keyboard focus (WCAG 2.1.1). -->
+      <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
       <pre
+        dir="ltr"
+        tabindex="0"
         class="mt-2 overflow-x-auto rounded-ui border border-line bg-surface p-3 font-mono text-xs leading-relaxed text-ink-soft"><code
           >import '@monos/ui/styles.css';</code
         ></pre>
@@ -28,7 +36,11 @@ export default &#123;
     </li>
     <li class="min-w-0">
       <p class="text-whisper font-bold uppercase tracking-widest text-ink-soft">3. Theme, mode and face</p>
+      <!-- A block that scrolls sideways must take keyboard focus (WCAG 2.1.1). -->
+      <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
       <pre
+        dir="ltr"
+        tabindex="0"
         class="mt-2 overflow-x-auto rounded-ui border border-line bg-surface p-3 font-mono text-xs leading-relaxed text-ink-soft"><code
           >&lt;html data-theme="gruvbox"
       data-mode="dark"
@@ -38,7 +50,11 @@ export default &#123;
     </li>
     <li class="min-w-0">
       <p class="text-whisper font-bold uppercase tracking-widest text-ink-soft">4. A screen</p>
+      <!-- A block that scrolls sideways must take keyboard focus (WCAG 2.1.1). -->
+      <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
       <pre
+        dir="ltr"
+        tabindex="0"
         class="mt-2 overflow-x-auto rounded-ui border border-line bg-surface p-3 font-mono text-xs leading-relaxed text-ink-soft"><code
           >import &#123; Button, Card &#125; from '@monos/ui';
 

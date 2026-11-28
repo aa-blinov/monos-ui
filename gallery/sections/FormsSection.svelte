@@ -1,11 +1,21 @@
 <script>
-  import { Combobox, DatePicker, Fieldset, FileUpload, FormField, MultiSelect, Slider } from '../../src/index.js';
+  import {
+    Combobox,
+    DatePicker,
+    Fieldset,
+    FileUpload,
+    FormField,
+    MultiSelect,
+    RangeSlider,
+    Slider,
+  } from '../../src/index.js';
 
   let comboFolder = 'home';
   let tags = ['design'];
   let dueDate = '2024-03-15';
   let quietHours = 22;
   let uploads = [];
+  let wordRange = [300, 1200];
 
   const folderOptions = [
     { value: 'inbox', label: 'Inbox' },
@@ -45,6 +55,18 @@
         hint="No notifications after this time"
       />
     </FormField>
+    <RangeSlider
+      label="Note length"
+      bind:value={wordRange}
+      min={0}
+      max={3000}
+      step={50}
+      minDistance={100}
+      minLabel="Fewest words"
+      maxLabel="Most words"
+      format={(words) => `${words} words`}
+      hint="Two thumbs; they never cross"
+    />
     <Fieldset legend="Attachments" hint="Files stay on this device until sync" class="md:col-span-2">
       <FileUpload
         label="Drop files here"

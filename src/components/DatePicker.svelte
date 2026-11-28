@@ -5,7 +5,7 @@
 <script>
   /**
    * A date field with a drawn calendar. `value` is an ISO `YYYY-MM-DD` string;
-   * the visible date is formatted with `Intl` in `locale`. The calendar uses the
+   * the visible date is formatted with `Intl` in `locale` (the browser's language unless set). The calendar uses the
    * WAI-ARIA date picker pattern: arrows move by day or week, Home/End move to
    * the week's edges, PageUp/PageDown move by month.
    *
@@ -16,6 +16,7 @@
   import Button from './Button.svelte';
   import IconButton from './IconButton.svelte';
   import Popover from './Popover.svelte';
+  import { logicalKey } from '../floating.js';
 
   export let value = '';
   export let label = '';
@@ -24,13 +25,16 @@
   export let error = '';
   export let min = '';
   export let max = '';
-  export let locale = 'en-US';
+  export let locale = undefined;
   export let firstDay = 1;
   export let clearable = true;
   export let clearLabel = 'Clear';
+  export let panelLabel = 'Date';
+  export let requiredLabel = 'required';
   export let previousLabel = 'Previous month';
   export let nextLabel = 'Next month';
   export let disabled = false;
+  export let name = '';
   export let required = false;
   export let id = '';
 
@@ -64,13 +68,13 @@
   let focusedIso = '';
 
   $: selected = value ? parseIso(value) : null;
-  $: if (selected) {
-    viewYear = selected.getFullYear();
-    viewMonth = selected.getMonth();
-  } else if (viewYear == null) {
-    const now = new Date();
-    viewYear = now.getFullYear();
-    viewMonth = now.getMonth();
+  // The view follows a new value only: reading viewYear here would make every
+  // month change re-run this and snap the view back to the chosen month.
+  $: syncView(selected);
+  function syncView(date) {
+    if (!date) return;
+    viewYear = date.getFullYear();
+    viewMonth = date.getMonth();
   }
 
   $: monthLabel = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(
@@ -116,9 +120,8 @@
   }
   $: if (!open && wasOpen) wasOpen = false;
 
-  function disabledDate(iso) {
-    return Boolean((min && iso < min) || (max && iso > max));
-  }
+  // Reactive, so the grid follows min and max while the panel is open.
+  $: disabledDate = (iso) => Boolean((min && iso < min) || (max && iso > max));
 
   function choose(iso) {
     if (disabledDate(iso)) return;
@@ -146,8 +149,9 @@
     const current = parseIso(iso);
     if (!current) return;
     let next = null;
-    if (event.key === 'ArrowLeft') next = new Date(current.getFullYear(), current.getMonth(), current.getDate() - 1);
-    else if (event.key === 'ArrowRight')
+    if (logicalKey(event) === 'ArrowLeft')
+      next = new Date(current.getFullYear(), current.getMonth(), current.getDate() - 1);
+    else if (logicalKey(event) === 'ArrowRight')
       next = new Date(current.getFullYear(), current.getMonth(), current.getDate() + 1);
     else if (event.key === 'ArrowUp') next = new Date(current.getFullYear(), current.getMonth(), current.getDate() - 7);
     else if (event.key === 'ArrowDown')
@@ -174,7 +178,7 @@
     }
     event.preventDefault();
     const isoNext = toIso(next);
-    if (disabledDate(isoNext)) return;
+    // A disabled day stays focusable (WAI-ARIA date grid), so the arrows can pass it; it just cannot be chosen.
     viewYear = next.getFullYear();
     viewMonth = next.getMonth();
     focusedIso = isoNext;
@@ -184,25 +188,28 @@
 
 <div class={className}>
   {#if label}
-    <label for={fieldId} class="mb-1.5 block text-xs uppercase tracking-widest text-ink-soft">
-      {label}{#if required}<span class="text-danger-text" aria-hidden="true"> *</span>{/if}
+    <label id="{fieldId}-label" for={fieldId} class="mb-1.5 block text-xs uppercase tracking-widest text-ink-soft">
+      {label}{#if required}<span class="text-danger-text" aria-hidden="true"> *</span><span class="sr-only"
+          >, {requiredLabel}</span
+        >{/if}
     </label>
   {/if}
-  <Popover bind:open label={label || 'Date'} width="lg" align="start" class="block w-full">
+  <Popover bind:open label={label || panelLabel} width="lg" align="start" class="block w-full">
     <svelte:fragment slot="trigger" let:toggle let:triggerProps>
       <button
         bind:this={triggerEl}
         id={fieldId}
+        aria-labelledby={label ? `${fieldId}-label ${fieldId}-value` : undefined}
         type="button"
         {...triggerProps}
         {disabled}
         aria-describedby={describedBy}
-        class="flex h-9 w-full items-center justify-between gap-2 border-b bg-transparent px-1 text-left text-sm outline-none transition-colors duration-fast focus:border-ink-soft disabled:cursor-not-allowed disabled:opacity-50 max-sm:h-11 {error
+        class="flex h-9 w-full items-center justify-between gap-2 border-b bg-transparent px-1 text-start text-sm outline-none transition-colors duration-fast focus:border-ink focus:shadow-[0_1px_0_0_var(--ui-ink)] disabled:cursor-not-allowed disabled:opacity-50 max-sm:h-11 sm:touch:h-11 {error
           ? 'border-danger'
-          : 'border-line'} {display ? 'text-ink' : 'text-ink-faint'}"
+          : 'border-line-control'} {display ? 'text-ink' : 'text-ink-faint'}"
         on:click={toggle}
       >
-        <span class="truncate">{display || placeholder}</span>
+        <span id="{fieldId}-value" class="truncate">{display || placeholder}</span>
         <svg class="h-4 w-4 shrink-0 text-ink-muted" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <rect x="4" y="5" width="16" height="15" rx="1.5" stroke="currentColor" stroke-width="1.7" />
           <path d="M8 3v4M16 3v4M4 9h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
@@ -213,7 +220,7 @@
     <div bind:this={panel}>
       <div class="flex items-center justify-between gap-2">
         <IconButton label={previousLabel} variant="ghost" size="sm" tooltipText="" on:click={() => shiftMonth(-1)}>
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <svg class="h-4 w-4 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
               d="m14 6-6 6 6 6"
               stroke="currentColor"
@@ -225,7 +232,7 @@
         </IconButton>
         <p class="text-xs font-bold uppercase tracking-widest text-ink" aria-live="polite">{monthLabel}</p>
         <IconButton label={nextLabel} variant="ghost" size="sm" tooltipText="" on:click={() => shiftMonth(1)}>
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <svg class="h-4 w-4 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
               d="m10 6 6 6-6 6"
               stroke="currentColor"
@@ -251,13 +258,13 @@
               type="button"
               data-date={cell.iso}
               tabindex={focusedIso === cell.iso ? 0 : -1}
-              disabled={disabledDate(cell.iso)}
+              aria-disabled={disabledDate(cell.iso) ? 'true' : undefined}
               aria-label={cell.label}
               aria-pressed={value === cell.iso}
               aria-current={cell.iso === todayIso() ? 'date' : undefined}
-              class="inline-flex h-8 w-8 items-center justify-center rounded-ui text-xs tabular-nums max-sm:h-11 max-sm:w-11 max-[380px]:h-9 max-[380px]:w-9 max-[340px]:h-8 max-[340px]:w-8 transition-colors duration-fast focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-25 {value ===
+              class="inline-flex h-8 w-8 items-center justify-center rounded-ui text-xs tabular-nums max-sm:h-11 sm:touch:h-11 max-sm:w-11 sm:touch:w-11 max-[380px]:h-9 max-[380px]:w-9 max-[340px]:h-8 max-[340px]:w-8 transition-colors duration-fast focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-25 {value ===
               cell.iso
-                ? 'bg-ink font-bold text-canvas'
+                ? 'bg-ink font-bold text-canvas forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]'
                 : cell.iso === todayIso()
                   ? 'border border-line text-ink'
                   : 'text-ink-soft hover:bg-surface hover:text-ink'}"
@@ -285,3 +292,7 @@
     <p id={hintId} class="mt-1.5 text-xs text-ink-faint">{hint}</p>
   {/if}
 </div>
+
+<!-- A hidden field carries the value into a native form and SvelteKit form actions,
+     which never see the custom control itself. -->
+{#if name}<input type="hidden" {name} value={value || ''} {disabled} />{/if}

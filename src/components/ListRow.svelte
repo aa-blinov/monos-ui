@@ -25,7 +25,7 @@
   aria-disabled={href && disabled ? 'true' : undefined}
   tabindex={href && disabled ? -1 : undefined}
   role={href ? 'link' : 'button'}
-  class="flex min-h-touch w-full items-center gap-3 px-4 py-2.5 text-left transition-colors duration-fast hover:bg-surface active:bg-surface {danger
+  class="flex min-h-touch w-full items-center gap-3 px-4 py-2.5 text-start transition-colors duration-fast hover:bg-surface active:bg-surface {danger
     ? 'text-danger-text'
     : 'text-ink'} {disabled ? 'cursor-not-allowed opacity-50' : ''} {className}"
   on:click
@@ -47,7 +47,7 @@
   {/if}
   <slot name="trailing" />
   {#if navigates}
-    <svg class="h-4 w-4 shrink-0 text-ink-faint" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg class="h-4 w-4 shrink-0 text-ink-faint rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
   {/if}

@@ -5,6 +5,7 @@
    * toolbar choice looks like the rest of the kit. It is a listbox: the trigger
    * opens it, arrows and Home/End move, Enter chooses, Escape closes.
    */
+  import { pop } from '../motion.js';
   import { createEventDispatcher, tick } from 'svelte';
 
   export let value = '';
@@ -13,6 +14,7 @@
   export let placeholder = 'Select';
   export let size = 'md';
   export let disabled = false;
+  export let name = '';
 
   let className = '';
   export { className as class };
@@ -126,7 +128,7 @@
     aria-expanded={open}
     aria-label={label || placeholder}
     {disabled}
-    class="flex w-full items-center justify-between gap-2 rounded-ui border border-line bg-surface text-left text-ink outline-none transition-colors duration-fast hover:border-line-strong focus:border-ink-soft disabled:cursor-not-allowed disabled:opacity-50 max-sm:h-11 {sizes[
+    class="flex w-full items-center justify-between gap-2 rounded-ui border border-line-control bg-surface text-start text-ink outline-none transition-colors duration-fast hover:border-ink-faint focus:border-ink focus:shadow-[0_0_0_1px_var(--ui-ink)] disabled:cursor-not-allowed disabled:opacity-50 max-sm:h-11 touch:h-11 {sizes[
       size
     ] || sizes.md}"
     on:click={() => (open ? close() : openMenu())}
@@ -134,7 +136,7 @@
   >
     <span class="truncate {selected ? '' : 'text-ink-faint'}">{display}</span>
     <svg
-      class="h-3.5 w-3.5 shrink-0 text-ink-muted transition-transform duration-fast {open ? 'rotate-180' : ''}"
+      class="h-3.5 w-3.5 shrink-0 text-ink-soft transition-transform duration-fast {open ? 'rotate-180' : ''}"
       viewBox="0 0 12 12"
       fill="none"
       aria-hidden="true"
@@ -152,6 +154,8 @@
   {#if open}
     <div
       bind:this={menuEl}
+      in:pop={{ side: placement === 'top' ? 'top' : 'bottom' }}
+      out:pop={{ side: placement === 'top' ? 'top' : 'bottom' }}
       role="listbox"
       aria-label={label || placeholder}
       tabindex="-1"
@@ -167,7 +171,7 @@
           role="option"
           aria-selected={option.value === value}
           disabled={option.disabled}
-          class="flex min-h-8 w-full items-center gap-2 rounded-ui px-2.5 text-left text-sm outline-none transition-colors duration-fast hover:bg-surface hover:text-ink focus:bg-surface focus:text-ink disabled:cursor-not-allowed disabled:opacity-30 max-sm:min-h-11 {option.value ===
+          class="flex min-h-8 w-full items-center gap-2 rounded-ui px-2.5 text-start text-sm outline-none transition-colors duration-fast hover:bg-surface hover:text-ink focus:bg-surface focus:text-ink forced-colors:focus:outline forced-colors:focus:outline-2 forced-colors:focus:-outline-offset-2 forced-colors:focus:outline-[Highlight] disabled:cursor-not-allowed disabled:opacity-30 max-sm:min-h-11 touch:min-h-11 {option.value ===
           value
             ? 'text-ink'
             : 'text-ink-soft'}"
@@ -175,7 +179,7 @@
         >
           <span class="truncate">{option.label ?? option.value}</span>
           {#if option.value === value}
-            <svg class="ml-auto h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <svg class="ms-auto h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <polyline
                 points="20 6 9 17 4 12"
                 stroke="currentColor"
@@ -190,3 +194,7 @@
     </div>
   {/if}
 </div>
+
+<!-- A hidden field carries the value into a native form and SvelteKit form actions,
+     which never see the custom control itself. -->
+{#if name}<input type="hidden" {name} value={value ?? ''} {disabled} />{/if}

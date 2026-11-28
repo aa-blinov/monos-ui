@@ -4,6 +4,7 @@
    * tablist: choosing changes a setting, not a page.
    */
   import { createEventDispatcher } from 'svelte';
+  import { createIndicator } from '../motion.js';
 
   export let options = [];
   export let value = '';
@@ -16,6 +17,7 @@
   export { className as class };
 
   const dispatch = createEventDispatcher();
+  const { send, receive } = createIndicator();
 
   const sizes = {
     sm: 'px-2.5 text-whisper',
@@ -36,9 +38,8 @@
 </script>
 
 <div
-  class="inline-flex rounded-ui border border-line bg-surface p-0.5 {heights[size] || heights.md} max-sm:h-11 {full
-    ? 'w-full'
-    : ''} {className}"
+  class="inline-flex rounded-ui border border-line-control bg-surface p-0.5 {heights[size] ||
+    heights.md} max-sm:h-11 touch:h-11 {full ? 'w-full' : ''} {className}"
   role="group"
   aria-label={label || undefined}
 >
@@ -47,14 +48,22 @@
       type="button"
       aria-pressed={value === option.value}
       disabled={disabled || option.disabled}
-      class="inline-flex h-full min-w-0 items-center justify-center rounded-ui whitespace-nowrap uppercase tracking-widest transition-colors duration-fast disabled:cursor-not-allowed disabled:opacity-30 {full
+      class="relative inline-flex h-full min-w-0 items-center justify-center rounded-ui whitespace-nowrap uppercase tracking-widest transition-colors duration-fast disabled:cursor-not-allowed disabled:opacity-30 {full
         ? 'flex-1'
         : ''} {sizes[size] || sizes.md} {value === option.value
-        ? 'bg-canvas text-ink shadow-rest'
+        ? 'text-ink forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]'
         : 'text-ink-soft hover:text-ink'}"
       on:click={() => pick(option)}
     >
-      {option.label ?? option.value}
+      {#if value === option.value}
+        <span
+          class="absolute inset-0 rounded-ui bg-canvas shadow-[inset_0_0_0_1px_var(--ui-line-control)]"
+          in:receive={{ key: 'marker' }}
+          out:send={{ key: 'marker' }}
+          aria-hidden="true"
+        ></span>
+      {/if}
+      <span class="relative">{option.label ?? option.value}</span>
     </button>
   {/each}
 </div>

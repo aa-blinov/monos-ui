@@ -7,6 +7,7 @@
    * Keyboard: ArrowDown opens, ArrowUp/Down move, Home/End jump, Escape closes,
    * Tab closes and returns to the trigger. The menu closes on an outside click.
    */
+  import { pop } from '../motion.js';
   import { createEventDispatcher, tick } from 'svelte';
 
   export let items = [];
@@ -105,7 +106,7 @@
     >
       {label}
       <svg
-        class="h-3.5 w-3.5 transition-transform duration-fast {open ? '-rotate-90' : ''}"
+        class="h-3.5 w-3.5 transition-transform duration-fast {open ? '-rotate-90' : 'rtl:-scale-x-100'}"
         viewBox="0 0 24 24"
         fill="none"
         aria-hidden="true"
@@ -124,13 +125,15 @@
   {#if open}
     <div
       bind:this={menuEl}
+      in:pop={{ side: placement === 'top' ? 'top' : 'bottom' }}
+      out:pop={{ side: placement === 'top' ? 'top' : 'bottom' }}
       role="menu"
       aria-label={label}
       data-testid={menuTestid || undefined}
       tabindex="-1"
       class="absolute z-menu overflow-y-auto rounded-ui border border-line bg-canvas p-1 shadow-overlay {align === 'end'
-        ? 'right-0'
-        : 'left-0'} {placement === 'top' ? 'bottom-full mb-1' : 'top-full mt-1'} {widthClass}"
+        ? 'end-0'
+        : 'start-0'} {placement === 'top' ? 'bottom-full mb-1' : 'top-full mt-1'} {widthClass}"
       on:keydown={onMenuKeydown}
     >
       {#each items as item, index (item.value ?? item.label ?? index)}
@@ -146,7 +149,7 @@
             aria-checked={item.checked === undefined ? undefined : item.checked ? 'true' : 'false'}
             aria-disabled={item.disabled ? 'true' : undefined}
             tabindex={item.disabled ? -1 : undefined}
-            class="flex min-h-8 w-full items-center gap-2.5 rounded-ui px-3 text-left text-sm outline-none transition-colors duration-fast max-sm:min-h-11 focus:bg-surface focus:text-ink {item.class ||
+            class="flex min-h-8 w-full items-center gap-2.5 rounded-ui px-3 text-start text-sm outline-none transition-colors duration-fast max-sm:min-h-11 touch:min-h-11 focus:bg-surface focus:text-ink forced-colors:focus:outline forced-colors:focus:outline-2 forced-colors:focus:-outline-offset-2 forced-colors:focus:outline-[Highlight] {item.class ||
               ''} {item.danger
               ? 'text-danger-text hover:bg-[color-mix(in_srgb,var(--ui-danger)_10%,transparent)] hover:text-danger-text'
               : 'text-ink-soft hover:bg-surface hover:text-ink'} {item.disabled ? 'cursor-not-allowed opacity-30' : ''}"

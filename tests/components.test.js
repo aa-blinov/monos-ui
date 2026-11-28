@@ -104,10 +104,17 @@ describe('Button', () => {
     expect(screen.getByRole('button').disabled).toBe(true);
 
     cleanup();
-    render(Button, { loading: true });
+    // A busy button keeps focus (aria-disabled, not disabled) and ignores clicks.
+    const busyRender = render(Button, { loading: true });
+    const busyClick = vi.fn();
+    busyRender.component.$on('click', busyClick);
     const busy = screen.getByRole('button');
     expect(busy.getAttribute('aria-busy')).toBe('true');
-    expect(busy.disabled).toBe(true);
+    expect(busy.getAttribute('aria-disabled')).toBe('true');
+    expect(busy.disabled).toBe(false);
+    await fireEvent.click(busy);
+    expect(busyClick).not.toHaveBeenCalled();
+    expect(screen.getByRole('status', { name: 'Working' })).toBeTruthy();
   });
 });
 
@@ -443,12 +450,12 @@ describe('Accordion', () => {
     component.$on('change', changed);
     const one = screen.getByRole('button', { name: 'One' });
     expect(one.getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getByText('First body').hidden).toBe(false);
+    expect(screen.getByText('First body').closest('[role="region"]').hidden).toBe(false);
 
     await fireEvent.click(one);
     const oneAfter = screen.getByRole('button', { name: 'One' });
     expect(oneAfter.getAttribute('aria-expanded')).toBe('false');
-    expect(screen.getByText('First body').hidden).toBe(true);
+    expect(screen.getByText('First body').closest('[role="region"]').hidden).toBe(true);
     expect(changed).toHaveBeenCalledWith(expect.objectContaining({ detail: [] }));
   });
 });
@@ -483,6 +490,8 @@ describe('Toast', () => {
     await tick();
     expect(screen.getByText('Brief')).toBeTruthy();
     vi.advanceTimersByTime(1000);
+    await tick();
+    // The toast leaves with an exit transition; one more turn lets it finish.
     await tick();
     expect(screen.queryByText('Brief')).toBeNull();
   });
@@ -624,7 +633,9 @@ describe('DatePicker', () => {
     const { component, container } = render(DatePicker, { label: 'Due date', value: '2024-03-15', locale: 'en-US' });
     const changed = vi.fn();
     component.$on('change', changed);
-    await fireEvent.click(screen.getByRole('button', { name: 'Due date' }));
+    // The trigger's name is the label and the chosen date, so the value is heard too.
+    const trigger = screen.getByRole('button', { name: 'Due date Mar 15, 2024' });
+    await fireEvent.click(trigger);
     await tick();
     expect(screen.getByRole('dialog', { name: 'Due date' })).toBeTruthy();
     const day15 = container.querySelector('[data-date="2024-03-15"]');
@@ -810,7 +821,8 @@ describe('Sidebar and TagInput', () => {
     const item = render(SidebarItem, { href: '/notes', label: 'Notes', active: true, depth: 2 });
     const link = screen.getByRole('link', { name: 'Notes' });
     expect(link.getAttribute('aria-current')).toBe('page');
-    expect(link.getAttribute('style')).toContain('2.25rem');
+    // The indent is on the reading side, so it mirrors in right-to-left text.
+    expect(link.getAttribute('style')).toContain('padding-inline-start: calc(0.5rem + 2 * 0.875rem)');
     expect(item.component).toBeTruthy();
     const styled = render(SidebarItem, { label: 'Styled', style: '--tree-color: #8ec07c;' });
     expect(styled.container.querySelector('button').getAttribute('style')).toContain('--tree-color');

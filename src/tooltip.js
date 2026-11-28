@@ -12,6 +12,8 @@
  * The element keeps its accessible name through `aria-label`; the tooltip is a
  * visual hint, not the label.
  */
+import { DURATION, EASE_CSS, animateElement, reducedMotion } from './motion.js';
+
 export const HOVER_DELAY = 450;
 const GAP = 8;
 const MARGIN = 12;
@@ -66,9 +68,15 @@ export function tooltip(node, value) {
       element.className = `${BASE} ${options.text.length > 32 ? LONG : SHORT}`;
       element.textContent = options.text;
       document.body.appendChild(element);
+      visible = true;
+      // Placed before the entrance starts: the first frame is scaled down and
+      // would measure a box a few pixels too small.
+      place();
+      animateElement(element, { side: options.placement === 'top' ? 'top' : 'bottom' });
+    } else {
+      visible = true;
+      place();
     }
-    visible = true;
-    place();
     window.addEventListener('scroll', place, true);
     window.addEventListener('resize', place);
   }
@@ -79,8 +87,17 @@ export function tooltip(node, value) {
     window.removeEventListener('scroll', place, true);
     window.removeEventListener('resize', place);
     if (element) {
-      element.remove();
+      const leaving = element;
       element = null;
+      const exit =
+        reducedMotion() || typeof leaving.animate !== 'function'
+          ? null
+          : leaving.animate([{ opacity: 1 }, { opacity: 0 }], {
+              duration: DURATION.exit,
+              easing: EASE_CSS.in,
+            });
+      if (exit) exit.onfinish = () => leaving.remove();
+      else leaving.remove();
     }
   }
 

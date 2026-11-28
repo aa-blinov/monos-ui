@@ -40,6 +40,15 @@
 
   --ui-duration-fast: 150ms;
   --ui-duration-base: 200ms;
+  /* Exits are quicker than entrances: what leaves should not hold the eye. */
+  --ui-duration-exit: 110ms;
+
+  /* One motion language, the curves Radix, Vercel and Apple settled on: an
+     entrance starts fast and lands softly (expo out), an exit accelerates away,
+     and a move between two places eases at both ends. */
+  --ui-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ui-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ui-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
   /* Notch and home-indicator insets. They are 0 off a phone, so a mobile bar
      can pad itself with them without a media query. */
@@ -49,12 +58,23 @@
   --ui-safe-left: env(safe-area-inset-left, 0px);
   --ui-bar-height: 3.25rem; /* 52px, the height of a phone top or bottom bar */
 
+  /* The veil behind a dialog. Black at a fifth in every theme: it dims the page
+     the same way on paper and on a dark desk. */
+  --ui-scrim: rgb(0 0 0 / 0.2);
+  /* Behind a video's picture: black in every theme, so letterboxing is the film's
+     frame and never a grey card. */
+  --ui-media: rgb(0 0 0);
+
   --ui-z-menu: 40;
   --ui-z-modal: 50;
   --ui-z-tooltip: 60;
 
   /* Derived from the theme; they follow --ui-ink and --ui-ink-soft lazily. */
   --ui-line-strong: color-mix(in srgb, var(--ui-ink-soft) 40%, transparent);
+  /* The edge of a control: a field's underline, a checkbox, a switch track. It
+     clears 3:1 on the page and on a card in every theme (WCAG 1.4.11); the
+     hairline stays for cards, dividers and tables, which are not controls. */
+  --ui-line-control: color-mix(in srgb, var(--ui-ink-soft) 78%, transparent);
   --ui-focus: color-mix(in srgb, var(--ui-ink) 85%, transparent);
   --ui-selection: color-mix(in srgb, var(--ui-accent) 22%, transparent);
 }
@@ -74,4 +94,14 @@
 :root[data-font='pixel'],
 [data-font='pixel'] {
   --ui-font: 'Medeo Pixel', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* A person who asked the system for less motion gets state changes without
+   travel. Durations collapse, so every transition in the kit follows. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ui-duration-fast: 0ms;
+    --ui-duration-base: 0ms;
+    --ui-duration-exit: 0ms;
+  }
 }
