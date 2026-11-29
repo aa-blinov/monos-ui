@@ -280,7 +280,9 @@ function renderIndex() {
     else helpers.push(...names);
   }
   lines.push(`export { ${helpers.sort().join(', ')} } from './helpers';`);
-  lines.push("export type { Palette, ThemeName, Mode, Toast, Shortcut, ShortcutRegistry } from './helpers';");
+  lines.push(
+    "export type { Palette, ThemeName, Mode, ThemePalettes, ThemeCheck, ThemeReport, Toast, Shortcut, ShortcutRegistry } from './helpers';",
+  );
   return `${lines.join('\n')}\n`;
 }
 

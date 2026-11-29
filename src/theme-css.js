@@ -21,7 +21,8 @@ function luminance(hex) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-function contrast(a, b) {
+/** The WCAG contrast ratio of two `#rrggbb` colours, from 1 to 21. */
+export function contrast(a, b) {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 }
@@ -31,6 +32,14 @@ function mix(a, b, weight) {
   const right = rgb(b);
   const channels = left.map((value, index) => Math.round(value + (right[index] - value) * weight));
   return `#${channels.map((value) => value.toString(16).padStart(2, '0')).join('')}`;
+}
+
+/**
+ * `fg` at `weight` over `bg`: what `color-mix(in srgb, fg weight, transparent)`
+ * shows on that surface. The control edge in tokens.css is ink-soft at 78%.
+ */
+export function over(fg, weight, bg) {
+  return mix(bg, fg, weight);
 }
 
 /**
@@ -74,6 +83,16 @@ function block(selector, palette, mode) {
   return `${selector} {\n  color-scheme: ${mode};\n${lines.join('\n')}\n${words.join('\n')}\n}\n`;
 }
 
+function darkQuery(blocks) {
+  const indented = blocks
+    .join('\n')
+    .trimEnd()
+    .split('\n')
+    .map((line) => (line ? `  ${line}` : line))
+    .join('\n');
+  return `@media (prefers-color-scheme: dark) {\n${indented}\n}\n`;
+}
+
 /** The complete themes.css for the given palettes. */
 export function renderThemesCss(themes, modes) {
   const parts = [
@@ -100,13 +119,176 @@ export function renderThemesCss(themes, modes) {
   for (const [id, theme] of Object.entries(themes)) {
     dark.push(block(`[data-theme="${id}"][data-mode="system"]`, theme.dark, 'dark'));
   }
-  const indented = dark
-    .join('\n')
-    .trimEnd()
-    .split('\n')
-    .map((line) => (line ? `  ${line}` : line))
-    .join('\n');
-  parts.push(`@media (prefers-color-scheme: dark) {\n${indented}\n}\n`);
+  parts.push(darkQuery(dark));
 
   return parts.join('\n');
+}
+
+const HEX = /^#[0-9a-f]{6}$/i;
+const SIGNALS = ['accent', 'danger', 'warning', 'success', 'info'];
+// The chart series in tokens.css, in order; the sixth is ink-soft.
+const SERIES = ['accent', 'warning', 'success', 'info', 'danger'];
+const SURFACE_NAMES = { bg: 'page', surface: 'card', surface2: 'pressed surface' };
+
+/**
+ * Every contrast rule one mode of a theme is held to, as a list of checks. The
+ * built-in themes' tests and `checkTheme` read this one list, so a host's
+ * palette is checked against exactly what the kit's own palettes pass.
+ *
+ * Each check is `{ rule, label, fg, bg, ratio, required, pass }`, with `fg` and
+ * `bg` the two colours compared. A `distinct` check compares two status signals
+ * for sameness and carries no ratio.
+ */
+export function themeRules(p) {
+  const checks = [];
+  const add = (rule, label, fg, bg, required) => {
+    const ratio = contrast(fg, bg);
+    checks.push({ rule, label, fg, bg, ratio: Math.floor(ratio * 100) / 100, required, pass: ratio >= required });
+  };
+
+  // Readable text on the page and on a card.
+  for (const surface of ['bg', 'surface']) {
+    for (const role of ['ink', 'inkSoft', 'inkFaint']) {
+      add('text', `${role} on the ${SURFACE_NAMES[surface]}`, p[role], p[surface], 4.5);
+    }
+  }
+  // Status words, the derived -text colours, on the page, a card and a pressed row.
+  for (const role of SIGNALS) {
+    const word = readableStatus(p[role], p);
+    for (const surface of ['bg', 'surface', 'surface2']) {
+      add('status', `${role} word on the ${SURFACE_NAMES[surface]}`, word, p[surface], 4.5);
+    }
+  }
+  // The edge of a control is ink-soft at 78% over the surface below (WCAG 1.4.11).
+  for (const surface of ['bg', 'surface']) {
+    add('control', `control edge on the ${SURFACE_NAMES[surface]}`, over(p.inkSoft, 0.78, p[surface]), p[surface], 3);
+  }
+  // A pressed toggle, a selected row and a date range put ink on surface-2.
+  add('pressed', 'ink on the pressed surface', p.ink, p.surface2, 4.5);
+  // An icon that is the only sign of a control or its state is drawn in ink-soft.
+  for (const surface of ['bg', 'surface', 'surface2']) {
+    add('icon', `inkSoft icon on the ${SURFACE_NAMES[surface]}`, p.inkSoft, p[surface], 3);
+  }
+  // A filled button writes the page colour on ink, or on the danger word.
+  add('button', 'primary button text', p.bg, p.ink, 4.5);
+  add('button', 'danger button text', p.bg, readableStatus(p.danger, p), 4.5);
+  // Chart series are lines and bars: 3:1 on the page and on a card.
+  [...SERIES, 'inkSoft'].forEach((role, index) => {
+    const color = role === 'inkSoft' ? p.inkSoft : readableStatus(p[role], p);
+    for (const surface of ['bg', 'surface']) {
+      add('chart', `chart series ${index + 1} (${role}) on the ${SURFACE_NAMES[surface]}`, color, p[surface], 3);
+    }
+  });
+  // Information is its own signal: no two status signals may be one colour.
+  for (let i = 0; i < SIGNALS.length; i += 1) {
+    for (let j = i + 1; j < SIGNALS.length; j += 1) {
+      const a = p[SIGNALS[i]];
+      const b = p[SIGNALS[j]];
+      checks.push({
+        rule: 'distinct',
+        label: `${SIGNALS[i]} differs from ${SIGNALS[j]}`,
+        fg: a,
+        bg: b,
+        ratio: null,
+        required: null,
+        pass: a.toLowerCase() !== b.toLowerCase(),
+      });
+    }
+  }
+  return checks;
+}
+
+function invalidColours(theme) {
+  const problems = [];
+  for (const mode of ['light', 'dark']) {
+    for (const key of Object.keys(THEME_VAR)) {
+      const value = theme?.[mode]?.[key];
+      if (typeof value !== 'string' || !HEX.test(value)) problems.push(`${mode}.${key}`);
+    }
+  }
+  return problems;
+}
+
+/**
+ * The report for a theme `{ light, dark }` in the shape of src/themes.js. Every
+ * colour has to be `#rrggbb`, and each mode has to pass the rules the built-in
+ * themes pass. `pass` is true only when nothing fails; `results` holds every
+ * check with its `mode`, and `invalid` names any colour that is not a hex value.
+ */
+export function checkTheme(theme) {
+  const invalid = invalidColours(theme);
+  if (invalid.length) {
+    const results = invalid.map((key) => ({
+      mode: key.split('.')[0],
+      rule: 'format',
+      label: `${key} is a #rrggbb colour`,
+      fg: null,
+      bg: null,
+      ratio: null,
+      required: null,
+      pass: false,
+    }));
+    return { pass: false, failures: results.length, invalid, results };
+  }
+  const results = ['light', 'dark'].flatMap((mode) => themeRules(theme[mode]).map((check) => ({ mode, ...check })));
+  const failures = results.filter((result) => !result.pass).length;
+  return { pass: failures === 0, failures, invalid, results };
+}
+
+/**
+ * The CSS for a theme named `name`: `[data-theme="name"]` in light, dark and
+ * system modes, the blocks build-themes writes for the built-ins, with the
+ * readable status words derived. The name and the colours go into a stylesheet,
+ * so both are checked first: a stray brace or quote would otherwise reach the page.
+ */
+export function themeCss(name, theme) {
+  if (typeof name !== 'string' || !/^[a-z][a-z0-9-]{0,39}$/.test(name)) {
+    throw new TypeError('themeCss: a theme name is lowercase letters, digits and hyphens, starting with a letter');
+  }
+  const invalid = invalidColours(theme);
+  if (invalid.length) throw new TypeError(`themeCss: not a #rrggbb colour: ${invalid.join(', ')}`);
+  return [
+    block(`[data-theme="${name}"][data-mode="light"]`, theme.light, 'light'),
+    block(`[data-theme="${name}"][data-mode="dark"]`, theme.dark, 'dark'),
+    block(`[data-theme="${name}"][data-mode="system"]`, theme.light, 'light'),
+    darkQuery([block(`[data-theme="${name}"][data-mode="system"]`, theme.dark, 'dark')]),
+  ].join('\n');
+}
+
+function nudge(color, palette, passes) {
+  if (passes(color)) return color;
+  const target = luminance(palette.bg) > 0.5 ? '#000000' : '#ffffff';
+  for (let step = 1; step <= 100; step += 1) {
+    const candidate = mix(color, target, step / 100);
+    if (passes(candidate)) return candidate;
+  }
+  return target;
+}
+
+function fixMode(p) {
+  const next = { ...p };
+  const on = (color, surfaces, ratio) => surfaces.every((surface) => contrast(color, next[surface]) >= ratio);
+  next.ink = nudge(next.ink, next, (color) => on(color, ['bg', 'surface', 'surface2'], 4.5));
+  next.inkSoft = nudge(
+    next.inkSoft,
+    next,
+    (color) =>
+      on(color, ['bg', 'surface'], 4.5) &&
+      on(color, ['surface2'], 3) &&
+      ['bg', 'surface'].every((surface) => contrast(over(color, 0.78, next[surface]), next[surface]) >= 3),
+  );
+  next.inkFaint = nudge(next.inkFaint, next, (color) => on(color, ['bg', 'surface'], 4.5));
+  return next;
+}
+
+/**
+ * The theme with its ink ramp moved, darker on a light page and lighter on a
+ * dark one, hue kept, until the text rules pass. The status words need no help:
+ * they are derived readable already. Two signals of one colour, or a page too
+ * mid-grey for any ink, are left to the author, and `checkTheme` still says so.
+ */
+export function fixTheme(theme) {
+  const invalid = invalidColours(theme);
+  if (invalid.length) throw new TypeError(`fixTheme: not a #rrggbb colour: ${invalid.join(', ')}`);
+  return { ...theme, light: fixMode(theme.light), dark: fixMode(theme.dark) };
 }

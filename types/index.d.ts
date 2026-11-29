@@ -130,5 +130,5 @@ export { default as VideoPlayer } from './components/VideoPlayer.svelte';
 export { default as VirtualList } from './components/VirtualList.svelte';
 export { default as VisuallyHidden } from './components/VisuallyHidden.svelte';
 export { default as WeekView } from './components/WeekView.svelte';
-export { DEFAULT_FONT, DURATION, EASE, HOVER_DELAY, clearToasts, collapse, copyText, createIndicator, createShortcuts, disclosure, dismissToast, fade, fieldControlClass, fontNames, fonts, formatRelative, layoutMindMap, listFlip, measureLabel, modes, pop, profileNames, profiles, reducedMotion, rise, sheet, shortcuts, themeNames, themes, toast, toasts, tooltip } from './helpers';
-export type { Palette, ThemeName, Mode, Toast, Shortcut, ShortcutRegistry } from './helpers';
+export { DEFAULT_FONT, DURATION, EASE, HOVER_DELAY, checkTheme, clearToasts, collapse, copyText, createIndicator, createShortcuts, disclosure, dismissToast, fade, fieldControlClass, fixTheme, fontNames, fonts, formatRelative, layoutMindMap, listFlip, measureLabel, modes, pop, profileNames, profiles, reducedMotion, rise, sheet, shortcuts, themeCss, themeNames, themes, toast, toasts, tooltip } from './helpers';
+export type { Palette, ThemeName, Mode, ThemePalettes, ThemeCheck, ThemeReport, Toast, Shortcut, ShortcutRegistry } from './helpers';

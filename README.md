@@ -55,6 +55,8 @@ No JavaScript needed:
 
 Themes: `gruvbox`, `github`, `dracula`, `nord`, `solarized`, `catppuccin`. Modes: `light`, `dark`, and `system`, which follows the operating system's light or dark setting through `prefers-color-scheme`, live and without a script. Without attributes the page is Gruvbox light; `data-mode="dark"` alone is Gruvbox dark.
 
+A brand's own colours become a seventh theme with the same guarantees. `checkTheme(palette)` holds a light and a dark palette to every contrast rule the built-in themes pass. `themeCss('brand', palette)` writes the `[data-theme="brand"]` blocks, and `fixTheme` darkens or lightens a failing ink ramp while keeping its hue. The gallery's **Your theme** section does it in the browser. See [Your own theme](docs/tokens.md#your-own-theme).
+
 ### 4. Write a screen
 
 ```svelte

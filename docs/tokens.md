@@ -128,6 +128,35 @@ The insets are 0 off a phone. A page needs `viewport-fit=cover` in its viewport 
 
 Solarized's ink is walked slightly darker/lighter than the upstream ramp so body text clears AA on its second surface; the test records the reason.
 
+## Your own theme
+
+A brand can add its own theme beside the six and keep their guarantees. Write the palette in the shape of `src/themes.js`: a `light` and a `dark` object, each with the thirteen roles as `#rrggbb` (`bg`, `surface`, `surface2`, `ink`, `inkSoft`, `inkFaint`, `inkMuted`, `line`, `accent`, `danger`, `warning`, `success`, `info`).
+
+```js
+import { checkTheme, fixTheme, themeCss } from '@monos/ui';
+
+const brand = { light: { bg: '#ffffff' /* ... */ }, dark: { bg: '#101418' /* ... */ } };
+
+const report = checkTheme(brand);
+if (!report.pass) console.table(report.results.filter((result) => !result.pass));
+
+const css = themeCss('brand', brand); // or themeCss('brand', fixTheme(brand))
+```
+
+- `checkTheme(theme)` holds both modes to the same rules the built-in themes pass:
+  - text and faint text on the page and on a card at 4.5:1;
+  - the status words on the page, a card and a pressed row at 4.5:1;
+  - the control edge, meaningful icons and the chart series at 3:1;
+  - ink on a pressed surface and the text of filled buttons at 4.5:1;
+  - five distinct status signals.
+
+  The rules live in one list in `src/theme-css.js`, the same list the kit's own theme tests read, so the two cannot drift. The report is `{ pass, failures, invalid, results }`; each result names the mode, the rule, the two colours, the ratio and the ratio required. A colour that is not `#rrggbb` is reported in `invalid` and nothing else is measured.
+
+- `themeCss(name, theme)` writes `[data-theme="name"]` for `light`, `dark` and `system`, the system block inside the dark-scheme media query, exactly as the build writes the built-ins, with the readable `*-text` roles derived. The name is lowercase letters, digits and hyphens; a bad name or colour throws instead of reaching a stylesheet.
+- `fixTheme(theme)` moves `ink`, `inkSoft` and `inkFaint` toward black on a light page or white on a dark one, keeping the hue, until the text rules pass. It leaves the status signals alone, because their words are derived readable already. Two signals of one colour, or a page too mid-grey for any ink, are left to the author, and `checkTheme` still reports them.
+
+Ship the CSS after the kit's styles, set `data-theme="brand"` with `data-mode` on the root (or on a region), and the components, the derived tokens and the chart series follow. The gallery's **Your theme** section does all three steps in the browser: it starts from a built-in theme, previews your colours on real components, lists every check and copies the CSS.
+
 ## Modes
 
 | `data-mode` | Palette                                                                |
