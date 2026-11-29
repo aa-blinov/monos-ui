@@ -16,6 +16,7 @@ export interface CookieConsentProps {
     settingsTitle?: string;
     settingsDescription?: string;
     requiredLabel?: string;
+    returnFocus?: any;
     'class'?: string;
   [attribute: `aria-${string}` | `data-${string}`]: any;
 }

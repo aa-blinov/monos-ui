@@ -125,8 +125,11 @@
   }
 
   // Remember where focus came from, to give it back when the banner goes.
+  // The settings dialog handing focus back is not where the person came from.
   function onFocusIn(event) {
-    if (event.relatedTarget && !banner?.contains(event.relatedTarget)) before = event.relatedTarget;
+    const from = event.relatedTarget;
+    if (!from || banner?.contains(from) || from.closest?.('[aria-modal="true"]')) return;
+    before = from;
   }
 
   function target() {
