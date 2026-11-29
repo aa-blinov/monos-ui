@@ -7,7 +7,7 @@
 ```bash
 npm install              # install the dev dependencies
 npm run dev              # gallery at http://127.0.0.1:5180
-npm test                 # vitest, 316 tests in 21 files in tests/
+npm test                 # vitest, 321 tests in 21 files in tests/
 npm run check            # svelte-check against jsconfig.json
 npm run lint             # ESLint 9, JS and Svelte, zero warnings
 npm run format:check     # Prettier, including .svelte files

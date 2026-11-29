@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.3
+
+The page also stays still when an overlay closes.
+
+### Fixed
+
+- Closing a `Lightbox`, `Modal`, `Drawer`, `BottomSheet` or `CommandPalette` no longer nudges it sideways while it fades out. The scroll lock let go the moment `open` turned false, so the scrollbar came back during the exit and the fixed overlay narrowed by its width; a centred picture moved half of it to the left. The lock now holds until the overlay has left the page, through a `scrollLock` action on its outermost element.
+
 ## 3.0.2
 
 A maintenance release: the page no longer jumps when an overlay opens, and the repository moves to a current, audit-clean toolchain while keeping Svelte 4 fully tested.
