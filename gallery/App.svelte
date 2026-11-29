@@ -286,7 +286,7 @@
   </div>
 </nav>
 
-<div id="top" class="mx-auto max-w-7xl px-6 pb-24 pt-10">
+<div id="top" class="mx-auto max-w-7xl px-6 pb-10 pt-10">
   <header class="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-6">
     <div class="min-w-0">
       <h1 class="text-3xl font-bold tracking-tight">The desk, as a kit</h1>
@@ -519,7 +519,7 @@
     class="mt-16 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-xs text-ink-faint"
   >
     <p>
-      MIT, Svelte 4, Tailwind 3, <a href={RELEASE_URL} class="transition-colors duration-fast hover:text-ink"
+      MIT, Svelte 4 and 5, Tailwind 3, <a href={RELEASE_URL} class="transition-colors duration-fast hover:text-ink"
         >v{VERSION}</a
       >
     </p>

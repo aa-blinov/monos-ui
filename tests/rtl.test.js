@@ -7,6 +7,8 @@ import { tick } from 'svelte';
 import { isRtl, logicalKey, placeNextTo } from '../src/floating.js';
 import Tabs from '../src/components/Tabs.svelte';
 import TreeView from '../src/components/TreeView.svelte';
+import RelativeTime from '../src/components/RelativeTime.svelte';
+import Stat from '../src/components/Stat.svelte';
 import DirHarness from './fixtures/DirHarness.svelte';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -100,5 +102,17 @@ describe('reading direction', () => {
     };
     walk(path.join(root, 'src', 'components'));
     expect(offenders).toEqual([]);
+  });
+
+  test('a relative time and a signed change keep their order inside right-to-left text', () => {
+    const { container } = render(DirHarness, {
+      props: { component: RelativeTime, props: { date: Date.now() - 3 * 3600 * 1000, locale: 'en', live: false } },
+    });
+    expect(container.querySelector('time').getAttribute('dir')).toBe('auto');
+    cleanup();
+    const stat = render(DirHarness, {
+      props: { component: Stat, props: { label: 'Storage', value: '3.6', delta: 6 } },
+    });
+    expect(stat.container.querySelector('bdi').textContent).toBe('+6%');
   });
 });
