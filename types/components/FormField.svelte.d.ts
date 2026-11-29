@@ -2,6 +2,11 @@
 import { SvelteComponent } from 'svelte';
 
 export interface FormFieldProps {
+    /**
+       * A label, a hint and an error around any control the kit does not wrap (a
+       * radio group, a slider, a drop zone). Give the control `forId` and use the
+       * slot's `describedBy` on its `aria-describedby`.
+       */
     label?: string;
     hint?: string;
     error?: string;

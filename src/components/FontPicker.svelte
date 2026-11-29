@@ -1,3 +1,8 @@
+<script context="module">
+  // Module scope, so every instance draws a new number.
+  let counter = 0;
+</script>
+
 <script>
   /**
    * A choice of typeface: one card per face, each set in its own face so the
@@ -9,8 +14,6 @@
    */
   import { createEventDispatcher } from 'svelte';
   import { fonts } from '../fonts.js';
-
-  let counter = 0;
 
   export let value = 'mono';
   export let options = Object.values(fonts);

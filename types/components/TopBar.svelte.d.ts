@@ -13,7 +13,7 @@ export interface TopBarProps {
 }
 
 export interface TopBarEvents {
-
+    "back": CustomEvent<any>;
   [event: string]: CustomEvent<any> | Event;
 }
 

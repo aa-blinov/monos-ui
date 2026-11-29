@@ -105,6 +105,7 @@
   }
 
   function remove(value) {
+    if (disabled) return;
     values = values.filter((item) => item !== value);
     emit();
     void tick().then(() => inputEl?.focus());
@@ -200,16 +201,18 @@
           class="inline-flex max-w-full items-center gap-1 rounded-ui border border-line bg-surface px-1.5 py-0.5 text-xs text-ink-soft"
         >
           <span class="truncate">{option.label ?? option.value}</span>
-          <button
-            type="button"
-            aria-label="{removeLabel} {option.label ?? option.value}"
-            class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-ui text-ink-faint max-sm:h-6 touch:h-6 max-sm:w-6 touch:w-6 transition-colors duration-fast hover:text-ink"
-            on:click|stopPropagation={() => remove(option.value)}
-          >
-            <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-            </svg>
-          </button>
+          {#if !disabled}
+            <button
+              type="button"
+              aria-label="{removeLabel} {option.label ?? option.value}"
+              class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-ui text-ink-faint max-sm:h-6 touch:h-6 max-sm:w-6 touch:w-6 transition-colors duration-fast hover:text-ink"
+              on:click|stopPropagation={() => remove(option.value)}
+            >
+              <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+            </button>
+          {/if}
         </span>
       {/each}
       <input
@@ -267,7 +270,8 @@
             aria-selected={values.includes(option.value)}
             disabled={option.disabled}
             class={optionClass(option, index)}
-            on:pointerdown|preventDefault={() => toggle(option)}
+            on:pointerdown|preventDefault
+            on:click={() => toggle(option)}
           >
             <span class="min-w-0 truncate">{option.label ?? option.value}</span>
             {#if values.includes(option.value)}

@@ -6,11 +6,16 @@
   /**
    * A checkbox with a real input underneath. The box is 16px, the row is 24px
    * (44px on a touch screen), and the label arrives through the default slot.
+   * With `name` it takes part in a native form, sending `value` while checked.
+   * A click clears `indeterminate`, as the browser does, so bind it to hear that.
    */
   export let checked = false;
   export let indeterminate = false;
   export let disabled = false;
   export let id = '';
+  export let name = '';
+  export let value = 'on';
+  export let required = false;
   export let ariaLabel = '';
 
   let className = '';
@@ -36,8 +41,13 @@
       type="checkbox"
       aria-label={ariaLabel || undefined}
       bind:checked
+      name={name || undefined}
+      {value}
       {disabled}
-      class="peer absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none rounded-ui border border-line-control bg-canvas transition-colors duration-fast checked:border-ink checked:bg-ink forced-colors:checked:border-[Highlight] forced-colors:checked:bg-[Highlight] group-hover:border-ink-faint disabled:cursor-not-allowed"
+      {required}
+      {...$$restProps}
+      class="peer absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none rounded-ui border border-line-control bg-canvas transition-colors duration-fast checked:border-ink checked:bg-ink indeterminate:border-ink indeterminate:bg-ink forced-colors:checked:border-[Highlight] forced-colors:checked:bg-[Highlight] forced-colors:indeterminate:border-[Highlight] forced-colors:indeterminate:bg-[Highlight] group-hover:border-ink-faint disabled:cursor-not-allowed"
+      on:change={() => (indeterminate = false)}
       on:change
     />
     {#if indeterminate}

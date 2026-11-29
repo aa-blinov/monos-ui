@@ -83,8 +83,18 @@
       dispatch('error', event);
     }}
   >
-    {#each sources as source}
-      <source src={source.src} type={source.type} />
+    <!-- A failing <source> reports on itself, not on the media element; once
+         the last one fails there is nothing left to try. -->
+    {#each sources as source, index}
+      <source
+        src={source.src}
+        type={source.type}
+        on:error={(event) => {
+          if (index !== sources.length - 1) return;
+          failed = true;
+          dispatch('error', event);
+        }}
+      />
     {/each}
   </audio>
 

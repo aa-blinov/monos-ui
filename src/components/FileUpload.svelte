@@ -1,3 +1,8 @@
+<script context="module">
+  // Module scope, so every instance draws a new number.
+  let counter = 0;
+</script>
+
 <script>
   /**
    * A drop zone and a file list. The component owns the picking and the list,
@@ -6,8 +11,6 @@
    * is not filtered, because the browser has already handed it over.
    */
   import { createEventDispatcher } from 'svelte';
-
-  let counter = 0;
 
   export let files = [];
   export let accept = '';

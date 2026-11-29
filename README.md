@@ -6,7 +6,7 @@ A Svelte component kit for Svelte 4 and 5: 107 components, a Tailwind preset, an
 
 The interface kit extracted from [Monos](https://github.com/aa-blinov/monos): warm paper, one radius, ranked buttons and a focus ring that belongs to the theme. The design system itself, in one page: [DESIGN.md](DESIGN.md).
 
-> **Status:** 3.0.0, source distribution with TypeScript declarations. Runs on Svelte 4 and on Svelte 5 (legacy mode, also inside a runes app). Not on npm yet; install from this repository.
+> **Status:** 3.0.1, source distribution with TypeScript declarations. Runs on Svelte 4 and on Svelte 5 (legacy mode, also inside a runes app). Not on npm yet; install from this repository.
 
 **Live gallery:** [aa-blinov.github.io/monos-ui](https://aa-blinov.github.io/monos-ui/)
 
@@ -43,7 +43,7 @@ The preset names the semantic colours (`bg-canvas`, `bg-surface`, `text-ink`, `b
 import '@monos/ui/styles.css';
 ```
 
-`styles.css` brings the geometry tokens, all six themes and the optional base (page colour, font, focus ring, scrollbars, placeholders). If your product owns `body`, import `@monos/ui/tokens.css` and `@monos/ui/themes.css` instead.
+`styles.css` brings the Medeo faces, the geometry tokens, all six themes, the optional base (page colour, font, focus ring, scrollbars, placeholders) and the device profiles. If your product owns `body`, import `@monos/ui/fonts.css`, `@monos/ui/tokens.css` and `@monos/ui/themes.css` instead, plus `@monos/ui/profiles.css` if you set `data-profile`. Without `fonts.css` the kit's `--ui-font` names a face the page never loads, and text falls back to the system monospace.
 
 ### 3. Pick a theme
 
@@ -202,7 +202,7 @@ The package exposes its components, styles, tokens, theme data, and a focused ch
 | `@monos/ui`                           | The 107 components, the tooltip action, the shortcut registry, the toast store, `copyText`, the motion helpers, themes  |
 | `@monos/ui/chat`                      | The three chat components without importing the full component surface                                                  |
 | `@monos/ui/motion`                    | `pop`, `rise`, `fade`, `sheet`, `collapse`, `listFlip`, `disclosure`, `createIndicator`, the curves and `reducedMotion` |
-| `@monos/ui/styles.css`                | `tokens.css`, `themes.css` and `base.css` in that order                                                                 |
+| `@monos/ui/styles.css`                | `fonts.css`, `tokens.css`, `themes.css`, `base.css` and `profiles.css` in that order                                    |
 | `@monos/ui/tokens.css`                | Geometry, type, motion and z-index tokens                                                                               |
 | `@monos/ui/themes.css`                | The colour blocks for every theme and mode                                                                              |
 | `@monos/ui/tailwind-preset`           | Semantic names for Tailwind                                                                                             |

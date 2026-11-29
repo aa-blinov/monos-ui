@@ -16,7 +16,9 @@ export interface SearchFieldProps {
 }
 
 export interface SearchFieldEvents {
+    "blur": CustomEvent<any>;
     "clear": CustomEvent<any>;
+    "focus": CustomEvent<any>;
     "input": CustomEvent<any>;
     "keydown": CustomEvent<any>;
   [event: string]: CustomEvent<any> | Event;

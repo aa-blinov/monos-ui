@@ -42,16 +42,19 @@
   $: span = max - min || 1;
   $: from = ((low - min) / span) * 100;
   $: to = ((high - min) / span) * 100;
+  // Two thumbs on one spot: the one that can still move has to be on top, or
+  // both at the maximum would leave the low thumb unreachable by pointer.
+  $: lowOnTop = from > 50;
 
   function setLow(event) {
-    const next = Math.min(Number(event.currentTarget.value), high - minDistance);
+    const next = Math.max(min, Math.min(Number(event.currentTarget.value), high - minDistance));
     event.currentTarget.value = String(next);
     value = [next, high];
     dispatch('input', value);
   }
 
   function setHigh(event) {
-    const next = Math.max(Number(event.currentTarget.value), low + minDistance);
+    const next = Math.min(max, Math.max(Number(event.currentTarget.value), low + minDistance));
     event.currentTarget.value = String(next);
     value = [low, next];
     dispatch('input', value);
@@ -87,6 +90,7 @@
       aria-valuetext={format(low)}
       aria-describedby={hint ? `${fieldId}-hint` : undefined}
       class="ui-range-input"
+      style="z-index: {lowOnTop ? 2 : 1}"
       on:input={setLow}
       on:change={() => dispatch('change', value)}
     />

@@ -219,7 +219,7 @@
           class="h-12 min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-faint max-sm:h-14 touch:h-14"
           on:keydown={onKeydown}
         />
-        {#if hotkey}
+        {#if escapeLabel}
           <span dir="ltr" class="hidden shrink-0 items-center gap-1 sm:inline-flex" aria-hidden="true">
             <kbd
               class="inline-flex min-h-6 items-center rounded-ui border border-line bg-surface px-1.5 text-whisper text-ink-faint"

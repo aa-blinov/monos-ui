@@ -1,10 +1,14 @@
+<script context="module">
+  // Module scope, so every instance draws a new number.
+  let counter = 0;
+</script>
+
 <script>
   /**
    * A label, a hint and an error around any control the kit does not wrap (a
    * radio group, a slider, a drop zone). Give the control `forId` and use the
    * slot's `describedBy` on its `aria-describedby`.
    */
-  let counter = 0;
 
   export let label = '';
   export let hint = '';

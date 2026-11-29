@@ -22,7 +22,7 @@
   import LiveRegion from './LiveRegion.svelte';
   import { listFlip } from '../motion.js';
   import { clamp, defaultItemLabel, defaultKey, moveItem, pressDrag, slotIndex } from '../sortable.js';
-  import { logicalKey } from '../floating.js';
+  import { isRtl, logicalKey } from '../floating.js';
 
   export let items = [];
   export let getKey = defaultKey;
@@ -175,7 +175,7 @@
       onMove: ({ center }) => {
         if (!draft) return;
         const rows = [...listElement.querySelectorAll(':scope > [data-sortable-row]')];
-        shift(slotIndex(rows, indexOf(carried), center, horizontal));
+        shift(slotIndex(rows, indexOf(carried), center, horizontal, horizontal && isRtl(listElement)));
       },
       onDrop: drop,
       onCancel: cancel,

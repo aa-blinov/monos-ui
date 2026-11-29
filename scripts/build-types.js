@@ -112,9 +112,35 @@ export function describeComponent(file) {
 
   const events = new Set();
   const forwarded = new Set();
-  walk(ast.instance?.content, (node) => {
-    if (node.type === 'CallExpression' && node.callee?.name === 'dispatch' && node.arguments[0]?.type === 'Literal') {
-      events.add(node.arguments[0].value);
+  // Events come from `dispatch` calls anywhere, the markup included
+  // (`on:click={() => dispatch('remove')}`). A name may be a ternary of two
+  // strings, or a parameter of a helper such as `forward(name, event)`: then
+  // the strings passed to that helper, and its default, are the names.
+  const tree = { type: 'Root', instance: ast.instance?.content, html: ast.html };
+  const helpers = new Map();
+  const namesOf = (node) => {
+    if (node?.type === 'Literal' && typeof node.value === 'string') return [node.value];
+    if (node?.type === 'ConditionalExpression') return [...namesOf(node.consequent), ...namesOf(node.alternate)];
+    return [];
+  };
+  walk(tree, (node) => {
+    if (node.type !== 'FunctionDeclaration' || !node.id) return;
+    walk(node.body, (inner) => {
+      const argument = inner.type === 'CallExpression' && inner.callee?.name === 'dispatch' ? inner.arguments[0] : null;
+      if (argument?.type !== 'Identifier') return;
+      const index = node.params.findIndex(
+        (param) => param.name === argument.name || param.left?.name === argument.name,
+      );
+      if (index < 0) return;
+      helpers.set(node.id.name, index);
+      namesOf(node.params[index].right).forEach((name) => events.add(name));
+    });
+  });
+  walk(tree, (node) => {
+    if (node.type !== 'CallExpression') return;
+    if (node.callee?.name === 'dispatch') namesOf(node.arguments[0]).forEach((name) => events.add(name));
+    else if (helpers.has(node.callee?.name)) {
+      namesOf(node.arguments[helpers.get(node.callee.name)]).forEach((name) => events.add(name));
     }
   });
   const slots = new Map();

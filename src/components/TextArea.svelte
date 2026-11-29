@@ -32,7 +32,9 @@
 
 <div class={className}>
   {#if label}
-    <label for={fieldId} class="mb-1.5 block text-xs uppercase tracking-widest text-ink-soft">{label}</label>
+    <label for={fieldId} class="mb-1.5 block text-xs uppercase tracking-widest text-ink-soft"
+      >{label}{#if required}<span class="text-danger-text" aria-hidden="true"> *</span>{/if}</label
+    >
   {/if}
   <textarea
     id={fieldId}

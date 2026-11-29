@@ -27,7 +27,8 @@ export const themeNames: ThemeName[];
 export const modes: Mode[];
 
 export interface Toast {
-  id: number;
+  /** `ui-toast-<n>`, or the id the caller passed: a toast with the same id replaces the shown one. */
+  id: string;
   title?: string;
   description?: string;
   tone?: 'neutral' | 'success' | 'warning' | 'danger' | 'info';
@@ -35,8 +36,8 @@ export interface Toast {
   action?: { label: string; onClick?: () => void };
 }
 export const toasts: Writable<Toast[]>;
-export function toast(options: string | Partial<Omit<Toast, 'id'>>): number;
-export function dismissToast(id: number): void;
+export function toast(options: string | Partial<Toast>): string;
+export function dismissToast(id: string): void;
 export function clearToasts(): void;
 
 export const HOVER_DELAY: number;
@@ -96,5 +97,6 @@ export interface ShortcutRegistry {
 export function createShortcuts(): ShortcutRegistry;
 export const shortcuts: Action<HTMLElement, ShortcutRegistry | { registry: ShortcutRegistry; global?: boolean }>;
 
-declare const preset: { theme: Record<string, unknown>; plugins: unknown[]; [key: string]: unknown };
+// Typed as Tailwind's own config, so `presets: [tailwindPreset]` checks in a `tailwind.config.ts`.
+declare const preset: Partial<import('tailwindcss').Config>;
 export { preset as tailwindPreset };

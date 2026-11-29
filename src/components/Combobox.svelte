@@ -171,7 +171,7 @@
       role="combobox"
       aria-autocomplete="list"
       aria-expanded={open}
-      aria-controls={listId}
+      aria-controls={open ? listId : undefined}
       aria-activedescendant={open && highlighted >= 0 ? optionId(highlighted) : undefined}
       aria-labelledby={label ? labelId : undefined}
       aria-describedby={describedBy}

@@ -5,11 +5,16 @@ export interface CheckboxProps {
     /**
        * A checkbox with a real input underneath. The box is 16px, the row is 24px
        * (44px on a touch screen), and the label arrives through the default slot.
+       * With `name` it takes part in a native form, sending `value` while checked.
+       * A click clears `indeterminate`, as the browser does, so bind it to hear that.
        */
     checked?: boolean;
     indeterminate?: boolean;
     disabled?: boolean;
     id?: string;
+    name?: string;
+    value?: string;
+    required?: boolean;
     ariaLabel?: string;
     'class'?: string;
   [attribute: `aria-${string}` | `data-${string}`]: any;

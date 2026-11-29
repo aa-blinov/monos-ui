@@ -12,7 +12,7 @@ export interface ChipProps {
 }
 
 export interface ChipEvents {
-
+    "remove": CustomEvent<any>;
   [event: string]: CustomEvent<any> | Event;
 }
 

@@ -14,7 +14,7 @@
    * the close it scheduled while the pointer crossed a sibling on the way.
    */
   import { createEventDispatcher, onDestroy, onMount, tick } from 'svelte';
-  import { isRtl, logicalKey, placeNextTo } from '../../floating.js';
+  import { isRtl, logicalKey, placeNextTo, viewportWidth } from '../../floating.js';
   import MenuItem from './MenuItem.svelte';
   import { pop } from '../../motion.js';
 
@@ -54,7 +54,7 @@
       const height = panel.offsetHeight;
       const margin = 8;
       if (top + height > window.innerHeight - margin) top = Math.max(margin, window.innerHeight - margin - height);
-      if (left + width > window.innerWidth - margin) left = Math.max(margin, window.innerWidth - margin - width);
+      if (left + width > viewportWidth() - margin) left = Math.max(margin, viewportWidth() - margin - width);
     }
     measured = true;
     // The panel is invisible until it is measured, and a browser will not focus

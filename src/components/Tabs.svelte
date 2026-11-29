@@ -7,6 +7,9 @@
    * A tab list. `items` are data; the panel content comes through the `panel`
    * slot, which receives the active id. The list follows the WAI-ARIA tabs
    * pattern: one tab is in the tab order, arrows and Home/End move and select.
+   * With `closable`, Delete on a tab dispatches `close`; the small cross is for
+   * the pointer and stays out of the tab order and the accessibility tree,
+   * because a tab list may own nothing but tabs.
    *
    *   <Tabs items={tabs} bind:value>
    *     <svelte:fragment slot="panel" let:active>…</svelte:fragment>
@@ -66,7 +69,11 @@
     else if (logicalKey(event) === 'ArrowLeft') next = position - 1;
     else if (event.key === 'Home') next = 0;
     else if (event.key === 'End') next = enabled.length - 1;
-    else return;
+    else if (event.key === 'Delete' && closable) {
+      event.preventDefault();
+      dispatch('close', items[index].id);
+      return;
+    } else return;
     event.preventDefault();
     if (!enabled.length) return;
     const wrapped = (next + enabled.length) % enabled.length;
@@ -88,7 +95,7 @@
         : 'flex max-w-full gap-6 overflow-x-auto overflow-y-hidden border-b border-line'}
   >
     {#each items as item, index}
-      <div class={variant === 'bare' ? 'group flex items-center' : 'flex items-center'}>
+      <div class="group flex items-center">
         <button
           type="button"
           role="tab"
@@ -97,6 +104,7 @@
           aria-selected={value === item.id}
           aria-controls={$$slots.panel ? panelId : undefined}
           tabindex={value === item.id ? 0 : -1}
+          aria-keyshortcuts={closable ? 'Delete' : undefined}
           disabled={item.disabled}
           class={tabClass(item)}
           on:click={() => select(item)}
@@ -123,9 +131,11 @@
         {#if closable}
           <button
             type="button"
-            aria-label={closeLabel}
+            tabindex="-1"
+            aria-hidden="true"
+            title={closeLabel}
             data-testid={item.closeTestid || undefined}
-            class="me-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-ui text-ink-soft opacity-0 transition-opacity duration-fast hover:text-ink focus-visible:opacity-100 group-hover:opacity-100 {value ===
+            class="me-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-ui text-ink-soft opacity-0 transition-opacity duration-fast hover:text-ink group-hover:opacity-100 touch:opacity-60 {value ===
             item.id
               ? 'opacity-60'
               : ''}"

@@ -25,7 +25,11 @@ export interface AudioPlayerProps {
 }
 
 export interface AudioPlayerEvents {
-
+    "ended": CustomEvent<any>;
+    "error": CustomEvent<any>;
+    "pause": CustomEvent<any>;
+    "play": CustomEvent<any>;
+    "timeupdate": CustomEvent<any>;
   [event: string]: CustomEvent<any> | Event;
 }
 

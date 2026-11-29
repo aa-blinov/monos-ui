@@ -65,15 +65,17 @@ export function layoutRect(element) {
  * entry at `skip` is the dragged one, or -1 when it belongs to another list.
  * Each row the centre of the dragged box has passed counts once; a row that
  * makes room jumps by the dragged row's size, so the answer does not flip back
- * on the next move.
+ * on the next move. In a right-to-left row the later entries sit to the left,
+ * so `rtl` counts the rows the centre has passed leftwards.
  */
-export function slotIndex(elements, skip, point, horizontal = false) {
+export function slotIndex(elements, skip, point, horizontal = false, rtl = false) {
   let index = 0;
   elements.forEach((element, position) => {
     if (position === skip) return;
     const rect = layoutRect(element);
     const middle = horizontal ? rect.left + rect.width / 2 : rect.top + rect.height / 2;
-    if ((horizontal ? point.x : point.y) > middle) index += 1;
+    const at = horizontal ? point.x : point.y;
+    if (horizontal && rtl ? at < middle : at > middle) index += 1;
   });
   return index;
 }

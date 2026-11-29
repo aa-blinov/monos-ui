@@ -617,7 +617,7 @@ describe('MultiSelect', () => {
     const input = screen.getByRole('combobox', { name: 'Tags' });
     await fireEvent.focus(input);
     await tick();
-    await fireEvent.pointerDown(screen.getByRole('option', { name: 'Code' }));
+    await fireEvent.click(screen.getByRole('option', { name: 'Code' }));
     await tick();
     expect(changed).toHaveBeenCalled();
     expect(screen.getByRole('combobox', { name: 'Tags' })).toBeTruthy();
@@ -805,7 +805,8 @@ test('FieldControl renders a real input, textarea and select, and Svelte has not
     const field = container.querySelector(as);
     expect(field).toBeTruthy();
     expect(field.value).toBe('x');
-    expect(field.getAttribute('role')).toBe(as === 'select' ? 'combobox' : 'textbox');
+    // No explicit role: a number or search input and a multiple select keep their native ones.
+    expect(field.hasAttribute('role')).toBe(false);
     cleanup();
   }
   const messages = warn.mock.calls.map((call) => String(call[0]));

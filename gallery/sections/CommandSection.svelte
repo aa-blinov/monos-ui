@@ -38,7 +38,7 @@
   <div class="mt-5 flex flex-wrap items-center gap-4">
     <Button variant="secondary" on:click={() => (paletteOpen = true)}>
       Open the palette
-      <span class="ms-1 inline-flex gap-1"><Kbd>{mac ? '⌘' : 'Ctrl'}</Kbd><Kbd>K</Kbd></span>
+      <span dir="ltr" class="ms-1 inline-flex gap-1"><Kbd>{mac ? '⌘' : 'Ctrl'}</Kbd><Kbd>K</Kbd></span>
     </Button>
     {#if lastCommand}
       <span class="text-xs text-ink-faint">Ran: <span class="text-ink-soft">{lastCommand}</span></span>

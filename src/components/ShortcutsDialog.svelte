@@ -67,20 +67,13 @@
     open = !open;
     if (!open) dispatch('close');
   }
-
-  // The search field clears itself on the first Escape; only the second one closes the dialog.
-  function onSearchKeydown(event) {
-    if (event.key === 'Escape' && event.defaultPrevented) event.stopPropagation();
-  }
 </script>
 
 <svelte:window on:keydown={onWindowKeydown} />
 
 <Modal bind:open {title} {closeLabel} size="lg" initialFocus={searchEl} class={className} on:close>
-  <!-- svelte-ignore a11y-no-static-element-interactions -->
-  <div on:keydown={onSearchKeydown}>
-    <SearchField bind:value={query} bind:inputEl={searchEl} label={searchLabel} placeholder={searchLabel} />
-  </div>
+  <!-- The search field clears itself on the first Escape and marks the key taken, so the dialog closes on the second. -->
+  <SearchField bind:value={query} bind:inputEl={searchEl} label={searchLabel} placeholder={searchLabel} />
 
   <div class="mt-4 space-y-5">
     {#each groups as [group, rows] (group)}

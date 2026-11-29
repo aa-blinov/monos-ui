@@ -7,8 +7,9 @@
    * Two panes and a handle between them. `size` is the first pane's share in
    * percent and is bindable, so a host can keep it between visits. The handle is
    * a focusable WAI-ARIA window splitter: arrows move it by `step`, Shift moves it
-   * ten times as far, Home/End go to `min`/`max`, Enter collapses the first pane
-   * and brings it back. A double click returns the handle to `defaultSize`.
+   * ten times as far, Home goes to `min` (or collapses the first pane when
+   * `collapsible`), End goes to `max`, Enter collapses the first pane and brings
+   * it back. A double click returns the handle to `defaultSize`.
    *
    *   <SplitPane bind:size label="Sidebar">
    *     <nav slot="start">…</nav>

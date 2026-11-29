@@ -3,6 +3,7 @@
    * Keeps Tab inside a region. It is a small utility for custom overlays, not a
    * dialog: the owner still handles Escape, the backdrop and the close.
    */
+  import { TABBABLE } from '../floating.js';
   import { onDestroy, tick } from 'svelte';
 
   export let active = true;
@@ -18,11 +19,7 @@
 
   function focusables() {
     if (!host) return [];
-    const candidates = [
-      ...host.querySelectorAll(
-        'a[href]:not([tabindex="-1"]), button:not([disabled]):not([tabindex="-1"]), input:not([disabled]):not([tabindex="-1"]), select:not([disabled]):not([tabindex="-1"]), textarea:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])',
-      ),
-    ];
+    const candidates = [...host.querySelectorAll(TABBABLE)];
     const visible = candidates.filter((element) => element.offsetParent !== null);
     return visible.length ? visible : candidates;
   }

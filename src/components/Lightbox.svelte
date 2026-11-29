@@ -203,6 +203,8 @@
     if (!open) return;
     if (event.key === 'Escape') {
       if (!isTopOverlay(token)) return;
+      // A list or menu inside already took this Escape for itself.
+      if (event.defaultPrevented) return;
       event.preventDefault();
       close();
       return;
@@ -358,7 +360,7 @@
     out:fade
   >
     <div class="flex shrink-0 items-center gap-2 border-b border-line bg-canvas px-3 py-2">
-      <span class="min-w-0 flex-1 truncate text-xs tabular-nums text-ink-soft" aria-hidden="true">
+      <span class="min-w-0 flex-1 truncate text-xs tabular-nums text-ink-soft" aria-hidden="true" dir="auto">
         {counterText(index + 1, count)}
       </span>
       <IconButton

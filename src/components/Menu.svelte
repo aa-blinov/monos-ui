@@ -4,7 +4,8 @@
    * gets `open`, `toggle` and `triggerProps` (`aria-haspopup`, `aria-expanded`,
    * `disabled`). Items are data: `{ value, label, icon?, disabled?, danger?, separator? }`.
    *
-   * Keyboard: ArrowDown opens, ArrowUp/Down move, Home/End jump, Escape closes,
+   * Keyboard: ArrowDown on the trigger opens on the first item and ArrowUp on
+   * the last, ArrowUp/Down move, Home/End jump, Escape closes,
    * Tab closes and returns to the trigger. The menu closes on an outside click.
    */
   import { pop } from '../motion.js';
@@ -34,12 +35,21 @@
 
   $: widthClass = width === 'trigger' ? 'w-full' : width === 'auto' ? 'w-max min-w-full max-w-xs' : 'w-56';
 
-  async function toggle() {
+  async function toggle(at = 0) {
     if (disabled) return;
     open = !open;
     if (!open) return;
     await tick();
-    focusItem(0);
+    // A slot trigger wires `on:click={toggle}`, which passes the click event.
+    focusItem(typeof at === 'number' ? at : 0);
+  }
+
+  // The trigger comes from a slot, so its arrows are heard where they bubble to.
+  function onAnchorKeydown(event) {
+    if (open || menuEl?.contains(event.target)) return;
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    void toggle(event.key === 'ArrowUp' ? -1 : 0);
   }
 
   function close(returnFocus = true) {
@@ -48,7 +58,7 @@
   }
 
   function enabledItems() {
-    return [...(menuEl?.querySelectorAll('[role="menuitem"]:not([disabled])') || [])];
+    return [...(menuEl?.querySelectorAll('[role^="menuitem"]:not([disabled])') || [])];
   }
 
   function focusItem(index) {
@@ -94,14 +104,15 @@
 
 <svelte:window on:pointerdown={onWindowPointerDown} />
 
-<div class="relative inline-block {className}" bind:this={anchor}>
+<!-- svelte-ignore a11y-no-static-element-interactions -->
+<div class="relative inline-block {className}" bind:this={anchor} on:keydown={onAnchorKeydown}>
   {#if $$slots.trigger}
     <slot name="trigger" {open} {toggle} {triggerProps} />
   {:else}
     <button
       type="button"
       {...triggerProps}
-      on:click={toggle}
+      on:click={() => toggle()}
       class="inline-flex min-h-9 items-center gap-2 rounded-ui px-3 text-sm text-ink-soft transition-colors duration-fast hover:text-ink"
     >
       {label}

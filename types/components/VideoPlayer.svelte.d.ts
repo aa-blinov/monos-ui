@@ -32,7 +32,11 @@ export interface VideoPlayerProps {
 }
 
 export interface VideoPlayerEvents {
-
+    "ended": CustomEvent<any>;
+    "error": CustomEvent<any>;
+    "pause": CustomEvent<any>;
+    "play": CustomEvent<any>;
+    "timeupdate": CustomEvent<any>;
   [event: string]: CustomEvent<any> | Event;
 }
 

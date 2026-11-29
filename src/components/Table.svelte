@@ -6,7 +6,9 @@
    *
    * Cells can be plain `row[column.key]` or a `cell` slot:
    *
-   *   <Table {columns} {rows} let:row let:column>{row[column.key]}</Table>
+   *   <Table {columns} {rows}>
+   *     <svelte:fragment slot="cell" let:row let:column>{row[column.key]}</svelte:fragment>
+   *   </Table>
    *
    * A row action belongs in a cell, not on the row: a clickable <tr> is not a
    * keyboard control.
@@ -65,9 +67,12 @@
     compact: 'py-1.5',
   };
 
-  function keyOf(row, index) {
+  // Without a key a row is known by its place in `rows`, not in the sorted
+  // list, so a checked row stays checked when the order changes.
+  $: positions = new Map(rows.map((row, index) => [row, index]));
+  function keyOf(row, map = positions) {
     if (typeof rowKey === 'function') return rowKey(row);
-    return row?.[rowKey] ?? index;
+    return row?.[rowKey] ?? map.get(row);
   }
 
   function valueOf(row, column) {
@@ -90,7 +95,7 @@
     });
   })();
 
-  $: keys = sortedRows.map((row, index) => keyOf(row, index));
+  $: keys = sortedRows.map((row) => keyOf(row, positions));
   $: visibleColumns = columns.filter((column) => !hiddenColumns.includes(column.key));
   $: span = visibleColumns.length + (selectable ? 1 : 0);
 
@@ -170,8 +175,8 @@
     dispatch('select', selected);
   }
 
-  function toggleRow(row, index) {
-    const key = keyOf(row, index);
+  function toggleRow(row) {
+    const key = keyOf(row);
     const next = new Set(selected);
     if (next.has(key)) next.delete(key);
     else next.add(key);
@@ -312,7 +317,7 @@
         {#if virtual && first > 0}
           <tr aria-hidden="true" style="height: {first * rowHeight}px"><td colspan={span}></td></tr>
         {/if}
-        {#each windowRows as { row, index } (keyOf(row, index))}
+        {#each windowRows as { row, index } (keyOf(row, positions))}
           <tr
             class="border-b border-line last:border-b-0 hover:bg-surface"
             aria-rowindex={virtual ? index + 2 : undefined}
@@ -322,8 +327,8 @@
               <td class="px-3 {pads[density] || pads.comfortable}">
                 <Checkbox
                   ariaLabel={selectRowLabel(row, index)}
-                  checked={selected.includes(keyOf(row, index))}
-                  on:change={() => toggleRow(row, index)}
+                  checked={selected.includes(keyOf(row, positions))}
+                  on:change={() => toggleRow(row)}
                 />
               </td>
             {/if}

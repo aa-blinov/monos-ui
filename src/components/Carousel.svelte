@@ -65,7 +65,14 @@
     if (!track || !count || !track.scrollWidth) return;
     const max = track.scrollWidth - track.clientWidth;
     const slides = Array.from(track.querySelectorAll('[data-carousel-slide]'));
-    const at = slides.findIndex((slide) => slide.offsetLeft - track.offsetLeft >= max - 1);
+    // Distance from the starting edge: in right-to-left text slides start at
+    // the right and their offsetLeft falls as the index rises.
+    const rtl = isRtl(track);
+    const fromStart = (slide) =>
+      rtl
+        ? track.offsetLeft + track.clientWidth - (slide.offsetLeft + slide.offsetWidth)
+        : slide.offsetLeft - track.offsetLeft;
+    const at = slides.findIndex((slide) => fromStart(slide) >= max - 1);
     lastIndex = at < 0 ? count - 1 : at;
   }
   // `current` is bindable both ways: a host that sets it scrolls the track, and

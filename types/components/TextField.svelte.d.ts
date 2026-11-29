@@ -28,7 +28,11 @@ export interface TextFieldProps {
 }
 
 export interface TextFieldEvents {
+    "blur": CustomEvent<any>;
+    "change": CustomEvent<any>;
+    "focus": CustomEvent<any>;
     "input": CustomEvent<any>;
+    "keydown": CustomEvent<any>;
   [event: string]: CustomEvent<any> | Event;
 }
 

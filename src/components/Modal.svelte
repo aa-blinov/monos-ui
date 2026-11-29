@@ -10,6 +10,7 @@
    * `open` is bindable; `close` is dispatched. `footer` is a slot, so the
    * actions stay the product's words.
    */
+  import { TABBABLE } from '../floating.js';
   import { fade, rise } from '../motion.js';
   import { closeOverlay, isTopModal, isTopOverlay, openOverlay } from '../overlay-stack.js';
   import { lockScroll, unlockScroll } from '../scroll-lock.js';
@@ -51,11 +52,9 @@
 
   function focusables() {
     if (!panel) return [];
-    return [
-      ...panel.querySelectorAll(
-        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      ),
-    ].filter((element) => element.offsetParent !== null || element === document.activeElement);
+    return [...panel.querySelectorAll(TABBABLE)].filter(
+      (element) => element.offsetParent !== null || element === document.activeElement,
+    );
   }
 
   async function activate() {
@@ -107,6 +106,8 @@
     if (!open) return;
     if (event.key === 'Escape' && closeOnEscape) {
       if (!isTopOverlay(token)) return;
+      // A list or menu inside already took this Escape for itself.
+      if (event.defaultPrevented) return;
       event.preventDefault();
       requestClose();
       return;

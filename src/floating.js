@@ -5,8 +5,29 @@
  */
 
 /** Moves a node to the body so an `overflow: hidden` or a transformed ancestor cannot clip it. */
+// Where each moved panel was written, so a layer opened from inside a popover
+// still counts as inside it after the move to the body.
+const origins = new WeakMap();
+
+/**
+ * Whether `target` sits in `container`, following moved panels back to the
+ * place they were written. A menu opened inside a popover is moved to the
+ * body; a click on it is still a click inside the popover.
+ */
+export function containsThroughPortals(container, target) {
+  let node = target;
+  while (node) {
+    if (container.contains(node)) return true;
+    const layer = node.closest?.('[data-ui-portal]');
+    node = layer ? origins.get(layer) : null;
+  }
+  return false;
+}
+
 export function portal(node) {
   if (typeof document === 'undefined') return {};
+  if (node.parentElement) origins.set(node, node.parentElement);
+  node.setAttribute('data-ui-portal', '');
   // A panel moved to the body keeps the reading direction of where it was written.
   const direction = node.parentElement ? window.getComputedStyle(node.parentElement).direction : '';
   if (direction && !node.hasAttribute('dir') && direction !== window.getComputedStyle(document.body).direction) {
@@ -25,8 +46,14 @@ export function portal(node) {
  * box does not fit below or to the right it opens the other way, which is what
  * a desktop context menu does at the edge of a window.
  */
+// The width a panel may use: the window less a classic scrollbar, which
+// window.innerWidth counts and a panel must not slide under.
+export function viewportWidth() {
+  return document.documentElement?.clientWidth || window.innerWidth;
+}
+
 export function placeAtPoint(x, y, width, height, margin = 8) {
-  const vw = window.innerWidth;
+  const vw = viewportWidth();
   const vh = window.innerHeight;
   let left = x;
   let top = y;
@@ -80,7 +107,7 @@ export function placeNextTo(
     if (side === 'right' || side === 'left') side = side === 'right' ? 'left' : 'right';
     else if (align !== 'center') align = align === 'start' ? 'end' : 'start';
   }
-  const vw = window.innerWidth;
+  const vw = viewportWidth();
   const vh = window.innerHeight;
   let actual = side;
   if (side === 'bottom' && rect.bottom + gap + height + margin > vh && rect.top - gap - height > margin) actual = 'top';
@@ -207,3 +234,9 @@ export function markRanges(text, ranges) {
   if (from < text.length) parts.push({ text: text.slice(from), mark: false });
   return parts;
 }
+
+// What Tab can reach. A roving widget (tabs, a calendar, a tree) keeps its
+// other items at tabindex -1; a trap that counted them would take one as its
+// last stop and let Tab walk out of the dialog.
+export const TABBABLE =
+  'a[href]:not([tabindex="-1"]), button:not([disabled]):not([tabindex="-1"]), input:not([disabled]):not([tabindex="-1"]), select:not([disabled]):not([tabindex="-1"]), textarea:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])';

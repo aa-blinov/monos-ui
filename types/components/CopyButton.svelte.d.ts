@@ -15,7 +15,8 @@ export interface CopyButtonProps {
 }
 
 export interface CopyButtonEvents {
-
+    "copy": CustomEvent<any>;
+    "error": CustomEvent<any>;
   [event: string]: CustomEvent<any> | Event;
 }
 
