@@ -504,6 +504,53 @@ toast({ title: 'Deleted', tone: 'success', action: { label: 'Undo', onClick: und
 
 `toast(options | string)` returns the id. `title`, `description`, `tone` (`neutral | info | success | warning | danger`), `duration` (5000; `0` keeps it) `action` (`{ label, onClick }`) and `id` (a toast with the id of a shown one replaces it) are the options. The store keeps four; older messages are dropped and their timers cleared. A danger toast is `role="alert"`; the rest are `role="status"`. The action dismisses after `onClick`.
 
+## ErrorSummary
+
+`errors` (`{ id, message }[]` or `{ [name]: message }`), `idFor(name)` (`name`), `form` (from `createForm`), `title` (`There is a problem`), `description`, `headingLevel` (`2`), `focusKey`, `focusOnMount`, `class`.
+
+A form's errors in one box above it, each a link to its field, after the GOV.UK pattern. It renders nothing while there are no errors and lists them in the order their fields stand on the page. A link scrolls to its field and focuses it; a group such as a fieldset or a radio group gives focus to its first control. The box is labelled by its heading and takes focus when `focusKey` changes while it has errors, so a screen reader reads the heading and the list at once. A later edit that changes the list does not move focus. With `form`, it reads that form's errors and ids, takes focus on each submit that fails, and the form stops focusing the first field itself. `focusOnMount` also focuses it when it first appears with errors, for a page a server sent back after a submit without scripts.
+
+## Form validation
+
+`createForm({ initial, rules, validateOn, idFor })` and the rules `required`, `minLength`, `maxLength`, `min`, `max`, `pattern`, `email`, `match(otherField)`, plus `check` and `focusField`, all exported from `@monos/ui`. There is no dependency.
+
+```svelte
+<script>
+  import { createForm, required, email, minLength, ErrorSummary, TextField, PasswordField, Button } from '@monos/ui';
+
+  const form = createForm({
+    initial: { email: '', password: '' },
+    rules: { email: [required('Enter your email address.'), email()], password: minLength(10) },
+  });
+  const { values, errors, submitting } = form;
+
+  async function save(data) {
+    const response = await fetch('/signup', { method: 'POST', body: JSON.stringify(data) });
+    if (!response.ok) return { errors: await response.json() }; // { email: 'That address has an account.' }
+  }
+</script>
+
+<form method="post" use:form.enhance={save}>
+  <ErrorSummary {form} />
+  <TextField id="email" name="email" label="Email" bind:value={$values.email} error={$errors.email || ''} />
+  <PasswordField
+    id="password"
+    name="password"
+    label="Password"
+    bind:value={$values.password}
+    error={$errors.password || ''}
+  />
+  <Button type="submit" loading={$submitting}>Create account</Button>
+</form>
+```
+
+- **Rules.** A rule is `(value, values) => message`, with `''` meaning it passes. A field takes one rule or a list, and the first message wins. The built-ins take their message as a string or a function of their number, and the defaults are English. `required` refuses a blank string, an empty list and an unticked box, not a zero. The length and limit rules skip an empty value, so pair them with `required`. `email` catches a typo, not a dead mailbox.
+- **Stores.** `values`, `errors` (`{ [name]: message }`), `touched`, `submitting`, `submitted` and `attempts` (one more for each submit that ends in errors). Bind fields to `$values.name` and pass `$errors.name` to their `error`.
+- **When fields are checked.** `validateOn` is `blur` (the default), `input` or `submit`. A field that shows an error is checked again on every change, whatever the setting, so a fixed mistake clears at once. A repeated password follows its original the same way.
+- **Submit.** `use:form.enhance={save}` on the `<form>` reads each field's blur from the focus leaving a control whose `name` or `id` is a field, and sends the submit through `form.handleSubmit(save)`. That stops the browser's submit, marks every field touched, and calls `save(values, form)` only when all pass. When some fail, it focuses the `ErrorSummary` or, without one, the first bad field on the page. `save` may be async: a second submit while one is in flight is ignored, `submitting` is true meanwhile, and a returned `{ errors }` (or a call to `form.setErrors`) shows the server's answer on the fields. A `reset()` during a submit drops that submit's late answer. `on:submit={form.handleSubmit(save)}` works without the action.
+- **Ids.** `idFor(name)` gives a field's element id (the name itself by default). It has to match the `id` the field renders, so the summary's links and the focus land on it. Use a prefix when one page holds two forms.
+- **Without scripts.** The form stays a real `<form>` with named fields, so it posts to its `action` when scripts are off, as a SvelteKit form action expects. The server then renders the page with the errors in the fields and an `ErrorSummary` with `focusOnMount`.
+
 ## Fieldset
 
 `legend`, `hint`, `disabled`, `class`. A native `<fieldset>` with a legend; the default slot holds the controls. Disabling the fieldset disables everything inside it.

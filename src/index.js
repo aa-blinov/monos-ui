@@ -36,6 +36,7 @@ export { default as DiffView } from './components/DiffView.svelte';
 export { default as DonutChart } from './components/DonutChart.svelte';
 export { default as Drawer } from './components/Drawer.svelte';
 export { default as EmptyState } from './components/EmptyState.svelte';
+export { default as ErrorSummary } from './components/ErrorSummary.svelte';
 export { default as Fab } from './components/Fab.svelte';
 export { default as FieldControl } from './components/FieldControl.svelte';
 export { default as Fieldset } from './components/Fieldset.svelte';
@@ -134,6 +135,19 @@ export { fonts, fontNames, DEFAULT_FONT } from './fonts.js';
 export { profiles, profileNames } from './profiles.js';
 export { layoutMindMap, measureLabel } from './mindmap-layout.js';
 export { createShortcuts, shortcuts } from './shortcuts.js';
+export {
+  check,
+  createForm,
+  email,
+  focusField,
+  match,
+  max,
+  maxLength,
+  min,
+  minLength,
+  pattern,
+  required,
+} from './form.js';
 export { tooltip, HOVER_DELAY } from './tooltip.js';
 export { formatRelative } from './components/RelativeTime.svelte';
 export {

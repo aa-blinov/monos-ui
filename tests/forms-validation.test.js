@@ -1,0 +1,260 @@
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
+import { tick } from 'svelte';
+import { get } from 'svelte/store';
+import ErrorSummary from '../src/components/ErrorSummary.svelte';
+import {
+  check,
+  createForm,
+  email,
+  focusField,
+  match,
+  max,
+  maxLength,
+  min,
+  minLength,
+  pattern,
+  required,
+} from '../src/form.js';
+import ValidationHarness from './fixtures/ValidationHarness.svelte';
+
+// A failed submit focuses its field on the next frame; let that frame pass
+// before the next test puts fields with the same ids on the page.
+afterEach(async () => {
+  cleanup();
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+});
+
+async function settle() {
+  for (let i = 0; i < 4; i += 1) await tick();
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  await tick();
+}
+
+describe('rules', () => {
+  test('required refuses blanks, empty lists and an unticked box, not a zero', () => {
+    const rule = required('Needed');
+    expect(['', '   ', null, undefined, [], false].map((value) => rule(value))).toEqual(Array(6).fill('Needed'));
+    expect([0, 'a', ['x'], true].map((value) => rule(value))).toEqual(['', '', '', '']);
+  });
+
+  test('lengths and limits say their number, and skip an empty value', () => {
+    expect(minLength(3)('ab')).toBe('Use at least 3 characters.');
+    expect(minLength(3)('')).toBe('');
+    expect(maxLength(2, (n) => `Max ${n}`)('abc')).toBe('Max 2');
+    expect(min(1)(0)).toBe('Enter 1 or more.');
+    expect(max(10)('11')).toBe('Enter 10 or less.');
+    expect(max(10)(10)).toBe('');
+  });
+
+  test('a global pattern gives the same answer every time', () => {
+    const rule = pattern(/^\d+$/g, 'Digits');
+    expect(rule('12')).toBe('');
+    expect(rule('12')).toBe('');
+    expect(rule('1a')).toBe('Digits');
+  });
+
+  test('email catches a typo; match compares with another field', () => {
+    expect(email()('ada@example')).toMatch(/email address/);
+    expect(email()('ada@example.com')).toBe('');
+    expect(match('password')('b', { password: 'a' })).toBe('The two entries do not match.');
+    expect(match('password')('a', { password: 'a' })).toBe('');
+  });
+
+  test('check returns the first failing message, and takes custom rules', () => {
+    const custom = (value) => (value === 'admin' ? 'Taken' : '');
+    expect(check([required('Needed'), custom], 'admin', {})).toBe('Taken');
+    expect(check([required('Needed'), custom], '', {})).toBe('Needed');
+    expect(check(undefined, '', {})).toBe('');
+  });
+});
+
+describe('createForm', () => {
+  const make = (options = {}) =>
+    createForm({
+      initial: { email: '', password: '', confirm: '' },
+      rules: { email: [required('Enter your email.'), email()], confirm: match('password') },
+      ...options,
+    });
+
+  test('a field is checked on blur by default, not while typing', () => {
+    const form = make();
+    form.setValue('email', 'ada');
+    expect(get(form.errors).email).toBeUndefined();
+    form.blur('email');
+    expect(get(form.errors).email).toMatch(/email address/);
+    expect(get(form.touched).email).toBe(true);
+  });
+
+  test('a fixed mistake clears as it is typed, whatever validateOn says', () => {
+    const form = make({ validateOn: 'submit' });
+    form.validate();
+    expect(get(form.errors).email).toBe('Enter your email.');
+    form.setValue('email', 'ada@example.com');
+    expect(get(form.errors).email).toBeUndefined();
+  });
+
+  test('validateOn input checks a touched field as it changes', () => {
+    const form = make({ validateOn: 'input' });
+    form.touch('email');
+    form.setValue('email', 'ada');
+    expect(get(form.errors).email).toMatch(/email address/);
+  });
+
+  test('a repeated password follows the original once it shows an error', () => {
+    const form = make();
+    form.setValue('password', 'one');
+    form.setValue('confirm', 'two');
+    form.blur('confirm');
+    expect(get(form.errors).confirm).toBeTruthy();
+    form.setValue('password', 'two');
+    expect(get(form.errors).confirm).toBeUndefined();
+  });
+
+  test('a valid submit calls the handler with the values; an invalid one does not', async () => {
+    const save = vi.fn();
+    const form = make();
+    await form.handleSubmit(save)({ preventDefault() {} });
+    expect(save).not.toHaveBeenCalled();
+    expect(get(form.submitted)).toBe(true);
+    expect(get(form.attempts)).toBe(1);
+    form.setValue('email', 'ada@example.com');
+    await form.handleSubmit(save)();
+    expect(save).toHaveBeenCalledWith({ email: 'ada@example.com', password: '', confirm: '' }, form);
+  });
+
+  test('an async submit holds submitting, ignores a second submit, and shows server errors', async () => {
+    let finish;
+    const save = vi.fn(() => new Promise((resolve) => (finish = resolve)));
+    const form = make({ initial: { email: 'ada@example.com', password: '', confirm: '' } });
+    const submit = form.handleSubmit(save);
+    const first = submit();
+    await tick();
+    expect(get(form.submitting)).toBe(true);
+    await submit();
+    expect(save).toHaveBeenCalledTimes(1);
+    finish({ errors: { email: 'That email already has an account.' } });
+    await first;
+    expect(get(form.submitting)).toBe(false);
+    expect(get(form.errors).email).toBe('That email already has an account.');
+    expect(get(form.attempts)).toBe(1);
+    // Editing the field clears the server's word with the client's rules.
+    form.setValue('email', 'grace@example.com');
+    expect(get(form.errors).email).toBeUndefined();
+  });
+
+  test('a reset while a submit is in flight drops that submit’s late answer', async () => {
+    let finish;
+    const form = make({ initial: { email: 'ada@example.com', password: '', confirm: '' } });
+    const pending = form.handleSubmit(() => new Promise((resolve) => (finish = resolve)))();
+    await tick();
+    form.reset();
+    finish({ errors: { email: 'Late' } });
+    await pending;
+    expect(get(form.errors)).toEqual({});
+    expect(get(form.submitting)).toBe(false);
+  });
+
+  test('a thrown submit still ends submitting', async () => {
+    const form = make({ initial: { email: 'ada@example.com', password: '', confirm: '' } });
+    await expect(
+      form.handleSubmit(() => {
+        throw new Error('offline');
+      })(),
+    ).rejects.toThrow('offline');
+    expect(get(form.submitting)).toBe(false);
+  });
+
+  test('without a document it validates and submits all the same', async () => {
+    const save = vi.fn();
+    const form = make({ initial: { email: 'ada@example.com', password: '', confirm: '' } });
+    await form.handleSubmit(save)();
+    expect(save).toHaveBeenCalled();
+  });
+});
+
+describe('ErrorSummary', () => {
+  test('renders nothing without errors, and links each error to its field', () => {
+    const { component, container } = render(ErrorSummary, { errors: [] });
+    expect(container.textContent.trim()).toBe('');
+    component.$set({ errors: { name: 'Enter your name.' }, idFor: (name) => `field-${name}` });
+    return tick().then(() => {
+      const link = screen.getByRole('link', { name: 'Enter your name.' });
+      expect(link.getAttribute('href')).toBe('#field-name');
+      expect(screen.getByRole('heading', { name: 'There is a problem' })).toBeTruthy();
+    });
+  });
+
+  test('a failed submit focuses the summary, listed in page order, not the field', async () => {
+    render(ValidationHarness);
+    await fireEvent.submit(screen.getByRole('button', { name: 'Create account' }).closest('form'));
+    await settle();
+    const box = screen.getByRole('heading', { name: 'There is a problem' }).parentElement;
+    await vi.waitFor(() => expect(document.activeElement).toBe(box));
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Enter your name.',
+      'Enter your email.',
+      'Choose a plan.',
+    ]);
+  });
+
+  test('fixing one field does not take focus back to the summary', async () => {
+    render(ValidationHarness);
+    await fireEvent.submit(screen.getByRole('button', { name: 'Create account' }).closest('form'));
+    await settle();
+    const field = screen.getByLabelText('Name');
+    field.focus();
+    await fireEvent.input(field, { target: { value: 'Ada' } });
+    await settle();
+    expect(document.activeElement).toBe(field);
+    expect(screen.queryByRole('link', { name: 'Enter your name.' })).toBeNull();
+  });
+
+  test('a link focuses its field, and a group gives focus to its first control', async () => {
+    render(ValidationHarness);
+    await fireEvent.submit(screen.getByRole('button', { name: 'Create account' }).closest('form'));
+    await settle();
+    await fireEvent.click(screen.getByRole('link', { name: 'Enter your email.' }));
+    expect(document.activeElement).toBe(screen.getByLabelText('Email'));
+    await fireEvent.click(screen.getByRole('link', { name: 'Choose a plan.' }));
+    expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Free' }));
+  });
+
+  test('without a summary, a failed submit focuses the first bad field on the page', async () => {
+    render(ValidationHarness, { summary: false });
+    await fireEvent.submit(screen.getByRole('button', { name: 'Create account' }).closest('form'));
+    await settle();
+    await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Name')));
+  });
+
+  test('leaving a field checks it through the form action', async () => {
+    render(ValidationHarness);
+    const field = screen.getByLabelText('Email');
+    await fireEvent.input(field, { target: { value: 'ada' } });
+    await fireEvent.focusOut(field);
+    await tick();
+    expect(field.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  test('a valid form submits through the action with its values', async () => {
+    const save = vi.fn();
+    render(ValidationHarness, { onSubmit: save });
+    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Ada' } });
+    await fireEvent.input(screen.getByLabelText('Email'), { target: { value: 'ada@example.com' } });
+    await fireEvent.click(screen.getByRole('radio', { name: 'Pro' }));
+    await fireEvent.submit(screen.getByRole('button', { name: 'Create account' }).closest('form'));
+    await settle();
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save.mock.calls[0][0]).toEqual({ name: 'Ada', email: 'ada@example.com', plan: 'pro' });
+  });
+
+  test('focusOnMount takes focus when the page arrives with errors', async () => {
+    render(ErrorSummary, { errors: [{ id: 'x', message: 'Fix this' }], focusOnMount: true });
+    await settle();
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'There is a problem' }).parentElement);
+  });
+
+  test('focusField reports a missing field', () => {
+    expect(focusField('nowhere')).toBe(false);
+  });
+});

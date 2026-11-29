@@ -9,7 +9,48 @@
     MultiSelect,
     RangeSlider,
     Slider,
+    Button,
+    Checkbox,
+    ErrorSummary,
+    MaskedField,
+    PasswordField,
+    TextField,
+    createForm,
+    email,
+    match,
+    minLength,
+    required,
   } from '../../src/index.js';
+
+  // A sign-up form: rules, a summary that takes focus after a failed submit,
+  // errors that clear as they are fixed, and a server that refuses one address.
+  const signup = createForm({
+    initial: { name: '', email: '', phone: null, password: '', confirm: '', terms: false },
+    rules: {
+      name: required('Enter your name.'),
+      email: [required('Enter your email address.'), email()],
+      phone: (value) => (value && String(value).length < 10 ? 'Enter all ten digits of the phone number.' : ''),
+      password: [required('Create a password.'), minLength(10, (n) => `Use at least ${n} characters.`)],
+      confirm: [required('Enter the password again.'), match('password', 'The two passwords do not match.')],
+      terms: required('Agree to the terms to continue.'),
+    },
+    // Prefixed ids: the gallery is one long page with other forms on it.
+    idFor: (name) => `signup-${name}`,
+  });
+  const { values: signupValues, errors: signupErrors, submitting: signupSubmitting } = signup;
+  let signedUp = '';
+
+  async function createAccount(data) {
+    signedUp = '';
+    // A pretend server: one address is taken, so the answer comes back as a field error.
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    if (data.email.trim().toLowerCase() === 'taken@example.com') {
+      return { errors: { email: 'That email address already has an account. Sign in instead.' } };
+    }
+    signedUp = `Account created for ${data.name}.`;
+    signup.reset();
+    return null;
+  }
 
   let comboFolder = 'home';
   let tags = ['design'];
@@ -76,5 +117,77 @@
         hint="Markdown and images are fine"
       />
     </Fieldset>
+  </div>
+
+  <div class="mt-10 max-w-xl">
+    <h3 class="text-sm font-bold">Validation and an error summary</h3>
+    <p class="mt-1 text-xs text-ink-soft">
+      Submit it empty: the summary takes focus and each line links to its field. Errors clear as they are fixed. The
+      address taken@example.com comes back from the pretend server as a field error.
+    </p>
+    <form class="mt-4 space-y-5" method="post" action="#forms" use:signup.enhance={createAccount}>
+      <ErrorSummary form={signup} />
+      <TextField
+        id="signup-name"
+        name="name"
+        label="Name"
+        autocomplete="name"
+        bind:value={$signupValues.name}
+        error={$signupErrors.name || ''}
+      />
+      <TextField
+        id="signup-email"
+        name="email"
+        type="email"
+        label="Email"
+        autocomplete="email"
+        bind:value={$signupValues.email}
+        error={$signupErrors.email || ''}
+      />
+      <MaskedField
+        id="signup-phone"
+        name="phone"
+        label="Phone (optional)"
+        mask="(999) 999-9999"
+        autocomplete="tel-national"
+        bind:value={$signupValues.phone}
+        error={$signupErrors.phone || ''}
+      />
+      <PasswordField
+        id="signup-password"
+        name="password"
+        label="Password"
+        autocomplete="new-password"
+        strength
+        hint="At least ten characters"
+        bind:value={$signupValues.password}
+        error={$signupErrors.password || ''}
+      />
+      <PasswordField
+        id="signup-confirm"
+        name="confirm"
+        label="Repeat password"
+        autocomplete="new-password"
+        bind:value={$signupValues.confirm}
+        error={$signupErrors.confirm || ''}
+      />
+      <div>
+        <Checkbox
+          id="signup-terms"
+          name="terms"
+          bind:checked={$signupValues.terms}
+          aria-invalid={$signupErrors.terms ? 'true' : undefined}
+          aria-describedby={$signupErrors.terms ? 'signup-terms-error' : undefined}>I agree to the terms</Checkbox
+        >
+        {#if $signupErrors.terms}
+          <p id="signup-terms-error" class="mt-1.5 text-xs text-danger-text">{$signupErrors.terms}</p>
+        {/if}
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <Button type="submit" loading={$signupSubmitting} loadingLabel="Creating account">Create account</Button>
+        <Button type="button" variant="ghost" on:click={() => ((signedUp = ''), signup.reset())}>Clear</Button>
+      </div>
+      <p class="text-xs text-success-text" aria-live="polite">{signedUp}</p>
+    </form>
   </div>
 </section>
