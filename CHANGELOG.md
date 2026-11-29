@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.1
+
+### Fixed
+
+- `Table`'s Columns menu lists one checkbox per line. A checkbox is an inline row, and the list only spaced them vertically, so the labels ran together on one line ("Name Kind Folder").
+
 ## 3.3.0
 
 Thirteen components and three helpers for websites as well as apps: a site's header, footer and banners, article pages, pricing and landing blocks, validated forms, and a brand's own theme held to the kit's contrast rules. Each was reviewed independently after it was built, and every defect found has a test.

@@ -336,7 +336,8 @@
         <svelte:fragment slot="trigger" let:toggle let:triggerProps>
           <Button variant="secondary" size="sm" on:click={toggle} {...triggerProps}>{columnsLabel}</Button>
         </svelte:fragment>
-        <fieldset class="space-y-1">
+        <!-- A checkbox is an inline row; a column keeps one per line, as a list of choices reads. -->
+        <fieldset class="flex flex-col items-start gap-1">
           <legend class="sr-only">{columnsLabel}</legend>
           {#each columns as column (column.key)}
             <Checkbox checked={!hiddenColumns.includes(column.key)} on:change={() => toggleColumn(column.key)}

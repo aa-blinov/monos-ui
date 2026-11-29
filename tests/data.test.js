@@ -37,6 +37,8 @@ describe('Table extensions', () => {
     const { component } = render(Table, { columns, rows: rows.slice(0, 3), columnsMenu: true });
     await fireEvent.click(screen.getByRole('button', { name: 'Columns' }));
     await tick();
+    // A checkbox is an inline row; the list stacks them, or the labels run together.
+    expect(screen.getByRole('group', { name: 'Columns' }).className).toContain('flex-col');
     await fireEvent.click(screen.getByRole('checkbox', { name: 'Folder' }));
     expect(screen.queryByRole('columnheader', { name: 'Folder' })).toBeNull();
     component.$set({ hiddenColumns: ['title', 'folder'] });
