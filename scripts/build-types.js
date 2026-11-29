@@ -25,18 +25,18 @@ const HELPER_TYPES = ['Palette', 'ThemeName', 'Mode', 'Toast', 'Shortcut', 'Shor
 // The text inside `@type { ... }`, braces counted, so object types survive.
 function statedType(doc) {
   const at = doc ? doc.indexOf('@type') : -1;
-  if (at < 0) return '';
+  if (at < 0) return null;
   const open = doc.indexOf('{', at);
-  if (open < 0) return '';
+  if (open < 0) return null;
   let depth = 0;
   for (let index = open; index < doc.length; index += 1) {
     if (doc[index] === '{') depth += 1;
     else if (doc[index] === '}') {
       depth -= 1;
-      if (depth === 0) return doc.slice(open + 1, index).trim();
+      if (depth === 0) return { type: doc.slice(open + 1, index).trim(), start: at, end: index + 1 };
     }
   }
-  return '';
+  return null;
 }
 
 function typeOfInit(node) {
@@ -181,22 +181,24 @@ export function describeComponent(file) {
   // A prop whose default says too little (an empty list, a null) can state its
   // type in a JSDoc `@type {…}` above it. The kit's helper types named there
   // point at the hand-written declarations.
+  const header = source.match(/\/\*\*[\s\S]*?\*\//)?.[0] || '';
   for (const prop of props) {
+    // The component's own header comment can sit right above its first prop; it
+    // never states that prop's type.
+    if (!prop.doc || prop.doc === header) continue;
     const stated = statedType(prop.doc);
     if (!stated) continue;
-    prop.type = stated.replace(new RegExp(`\\b(${HELPER_TYPES.join('|')})\\b`, 'g'), "import('../helpers').$1");
-    const rest = prop.doc
+    prop.type = stated.type.replace(new RegExp(`\\b(${HELPER_TYPES.join('|')})\\b`, 'g'), "import('../helpers').$1");
+    // Only the tag goes; any words beside it, on the same line or not, stay.
+    const rest = (prop.doc.slice(0, stated.start) + prop.doc.slice(stated.end))
       .replace(/^\/\*\*|\*\/$/g, '')
       .split('\n')
-      .map((line) => line.replace(/^\s*\*\s?/, ''))
-      .filter((line) => !line.includes('@type'))
+      .map((line) => line.replace(/^\s*\*\s?/, '').trim())
+      .filter(Boolean)
       .join(' ')
       .trim();
     prop.doc = rest ? `/** ${rest} */` : '';
   }
-  // A component's doc comment lists its string choices as `variant: a | b | c`;
-  // those become literal unions instead of a bare string.
-  const header = source.match(/\/\*\*[\s\S]*?\*\//)?.[0] || '';
   for (const match of header.matchAll(/^\s*\*\s+([A-Za-z]+):\s+([\w-]+(?:\s*\|\s*[\w-]+)+)\s*(?:\(|$)/gm)) {
     const prop = props.find((item) => item.name === match[1]);
     if (prop && prop.type === 'string') {

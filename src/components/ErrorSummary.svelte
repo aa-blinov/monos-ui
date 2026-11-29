@@ -21,7 +21,7 @@
    * `title` is the heading ("There is a problem"), `description` an optional
    * line under it, and `headingLevel` its rank.
    */
-  import { onDestroy, tick } from 'svelte';
+  import { tick } from 'svelte';
   import { get } from 'svelte/store';
   import { focusField } from '../form.js';
 
@@ -78,13 +78,6 @@
     });
   }
 
-  let unregister = null;
-  $: {
-    unregister?.();
-    unregister = form?.registerSummary ? form.registerSummary() : null;
-  }
-  onDestroy(() => unregister?.());
-
   // The key the summary started with, read directly: `key` above is reactive
   // and still undefined here, which made the first check look like a submit,
   // so a summary that mounted on a blur error took focus.
@@ -98,7 +91,12 @@
     const changed = next !== lastKey;
     lastKey = next;
     if (!count) return;
-    if (!(changed || (first && focusOnMount))) return;
+    // With a form, the summary takes focus for a failed attempt nothing has
+    // handled yet: on a change of key, or on mounting just after the attempt
+    // that put errors on the page. A summary that mounts on a blur finds no
+    // such attempt and leaves focus where the person is.
+    const take = form ? form.claim(next) || (first && focusOnMount) : changed || (first && focusOnMount);
+    if (!take) return;
     // The box may mount in this same update; it can take focus once it is there.
     await tick();
     box?.focus({ preventScroll: true });

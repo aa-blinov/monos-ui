@@ -71,8 +71,7 @@
   $: fieldId = id || fallbackId;
   $: labelId = `${fieldId}-label`;
   $: text = { ...DEFAULT_LABELS, ...labels };
-  $: describedBy =
-    [hint ? `${fieldId}-hint` : '', error ? `${fieldId}-error` : ''].filter(Boolean).join(' ') || undefined;
+  $: describedBy = error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined;
 
   let editor;
   let reported = null;

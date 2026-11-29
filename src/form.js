@@ -16,28 +16,35 @@ const empty = (value) =>
   (Array.isArray(value) && value.length === 0) ||
   value === false;
 
-// A deep copy of plain objects, lists and dates; anything else (a File, a
-// class instance) is kept by reference, which is how it is compared too.
-function snapshot(value) {
-  if (Array.isArray(value)) return value.map(snapshot);
+// A deep copy of plain objects, lists and dates. Anything else (a File, a Map,
+// a Set, a class instance, an object without a prototype) is kept by reference,
+// which is how it is compared too. A cycle is kept by reference where it closes.
+const plain = (value) =>
+  value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
+
+function snapshot(value, seen = new WeakMap()) {
   if (value instanceof Date) return new Date(value.getTime());
-  if (value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
-    return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, snapshot(inner)]));
-  }
-  return value;
+  if (!Array.isArray(value) && !plain(value)) return value;
+  if (seen.has(value)) return seen.get(value);
+  const copy = Array.isArray(value) ? [] : {};
+  seen.set(value, copy);
+  for (const [key, inner] of Object.entries(value)) copy[key] = snapshot(inner, seen);
+  return copy;
 }
 
-function same(a, b) {
+function same(a, b, seen = new WeakMap()) {
   if (Object.is(a, b)) return true;
   if (a instanceof Date && b instanceof Date) return a.getTime() === b.getTime();
-  if (Array.isArray(a) && Array.isArray(b))
-    return a.length === b.length && a.every((item, index) => same(item, b[index]));
-  const plain = (value) => value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
-  if (plain(a) && plain(b)) {
-    const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-    return [...keys].every((key) => same(a[key], b[key]));
-  }
-  return false;
+  const lists = Array.isArray(a) && Array.isArray(b);
+  if (!lists && !(plain(a) && plain(b))) return false;
+  // A pair already being compared further up a cycle is taken as equal here.
+  const pairs = seen.get(a);
+  if (pairs?.has(b)) return true;
+  if (pairs) pairs.add(b);
+  else seen.set(a, new Set([b]));
+  if (lists) return a.length === b.length && a.every((item, index) => same(item, b[index], seen));
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  return [...keys].every((key) => same(a[key], b[key], seen));
 }
 
 const say = (message, ...args) => (typeof message === 'function' ? message(...args) : message);
@@ -129,7 +136,11 @@ export function createForm({ initial = {}, rules = {}, validateOn = 'blur', idFo
   // Each submit that ends in errors adds one, so an ErrorSummary knows to take focus.
   const attempts = writable(0);
 
-  let summaries = 0;
+  // The last failed attempt no ErrorSummary has taken focus for. A summary may
+  // mount after the attempt is counted (one shown only while there are errors),
+  // so it claims the attempt when it finds it unclaimed; the first bad field
+  // gets focus only when no summary claims it before the next frame.
+  let unclaimed = null;
   // Fields whose error came from elsewhere (a server). Only an edit to that
   // field clears it: the client's rules passing says nothing about a taken name.
   const external = new Set();
@@ -229,19 +240,27 @@ export function createForm({ initial = {}, rules = {}, validateOn = 'blur', idFo
 
   function announceErrors() {
     attempts.update((count) => count + 1);
-    // An ErrorSummary on the form takes focus itself; without one, the first bad field does.
-    if (!summaries && typeof window !== 'undefined') {
-      // The fields may redraw with their errors first; the first bad one is
-      // read again when the frame comes, in case a fix landed meanwhile.
-      const mine = generation;
-      const go = () => {
-        if (mine !== generation || summaries) return;
-        const id = firstInvalid();
-        if (id) focusField(id);
-      };
-      if (window.requestAnimationFrame) window.requestAnimationFrame(go);
-      else go();
-    }
+    const attempt = get(attempts);
+    unclaimed = attempt;
+    if (typeof window === 'undefined') return;
+    // The fields redraw with their errors first, and a summary may mount and
+    // claim the attempt; the first bad field is read when the frame comes.
+    const mine = generation;
+    const go = () => {
+      if (mine !== generation || unclaimed !== attempt) return;
+      unclaimed = null;
+      const id = firstInvalid();
+      if (id) focusField(id);
+    };
+    if (window.requestAnimationFrame) window.requestAnimationFrame(go);
+    else go();
+  }
+
+  /** For ErrorSummary: takes the focus of a failed attempt no one has handled yet. */
+  function claim(attempt) {
+    if (attempt == null || attempt !== unclaimed) return false;
+    unclaimed = null;
+    return true;
   }
 
   /**
@@ -261,17 +280,32 @@ export function createForm({ initial = {}, rules = {}, validateOn = 'blur', idFo
       }
       submitted.set(true);
       touched.update((all) => ({ ...all, ...Object.fromEntries(Object.keys(rules).map((name) => [name, true])) }));
-      // A server's errors belong to its last answer: each submit clears them and
-      // lets the server answer again, so one the person cannot fix by editing
-      // (a form-wide `_form`, a "try again later") never locks the form.
-      for (const name of external) setFieldError(name, '');
-      external.clear();
-      const valid = validate();
-      if (!valid) {
+      // The client's rules first. A field they fail shows their message; a
+      // server's errors elsewhere stay, so a short password does not cost the
+      // person the server's word about their email and another round trip.
+      const current = get(values);
+      let failed = false;
+      for (const name of Object.keys(rules)) {
+        const message = errorFor(name, current);
+        if (message) {
+          failed = true;
+          external.delete(name);
+          setFieldError(name, message);
+        } else if (!external.has(name)) {
+          setFieldError(name, '');
+        }
+      }
+      if (failed) {
         event?.preventDefault?.();
         announceErrors();
         return;
       }
+      // A server's errors belong to its last answer: once the client's rules
+      // pass they are cleared and the server answers again, so one the person
+      // cannot fix by editing (a form-wide `_form`, a "try again later") never
+      // locks the form.
+      for (const name of external) setFieldError(name, '');
+      external.clear();
       // Without a handler the browser's own submit goes ahead: the form posts to
       // its action, as a SvelteKit form action without a script of its own expects.
       if (!onSubmit) return;
@@ -296,6 +330,7 @@ export function createForm({ initial = {}, rules = {}, validateOn = 'blur', idFo
     previous = snapshot(get(values));
     errors.set({});
     external.clear();
+    unclaimed = null;
     touched.set({});
     submitting.set(false);
     submitted.set(false);
@@ -347,17 +382,6 @@ export function createForm({ initial = {}, rules = {}, validateOn = 'blur', idFo
     };
   }
 
-  // Used by ErrorSummary, so a form with a summary leaves focus to it.
-  function registerSummary() {
-    summaries += 1;
-    let done = false;
-    return () => {
-      if (done) return;
-      done = true;
-      summaries -= 1;
-    };
-  }
-
   const api = {
     values,
     errors,
@@ -374,7 +398,7 @@ export function createForm({ initial = {}, rules = {}, validateOn = 'blur', idFo
     reset,
     handleSubmit,
     enhance,
-    registerSummary,
+    claim,
   };
   return api;
 }

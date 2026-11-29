@@ -39,8 +39,7 @@
   const fallbackId = `ui-time-${++counter}`;
   $: fieldId = id || fallbackId;
   $: listId = `${fieldId}-list`;
-  $: describedBy =
-    [hint ? `${fieldId}-hint` : '', error ? `${fieldId}-error` : ''].filter(Boolean).join(' ') || undefined;
+  $: describedBy = error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined;
 
   let open = false;
   let draft = '';

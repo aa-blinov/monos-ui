@@ -129,7 +129,8 @@ export interface FormApi<T extends Record<string, any> = Record<string, any>> {
     onSubmit?: (values: T, form: FormApi<T>) => unknown | Promise<unknown>,
   ): (event?: Event) => Promise<void>;
   enhance: Action<HTMLFormElement, ((values: T, form: FormApi<T>) => unknown | Promise<unknown>) | undefined>;
-  registerSummary(): () => void;
+  /** Used by ErrorSummary: takes the focus of a failed attempt nothing has handled yet. */
+  claim(attempt: number): boolean;
 }
 export function createForm<T extends Record<string, any> = Record<string, any>>(options?: {
   initial?: T;

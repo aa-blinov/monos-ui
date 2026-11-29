@@ -40,8 +40,7 @@
   const dispatch = createEventDispatcher();
   const fallbackId = `ui-pin-${++counter}`;
   $: fieldId = id || fallbackId;
-  $: describedBy =
-    [hint ? `${fieldId}-hint` : '', error ? `${fieldId}-error` : ''].filter(Boolean).join(' ') || undefined;
+  $: describedBy = error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined;
 
   let inputs = [];
 

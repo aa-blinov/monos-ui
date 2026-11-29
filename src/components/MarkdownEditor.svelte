@@ -76,8 +76,7 @@
   const fallbackId = `ui-markdown-${uid}`;
   $: fieldId = id || fallbackId;
   $: text = { ...DEFAULT_LABELS, ...labels };
-  $: describedBy =
-    [hint ? `${fieldId}-hint` : '', error ? `${fieldId}-error` : ''].filter(Boolean).join(' ') || undefined;
+  $: describedBy = error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined;
 
   let area;
   let mode = 'write';

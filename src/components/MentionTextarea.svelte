@@ -109,8 +109,7 @@
   const fallbackId = `ui-mention-${++counter}`;
   $: fieldId = id || fallbackId;
   $: listId = `${fieldId}-list`;
-  $: describedBy =
-    [hint ? `${fieldId}-hint` : '', error ? `${fieldId}-error` : ''].filter(Boolean).join(' ') || undefined;
+  $: describedBy = error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined;
 
   let textareaEl;
   let wrapper;

@@ -16,6 +16,12 @@ import {
   pattern,
   required,
 } from '../src/form.js';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { describeComponent } from '../scripts/build-types.js';
+import TextField from '../src/components/TextField.svelte';
+import MaskedField from '../src/components/MaskedField.svelte';
 import ValidationHarness from './fixtures/ValidationHarness.svelte';
 
 // A failed submit focuses its field on the next frame; let that frame pass
@@ -170,6 +176,33 @@ describe('createForm', () => {
     expect(get(form.errors)).toEqual({});
   });
 
+  test('a submit that fails the client’s rules keeps the server’s errors', async () => {
+    const save = vi.fn();
+    const form = createForm({
+      initial: { email: 'taken@example.com', password: 'short' },
+      rules: { password: minLength(10) },
+    });
+    form.setErrors({ email: 'That email is taken.', _form: 'Try again later.' });
+    await form.handleSubmit(save)();
+    expect(save).not.toHaveBeenCalled();
+    expect(get(form.errors)).toEqual({
+      email: 'That email is taken.',
+      _form: 'Try again later.',
+      password: 'Use at least 10 characters.',
+    });
+  });
+
+  test('a cycle in the values neither throws nor hides a change', () => {
+    const node = { label: '' };
+    node.self = node;
+    const form = createForm({ initial: { node }, rules: { node: (value) => (value.label ? '' : 'Name it.') } });
+    form.validate();
+    const current = get(form.values);
+    current.node.label = 'Root';
+    form.values.set(current);
+    expect(get(form.errors).node).toBeUndefined();
+  });
+
   test('a change deep inside a value is seen, so its error clears', () => {
     const form = createForm({
       initial: { address: { city: '' } },
@@ -314,6 +347,22 @@ describe('ErrorSummary', () => {
     expect(screen.getByRole('link', { name: 'Enter your name.' }).getAttribute('dir')).toBe('auto');
   });
 
+  test('a summary shown only with errors takes focus on the first failed submit', async () => {
+    render(ValidationHarness, { conditional: true });
+    expect(screen.queryByRole('region')).toBeNull();
+    await fireEvent.submit(screen.getByRole('button', { name: 'Create account' }).closest('form'));
+    await settle();
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('region', { name: 'There is a problem' })),
+    );
+    // A later fix does not pull focus back to it.
+    const field = screen.getByLabelText('Name');
+    field.focus();
+    await fireEvent.input(field, { target: { value: 'Ada' } });
+    await settle();
+    expect(document.activeElement).toBe(field);
+  });
+
   test('a summary that mounts on a blur error does not take focus', async () => {
     render(ValidationHarness, { conditional: true });
     const field = screen.getByLabelText('Email');
@@ -367,5 +416,48 @@ describe('ErrorSummary', () => {
 
   test('focusField reports a missing field', () => {
     expect(focusField('nowhere')).toBe(false);
+  });
+});
+
+describe('declarations', () => {
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'monos-types-'));
+  const describeSource = (name, source) => {
+    const file = path.join(scratch, `${name}.svelte`);
+    fs.writeFileSync(file, source);
+    return describeComponent(file);
+  };
+
+  test('a stated type keeps the words beside it, and the header never types a prop', () => {
+    const info = describeSource(
+      'Typed',
+      `<script>
+  /**
+   * A header that mentions @type {string} in passing.
+   */
+  export let first = null;
+  /** Shown above the field. @type {{ id: string }[]} */
+  export let items = [];
+</script>
+`,
+    );
+    const first = info.props.find((prop) => prop.name === 'first');
+    const items = info.props.find((prop) => prop.name === 'items');
+    expect(first.type).not.toBe('string');
+    expect(items.type).toBe('{ id: string }[]');
+    expect(items.doc).toBe('/** Shown above the field. */');
+  });
+});
+
+describe('field descriptions', () => {
+  // The error replaces the hint on screen; a reference to the hint pointed at nothing.
+  test.each([
+    ['TextField', TextField],
+    ['MaskedField', MaskedField],
+  ])('%s points aria-describedby only at lines on the page', async (_, Component) => {
+    render(Component, { label: 'Phone', hint: 'Ten digits.', error: 'Enter all ten digits.', mask: '999' });
+    await tick();
+    const ids = screen.getByLabelText('Phone').getAttribute('aria-describedby').split(' ');
+    expect(ids.length).toBeGreaterThan(0);
+    for (const id of ids) expect(document.getElementById(id)).toBeTruthy();
   });
 });

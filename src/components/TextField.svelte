@@ -43,8 +43,7 @@
 
   const fallbackId = `ui-field-${++counter}`;
   $: fieldId = id || fallbackId;
-  $: describedBy =
-    [hint ? `${fieldId}-hint` : '', error ? `${fieldId}-error` : ''].filter(Boolean).join(' ') || undefined;
+  $: describedBy = error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined;
 
   const sizes = {
     sm: 'h-7 text-xs',

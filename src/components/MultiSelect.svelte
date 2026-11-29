@@ -34,7 +34,7 @@
   $: listId = `${fieldId}-list`;
   $: hintId = `${fieldId}-hint`;
   $: errorId = `${fieldId}-error`;
-  $: describedBy = [hint ? hintId : '', error ? errorId : ''].filter(Boolean).join(' ') || undefined;
+  $: describedBy = error ? errorId : hint ? hintId : undefined;
 
   let open = false;
   let query = '';

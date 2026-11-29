@@ -29,7 +29,7 @@
   const fieldId = `ui-upload-${++counter}`;
   const hintId = `${fieldId}-hint`;
   const errorId = `${fieldId}-error`;
-  $: describedBy = [hint ? hintId : '', error ? errorId : ''].filter(Boolean).join(' ') || undefined;
+  $: describedBy = error ? errorId : hint ? hintId : undefined;
 
   let inputEl;
   let dragging = false;
