@@ -10,6 +10,9 @@ export interface IconButtonProps {
     disabled?: boolean;
     pressed?: any;
     bare?: boolean;
+    href?: string | null | undefined;
+    target?: string | undefined;
+    rel?: string | undefined;
     'class'?: string;
   [attribute: `aria-${string}` | `data-${string}`]: any;
 }

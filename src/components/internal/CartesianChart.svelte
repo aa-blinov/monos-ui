@@ -50,6 +50,9 @@
 
   $: width = measured > 0 ? measured : FALLBACK_WIDTH;
   $: count = labels.length;
+  // Fewer labels can leave the keyboard or the pointer past the end.
+  $: if (cursor !== null && cursor >= count) cursor = count ? count - 1 : null;
+  $: if (hovered !== null && hovered >= count) hovered = null;
   $: horizontal = kind === 'bar' && orientation === 'horizontal';
   $: fmt = makeFormatter(format, locale);
   $: valueAt = (s, i) => {

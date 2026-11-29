@@ -1,5 +1,5 @@
 <script>
-  import { FontPicker } from '../../src/index.js';
+  import { FontPicker, Link } from '../../src/index.js';
 
   export let font = 'mono';
 </script>
@@ -22,4 +22,11 @@
     </p>
     <p class="text-whisper uppercase tracking-[0.16em] text-ink-faint">Metadata whisper 11</p>
   </div>
+  <p class="mt-6 text-whisper uppercase tracking-widest text-ink-faint">Links</p>
+  <p class="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
+    Read the <Link href="#type">type scale</Link>, browse the <Link href="#type" tone="soft" underline="hover"
+      >tokens</Link
+    >, see the <Link href="#type" tone="accent">changelog</Link>, or open the
+    <Link href="https://github.com/aa-blinov/monos-ui" external>source on GitHub</Link>.
+  </p>
 </section>

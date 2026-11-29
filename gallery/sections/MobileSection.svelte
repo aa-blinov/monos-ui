@@ -172,28 +172,31 @@
   </p>
   <div class="mt-6 grid gap-8 md:grid-cols-2">
     <div class="flex min-w-0 flex-col items-center gap-3">
+      <!-- The frame clips and the box inside scrolls: a scroll box with rounded corners
+           draws its scrollbar square across the corner. -->
       <div
-        bind:this={headerBox}
-        class="relative h-[30rem] w-[19rem] max-w-full overflow-y-auto rounded-[1.75rem] border-2 border-line-strong bg-canvas shadow-lift"
+        class="h-[30rem] w-[19rem] max-w-full overflow-hidden rounded-[1.75rem] border-2 border-line-strong bg-canvas shadow-lift"
       >
-        <CollapsingHeader title="Inbox" subtitle="{inbox.length} notes" back scrollTarget={headerBox} />
-        <div class="divide-y divide-line border-y border-line">
-          {#each inbox as note (note.id)}
-            <SwipeRow
-              {startActions}
-              {endActions}
-              moreLabel="More actions for {note.title}"
-              on:action={(event) => onSwipeAction(note, event.detail)}
-            >
-              <ListRow title={note.title} description={note.description}>
-                <svelte:fragment slot="trailing">
-                  {#if pinned.includes(note.id)}
-                    <span class="text-whisper uppercase tracking-widest text-accent-text">Pinned</span>
-                  {/if}
-                </svelte:fragment>
-              </ListRow>
-            </SwipeRow>
-          {/each}
+        <div bind:this={headerBox} class="relative h-full overflow-y-auto">
+          <CollapsingHeader title="Inbox" subtitle="{inbox.length} notes" back scrollTarget={headerBox} />
+          <div class="divide-y divide-line border-y border-line">
+            {#each inbox as note (note.id)}
+              <SwipeRow
+                {startActions}
+                {endActions}
+                moreLabel="More actions for {note.title}"
+                on:action={(event) => onSwipeAction(note, event.detail)}
+              >
+                <ListRow title={note.title} description={note.description}>
+                  <svelte:fragment slot="trailing">
+                    {#if pinned.includes(note.id)}
+                      <span class="text-whisper uppercase tracking-widest text-accent-text">Pinned</span>
+                    {/if}
+                  </svelte:fragment>
+                </ListRow>
+              </SwipeRow>
+            {/each}
+          </div>
         </div>
       </div>
       <p class="text-xs text-ink-faint" aria-live="polite">{swipeNote}</p>

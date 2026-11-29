@@ -2,22 +2,6 @@
 import { SvelteComponent } from 'svelte';
 
 export interface StatProps {
-    /**
-       * One number worth looking at: a label, a value, an optional unit, and how it
-       * moved. `delta` is a signed number; `trend` (up, down, flat) follows its sign
-       * unless the host sets it. `positive` says which direction is good, so a
-       * falling error rate reads green: `up` by default, `down` for costs and bugs.
-       *
-       * The arrow is decoration. The change is announced in words built from
-       * `upWord`, `downWord` and `flatWord` plus `deltaLabel` ("vs last week"), so a
-       * screen reader hears "up 12% vs last week" rather than a glyph.
-       * `formatDelta` turns the number into text and defaults to a signed value
-       * with `deltaUnit` appended.
-       *
-       * `spark` is an optional array of numbers drawn as a small line in
-       * `currentColor`; it is hidden from assistive tech, since the numbers that
-       * matter are already in the text.
-       */
     label?: string;
     value?: string;
     unit?: string;

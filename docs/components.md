@@ -16,12 +16,15 @@ A ranked action. `primary` is an ink fill and `danger` a danger fill, one per vi
 | `disabled` | boolean                                           | `false`   |                                              |
 | `loading`  | boolean                                           | `false`   | Disables, shows a spinner, `aria-busy`       |
 | `full`     | boolean                                           | `false`   |                                              |
-| `buttonEl` | HTMLButtonElement                                 | `null`    | The DOM node, for a parent that focuses it   |
+| `href`     | string                                            | —         | Renders an `<a>` drawn as the button         |
+| `buttonEl` | HTMLButtonElement \| HTMLAnchorElement            | `null`    | The DOM node, for a parent that focuses it   |
 | `class`    | string                                            | `''`      |                                              |
 
 Slots: default, `icon`, `trailing`. Event: `click`.
 
 Also `loadingLabel` (`'Working'`), the name of the spinner a busy button shows. A busy button is `aria-disabled`, keeps focus and ignores clicks; it is not `disabled`. In Windows high contrast a filled button takes the system highlight and a word button draws a transparent border, so the rank survives.
+
+With `href` the button is a link, for an action that goes somewhere ("See pricing"); `target`, `rel` and `download` pass through, and `target="_blank"` adds `rel="noopener noreferrer"` unless `rel` is given. An anchor has no `disabled`, so a disabled link loses its `href`, keeps `role="link"` with `aria-disabled="true"`, leaves the tab order and ignores clicks; a busy link does the same but stays focusable, as a busy button does.
 
 ## IconButton
 
@@ -38,6 +41,26 @@ Also `loadingLabel` (`'Working'`), the name of the spinner a busy button shows. 
 Slot: default (the icon). Event: `click`.
 
 Also `type` (`'button'`) and `bare` (no size, frame or touch padding, for a host that draws its own). The outline variant reads `--ui-line-control`.
+
+With `href` (and `target`, `rel`) it is a link, named by `label` as before. A disabled link loses its `href` and says `aria-disabled`, as `Button` does; `pressed` applies to a button only.
+
+## Link
+
+A text link outside `Prose` ("Forgot password?", a footer's "Terms", a card's "Read more"), drawn as `Prose` draws its links.
+
+| Prop            | Type                    | Default                | Notes                                                |
+| --------------- | ----------------------- | ---------------------- | ---------------------------------------------------- |
+| `href`          | string                  | required               |                                                      |
+| `tone`          | `ink \| soft \| accent` | `ink`                  | `soft` for footers and metadata lines                |
+| `underline`     | `always \| hover`       | `always`               | `hover` only where the context says it is a link     |
+| `external`      | boolean                 | `false`                | New tab, `rel="noopener noreferrer"`, an arrow       |
+| `externalLabel` | string                  | `'opens in a new tab'` | Said to a screen reader after the text when external |
+| `rel`           | string                  | —                      | Replaces the `rel` an external link gets             |
+| `class`         | string                  | `''`                   |                                                      |
+
+Slot: default (the text). Events: `click`, `focus`, `blur`, `keydown`.
+
+The kit does not guess from the URL whether a link is external; the host says so. The arrow is not mirrored in right-to-left text, as it points out of the page rather than along the line.
 
 ## TextField
 
@@ -1219,7 +1242,7 @@ Also `toneLabels` (`{ success: 'Done', warning: 'Warning', danger: 'Problem' }`)
 
 ## Stat
 
-`label`, `value`, `unit`, `delta`, `deltaUnit`, `deltaLabel`, `trend` (inferred from `delta`), `positive` (`up | down`), `spark` (numbers for a sparkline), `upWord`, `downWord`, `flatWord`, `formatDelta`. The change is spoken in words.
+`label`, `value`, `unit`, `delta`, `deltaUnit`, `deltaLabel`, `trend` (inferred from `delta`), `positive` (`up | down`), `spark` (numbers for a `Sparkline` in the delta's colour, `null` for a gap; hidden, since the text carries the numbers), `upWord`, `downWord`, `flatWord`, `formatDelta`. The change is spoken in words.
 
 ## LineChart
 
@@ -1244,6 +1267,18 @@ Parts of a whole as a ring with the total in the middle. A part under the pointe
 `rows` and `columns` (labels), `values` (`values[row][column]`, `null` for an empty cell), `label`, `description`, `min`, `max`, `format(value)`, `locale`, `cellSize` (`28`), `columnStep` (`1`), `lowLabel` (`Less`), `highLabel` (`More`), `missingLabel`, `emptyLabel`, `class`. Event: `select` with `{ row, column, value }`.
 
 Values over two axes as shades of `--ui-chart-1`, mixed with transparency so the grid sits on any surface; the faintest value still reads as a filled cell, and an empty one is outlined. It is a table with the WAI-ARIA grid pattern: one keyboard stop, arrows between cells (Left and Right follow the reading direction), Home and End along the row, Ctrl+Home and Ctrl+End to the corners; Enter or a click dispatches `select`. Every cell holds its value as text, so a screen reader hears the row, the column and the value; a tooltip shows the same on hover and focus. `columnStep` draws every n-th column heading for a long run such as weeks; the others stay in the table for a screen reader. A wide grid scrolls sideways inside its box.
+
+## ScatterChart
+
+`series` (`{ name, points: { x, y, label? }[] }[]`), `label`, `description`, `height` (`280`), `xLabel`, `yLabel`, `xMin`, `xMax`, `yMin`, `yMax`, `xFormat(value)`, `format(value)` (for y), `locale`, `legend` (`true`, shown from two series), `r` (`4`, the marker radius), `seriesHeading` (`Series`), `pointHeading` (`Point`), `emptyLabel`, `class`. Event: `select` with `{ series, index, point }`, where `index` is the point's place in its series.
+
+Points on two number axes. A point without two numbers is left out; both axes get round ends around the data and need not start at zero. One keyboard stop with the slider role, as in `LineChart`, stepping through the points from left to right (lower first on a shared x), starting from the leftmost; `aria-valuetext` is "Thesis draft, Notes: Words 1,320, Edits 21", with `x` and `y` standing in for missing axis names. The pointer picks the nearest point within 24px. Guides, a larger marker and a tooltip show the point under the pointer or the keyboard, and Enter or a click dispatches `select`. The hidden table lists every point under `seriesHeading`, `pointHeading` (only when a point has a label) and the two axis names. Each series has a marker shape as well as a colour. The plot reads left to right in either direction.
+
+## Sparkline
+
+`values` (numbers, `null` for a gap), `label`, `tone` (`accent | success | warning | danger | info | neutral | current`), `area`, `dot` (`true`, marks the last value), `extremes` (marks the highest and lowest), `width` (`6em`) and `height` (`1.5em`), each a number of pixels or a CSS length, `format(value)`, `locale`, `fromLabel` (`from`), `toLabel` (`to`), `lowLabel` (`low`), `highLabel` (`high`), `emptyLabel` (`No data`), `class`.
+
+A trend the size of a word, with no axes, for a stat, a table cell, a list row or a sentence; the default size follows the text around it. It is one image named by `label` and a summary of the run: "Signups: from 12 to 18, low 9, high 20", one value alone, or `emptyLabel`. Without `label` it is decoration and hidden, for a place whose text already says the numbers (`Stat` draws it so). A gap breaks the line, a value alone between gaps is drawn as a dot, and a flat run sits mid-height. `current` takes the surrounding text colour.
 
 ## Rating
 

@@ -1,5 +1,5 @@
 <script>
-  import { MoreHorizontal, Plus, Star, Trash2 } from 'lucide-svelte';
+  import { MoreHorizontal, Plus, Settings, Star, Trash2 } from 'lucide-svelte';
   import { Button, IconButton, Tooltip } from '../../src/index.js';
 </script>
 
@@ -19,6 +19,15 @@
     <Button disabled>Disabled</Button>
     <Button variant="secondary" size="sm">Small</Button>
     <Button variant="secondary" size="lg">Large</Button>
+  </div>
+  <p class="mt-5 text-whisper uppercase tracking-widest text-ink-faint">Links drawn as buttons</p>
+  <div class="mt-2 flex flex-wrap items-center gap-3">
+    <Button href="#buttons">See pricing</Button>
+    <Button variant="secondary" href="https://github.com/aa-blinov/monos-ui" target="_blank">Source</Button>
+    <Button variant="secondary" href="#buttons" disabled>Not yet</Button>
+    <IconButton label="Settings" href="#buttons" variant="ghost">
+      <Settings class="h-4 w-4" strokeWidth="1.7" />
+    </IconButton>
   </div>
   <div class="mt-4 flex flex-wrap items-center gap-3">
     <IconButton label="Add" tooltipText="New note">
