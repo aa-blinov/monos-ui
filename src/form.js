@@ -106,6 +106,9 @@ export function createForm({ initial = {}, rules = {}, validateOn = 'blur', idFo
   const attempts = writable(0);
 
   let summaries = 0;
+  // Fields whose error came from elsewhere (a server). Only an edit to that
+  // field clears it: the client's rules passing says nothing about a taken name.
+  const external = new Set();
   // A reset while a submit is in flight makes that submit's late answer stale.
   let generation = 0;
 
@@ -140,12 +143,18 @@ export function createForm({ initial = {}, rules = {}, validateOn = 'blur', idFo
   // object in place and sets it again, so the same reference has new values.
   let previous = { ...get(values) };
   values.subscribe((current) => {
-    const changed = Object.keys({ ...previous, ...current }).some((name) => previous[name] !== current[name]);
+    const changed = Object.keys({ ...previous, ...current }).filter((name) => previous[name] !== current[name]);
     previous = { ...current };
-    if (!changed) return;
+    if (!changed.length) return;
     const shown = get(errors);
     const seen = get(touched);
+    for (const name of changed) {
+      if (!external.has(name)) continue;
+      external.delete(name);
+      if (!rules[name]) setFieldError(name, '');
+    }
     for (const name of Object.keys(rules)) {
+      if (external.has(name)) continue;
       if (shown[name] || (validateOn === 'input' && seen[name])) {
         setFieldError(name, errorFor(name, current));
       }
@@ -170,6 +179,7 @@ export function createForm({ initial = {}, rules = {}, validateOn = 'blur', idFo
   function setErrors(map = {}) {
     const entries = Object.entries(map).filter(([, message]) => message);
     if (!entries.length) return;
+    for (const [name] of entries) external.add(name);
     errors.update((all) => ({
       ...all,
       ...Object.fromEntries(entries.map(([name, message]) => [name, String(message)])),
@@ -210,23 +220,33 @@ export function createForm({ initial = {}, rules = {}, validateOn = 'blur', idFo
   }
 
   /**
-   * A submit handler: `on:submit={form.handleSubmit(save)}`. It stops the
-   * browser's submit, checks every field, and calls `save(values, form)` only
-   * when all pass. `save` may be async; a returned `{ errors }` (or a call to
-   * `form.setErrors`) shows a server's answer. A second submit while one is in
-   * flight is ignored.
+   * A submit handler: `on:submit={form.handleSubmit(save)}`. It checks every
+   * field and stops the browser's submit when one fails or when `save` takes
+   * over; `save(values, form)` runs only when all pass. Without `save` a valid
+   * form posts to its action as usual. `save` may be async; a returned
+   * `{ errors }` (or a call to `form.setErrors`) shows a server's answer, which
+   * holds until its field is edited. A second submit while one is in flight is
+   * ignored.
    */
   function handleSubmit(onSubmit) {
     return async (event) => {
-      event?.preventDefault?.();
-      if (get(submitting)) return;
+      if (get(submitting)) {
+        event?.preventDefault?.();
+        return;
+      }
       submitted.set(true);
       touched.update((all) => ({ ...all, ...Object.fromEntries(Object.keys(rules).map((name) => [name, true])) }));
-      if (!validate()) {
+      // A field a server refused stays refused until it is edited.
+      const valid = validate(Object.keys(rules).filter((name) => !external.has(name))) && !external.size;
+      if (!valid) {
+        event?.preventDefault?.();
         announceErrors();
         return;
       }
+      // Without a handler the browser's own submit goes ahead: the form posts to
+      // its action, as a SvelteKit form action without a script of its own expects.
       if (!onSubmit) return;
+      event?.preventDefault?.();
       const mine = generation;
       submitting.set(true);
       try {
@@ -246,6 +266,7 @@ export function createForm({ initial = {}, rules = {}, validateOn = 'blur', idFo
     values.set(base);
     previous = { ...get(values) };
     errors.set({});
+    external.clear();
     touched.set({});
     submitting.set(false);
     submitted.set(false);

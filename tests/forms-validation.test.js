@@ -143,6 +143,42 @@ describe('createForm', () => {
     expect(get(form.errors).email).toBeUndefined();
   });
 
+  test('editing another field leaves a server error alone; editing its own field clears it', async () => {
+    const form = make({ initial: { email: 'taken@example.com', password: '', confirm: '' } });
+    form.setErrors({ email: 'That email already has an account.' });
+    form.setValue('password', 'something');
+    expect(get(form.errors).email).toBe('That email already has an account.');
+    form.setValue('email', 'free@example.com');
+    expect(get(form.errors).email).toBeUndefined();
+  });
+
+  test('a server error on a field without rules clears when that field changes', () => {
+    const form = createForm({ initial: { coupon: 'OLD' } });
+    form.setErrors({ coupon: 'That code has expired.' });
+    form.setValue('coupon', 'NEW');
+    expect(get(form.errors).coupon).toBeUndefined();
+  });
+
+  test('a refused field blocks the next submit until it is edited', async () => {
+    const save = vi.fn();
+    const form = make({ initial: { email: 'taken@example.com', password: '', confirm: '' } });
+    form.setErrors({ email: 'Taken' });
+    await form.handleSubmit(save)();
+    expect(save).not.toHaveBeenCalled();
+    expect(get(form.errors).email).toBe('Taken');
+  });
+
+  test('without a handler a valid form is left to the browser to post', async () => {
+    const form = make({ initial: { email: 'ada@example.com', password: '', confirm: '' } });
+    const valid = { preventDefault: vi.fn() };
+    await form.handleSubmit()(valid);
+    expect(valid.preventDefault).not.toHaveBeenCalled();
+    const invalid = { preventDefault: vi.fn() };
+    form.setValue('email', '');
+    await form.handleSubmit()(invalid);
+    expect(invalid.preventDefault).toHaveBeenCalled();
+  });
+
   test('a reset while a submit is in flight drops that submit’s late answer', async () => {
     let finish;
     const form = make({ initial: { email: 'ada@example.com', password: '', confirm: '' } });
@@ -252,6 +288,12 @@ describe('ErrorSummary', () => {
     render(ErrorSummary, { errors: [{ id: 'x', message: 'Fix this' }], focusOnMount: true });
     await settle();
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'There is a problem' }).parentElement);
+  });
+
+  test('each message keeps its own direction on a right-to-left page', async () => {
+    render(ErrorSummary, { errors: [{ id: 'x', message: 'Enter your name.' }] });
+    await tick();
+    expect(screen.getByRole('link', { name: 'Enter your name.' }).getAttribute('dir')).toBe('auto');
   });
 
   test('focusField reports a missing field', () => {

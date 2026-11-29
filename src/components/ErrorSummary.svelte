@@ -96,7 +96,8 @@
     // The box may mount in this same update; it can take focus once it is there.
     await tick();
     box?.focus({ preventScroll: true });
-    box?.scrollIntoView?.({ block: 'start' });
+    // The middle of the window, not its top, where a sticky header would cover it.
+    box?.scrollIntoView?.({ block: 'center' });
   }
 
   function follow(event, id) {
@@ -120,7 +121,9 @@
     <ul class="mt-3 space-y-1.5 text-sm">
       {#each ordered as item (`${item.id}:${item.message}`)}
         <li>
+          <!-- A message keeps its own direction, so an English sentence stays whole on a right-to-left page. -->
           <a
+            dir="auto"
             href="#{item.id}"
             class="text-danger-text underline underline-offset-2 transition-colors duration-fast hover:decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-focus)]"
             on:click={(event) => follow(event, item.id)}>{item.message}</a
