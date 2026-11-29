@@ -62,9 +62,10 @@
   }
 
   const mark = { add: '+', remove: '-', equal: '' };
+  // A tenth of the signal: at 14% the ink on a removed line fell under 4.5:1 in Solarized light.
   const tint = {
-    add: 'bg-[color-mix(in_srgb,var(--ui-success)_14%,transparent)]',
-    remove: 'bg-[color-mix(in_srgb,var(--ui-danger)_14%,transparent)]',
+    add: 'bg-[color-mix(in_srgb,var(--ui-success)_10%,transparent)]',
+    remove: 'bg-[color-mix(in_srgb,var(--ui-danger)_10%,transparent)]',
     equal: '',
   };
   const markTone = { add: 'text-success-text', remove: 'text-danger-text', equal: '' };
