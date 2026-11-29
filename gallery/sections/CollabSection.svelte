@@ -1,4 +1,5 @@
 <script>
+  import { locale } from '../locale.js';
   import { AvatarGroup, Button, NotificationCenter, PasswordField, TextField, Tour } from '../../src/index.js';
 
   let signInPassword = '';
@@ -117,7 +118,9 @@
     <div class="min-w-0">
       <h3 class="text-sm font-bold">Notifications</h3>
       <div class="mt-3 flex flex-wrap items-center gap-3">
-        <span id="collab-bell" class="inline-flex"><NotificationCenter bind:items={notifications} /></span>
+        <span id="collab-bell" class="inline-flex"
+          ><NotificationCenter locale={$locale} bind:items={notifications} /></span
+        >
         <Button variant="secondary" size="sm" on:click={addNotification}>Send a notification</Button>
       </div>
     </div>

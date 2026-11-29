@@ -1,4 +1,5 @@
 <script>
+  import { locale } from '../locale.js';
   import {
     Combobox,
     DatePicker,
@@ -42,7 +43,7 @@
   <div class="mt-4 grid gap-6 md:grid-cols-2">
     <Combobox label="Folder" options={folderOptions} bind:value={comboFolder} hint="Type to filter the list" />
     <MultiSelect label="Tags" options={tagOptions} bind:values={tags} hint="Backspace removes the last tag" />
-    <DatePicker label="Due date" bind:value={dueDate} hint="The calendar is drawn by the kit" />
+    <DatePicker locale={$locale} label="Due date" bind:value={dueDate} hint="The calendar is drawn by the kit" />
     <FormField label="Quiet hours" forId="quiet-hours">
       <Slider
         id="quiet-hours"

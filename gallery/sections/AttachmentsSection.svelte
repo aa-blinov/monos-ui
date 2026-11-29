@@ -1,4 +1,5 @@
 <script>
+  import { locale } from '../locale.js';
   import { AttachmentCard, Kbd, Lightbox, toast } from '../../src/index.js';
 
   // The pictures are rendered for the gallery with ffmpeg's test sources:
@@ -137,7 +138,7 @@
               progress={file.progress ?? null}
               error={file.error || ''}
               href={file.href || ''}
-              locale="en"
+              locale={$locale}
               removable
               on:open={() => openFile(file)}
               on:remove={() => remove(file.id)}

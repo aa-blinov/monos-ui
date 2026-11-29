@@ -1,4 +1,5 @@
 <script>
+  import { locale } from '../locale.js';
   import { InlineEdit, Switch, Table } from '../../src/index.js';
 
   let tableSort = { key: 'name', direction: 'asc' };
@@ -70,6 +71,7 @@
   </p>
   <div class="mt-4">
     <Table
+      locale={$locale}
       columns={tableColumns}
       rows={tableRows}
       bind:sort={tableSort}
@@ -101,6 +103,7 @@
   </p>
   <div class="mt-4">
     <Table
+      locale={$locale}
       columns={logColumns}
       rows={logRows}
       bind:sort={logSort}
@@ -124,7 +127,7 @@
             on:save={(event) => rename(row, event.detail.value)}
           />
         {:else if column.key === 'words'}
-          <span class="tabular-nums">{value.toLocaleString('en')}</span>
+          <span class="tabular-nums">{value.toLocaleString($locale)}</span>
         {:else}
           {value}
         {/if}
@@ -144,6 +147,7 @@
   </div>
   <div class="mt-4">
     <Table
+      locale={$locale}
       columns={taskColumns}
       rows={tasks}
       bind:filters={taskFilters}

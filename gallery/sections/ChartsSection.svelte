@@ -1,4 +1,5 @@
 <script>
+  import { locale } from '../locale.js';
   import { BarChart, DonutChart, Heatmap, LineChart, Stat } from '../../src/index.js';
 
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -55,6 +56,7 @@
     <div class="min-w-0">
       <h3 class="text-sm font-bold">Line</h3>
       <LineChart
+        locale={$locale}
         class="mt-3"
         label="Notes by month"
         labelsHeading="Month"
@@ -68,6 +70,7 @@
       <div class="mt-3 grid gap-4 sm:grid-cols-[10rem_1fr]">
         <Stat label="Storage" value="3.6" unit="GB" delta={6} deltaLabel="vs last month" />
         <LineChart
+          locale={$locale}
           label="Storage used by month"
           labelsHeading="Month"
           labels={months}
@@ -81,8 +84,16 @@
     <div class="min-w-0">
       <h3 class="text-sm font-bold">Bars, side by side and stacked</h3>
       <div class="mt-3 grid gap-6 sm:grid-cols-2">
-        <BarChart label="Hours by week" labelsHeading="Week" labels={weeks} series={effort} height={200} />
         <BarChart
+          locale={$locale}
+          label="Hours by week"
+          labelsHeading="Week"
+          labels={weeks}
+          series={effort}
+          height={200}
+        />
+        <BarChart
+          locale={$locale}
           label="Hours by week, stacked"
           labelsHeading="Week"
           labels={weeks}
@@ -95,6 +106,7 @@
     <div class="min-w-0">
       <h3 class="text-sm font-bold">Negative values</h3>
       <BarChart
+        locale={$locale}
         class="mt-3"
         label="Net notes by week"
         labelsHeading="Week"
@@ -106,6 +118,7 @@
     <div class="min-w-0">
       <h3 class="text-sm font-bold">Horizontal</h3>
       <BarChart
+        locale={$locale}
         class="mt-3"
         label="Notes by folder"
         labelsHeading="Folder"
@@ -118,6 +131,7 @@
     <div class="min-w-0">
       <h3 class="text-sm font-bold">Donut</h3>
       <DonutChart
+        locale={$locale}
         class="mt-3"
         label="Time this week"
         labelsHeading="Activity"
@@ -129,6 +143,7 @@
     <div class="min-w-0 lg:col-span-2">
       <h3 class="text-sm font-bold">Heatmap</h3>
       <Heatmap
+        locale={$locale}
         class="mt-3"
         label="Edits by weekday and hour"
         rows={days}

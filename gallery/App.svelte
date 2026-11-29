@@ -44,6 +44,8 @@
   import TypeSection from './sections/TypeSection.svelte';
   import UtilitiesSection from './sections/UtilitiesSection.svelte';
 
+  import { locale, locales } from './locale.js';
+
   const STORE = 'monos-ui-gallery';
 
   // The choice survives a reload; a blocked or empty store just means the defaults.
@@ -55,9 +57,10 @@
         mode: ['light', 'dark'].includes(saved.mode) ? saved.mode : 'system',
         font: fontNames.includes(saved.font) ? saved.font : 'mono',
         dir: saved.dir === 'rtl' ? 'rtl' : 'ltr',
+        language: locales.some((item) => item.value === saved.locale) ? saved.locale : 'en-US',
       };
     } catch {
-      return { theme: 'gruvbox', mode: 'system', font: 'mono', dir: 'ltr' };
+      return { theme: 'gruvbox', mode: 'system', font: 'mono', dir: 'ltr', language: 'en-US' };
     }
   }
 
@@ -67,6 +70,8 @@
   let font = initial.font;
   // Right to left shows the kit mirrored, the way an Arabic or Hebrew page reads it.
   let dir = initial.dir;
+  let language = initial.language;
+  $: locale.set(language);
   let copied = false;
   let copyTimer = null;
 
@@ -188,9 +193,9 @@
   // The palette swatches show what is on screen, so `system` resolves to the OS choice.
   let prefersDark = false;
   $: palette = themes[theme][mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode];
-  $: applyTheme(theme, mode, font, dir);
+  $: applyTheme(theme, mode, font, dir, language);
 
-  function applyTheme(nextTheme, nextMode, nextFont, nextDir) {
+  function applyTheme(nextTheme, nextMode, nextFont, nextDir, nextLocale) {
     if (typeof document === 'undefined') return;
     const root = document.documentElement;
     root.dataset.theme = nextTheme;
@@ -198,7 +203,16 @@
     root.dataset.font = nextFont;
     root.dir = nextDir;
     try {
-      localStorage.setItem(STORE, JSON.stringify({ theme: nextTheme, mode: nextMode, font: nextFont, dir: nextDir }));
+      localStorage.setItem(
+        STORE,
+        JSON.stringify({
+          theme: nextTheme,
+          mode: nextMode,
+          font: nextFont,
+          dir: nextDir,
+          locale: nextLocale,
+        }),
+      );
     } catch {
       // Private windows and blocked storage refuse a write; the page still works.
     }
@@ -358,6 +372,9 @@
           options={fontNames.map((id) => ({ value: id, label: fonts[id].name }))}
           size="sm"
         />
+      </div>
+      <div class="w-40">
+        <Select label="Locale" bind:value={language} options={locales} size="sm" />
       </div>
       <div class="w-56">
         <SegmentedControl

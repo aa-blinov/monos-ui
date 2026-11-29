@@ -1,4 +1,5 @@
 <script>
+  import { locale } from '../locale.js';
   import {
     BottomNav,
     BottomSheet,
@@ -71,7 +72,7 @@
     // A pretend request, so the spinner is seen for a moment.
     return new Promise((resolve) =>
       setTimeout(() => {
-        refreshedAt = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        refreshedAt = new Date().toLocaleTimeString($locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         resolve();
       }, 900),
     );

@@ -1,4 +1,5 @@
 <script>
+  import { locale } from '../locale.js';
   import { DescriptionList, List, Meter, RelativeTime } from '../../src/index.js';
 
   const listItems = [
@@ -83,7 +84,7 @@
         {#each edits as edit (edit.id)}
           <li class="flex items-baseline justify-between gap-3 py-2 text-sm">
             <span class="truncate text-ink">{edit.title}</span>
-            <RelativeTime date={edit.at} locale="en" class="shrink-0 text-xs text-ink-soft" />
+            <RelativeTime date={edit.at} locale={$locale} class="shrink-0 text-xs text-ink-soft" />
           </li>
         {/each}
       </ul>

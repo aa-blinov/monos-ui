@@ -135,9 +135,9 @@
     danger: 'var(--ui-danger)',
   };
 
-  function timeRange(start, end) {
-    return `${timeName.format(start)} – ${timeName.format(end)}`;
-  }
+  // Reactive, not a plain function: the markup calls it, and a plain function
+  // hides its use of `timeName`, so a new locale would leave the old times.
+  $: timeRange = (start, end) => `${timeName.format(start)} – ${timeName.format(end)}`;
 
   function say(event, start, end) {
     announcement = describe
