@@ -243,7 +243,7 @@ Set `dir="rtl"` on `<html>` or on any region. The components lay out from the re
 
 ### Svelte 5
 
-The components are written in Svelte 4 syntax and Svelte 5 runs them in legacy mode, also inside an app that uses runes. Listen with `on:` and fill slots with `slot=` and `let:`, as in Svelte 4. CI compiles every component with Svelte 5. Svelte 5's size bindings need `ResizeObserver`, which every current browser has.
+The components are written in Svelte 4 syntax and Svelte 5 runs them in legacy mode, also inside an app that uses runes. Listen with `on:` and fill slots with `slot=` and `let:`, as in Svelte 4. CI runs the whole test suite and compiles every component on Svelte 5 and on Svelte 4. Svelte 5's size bindings need `ResizeObserver`, which every current browser has.
 
 ## How it works
 
@@ -294,7 +294,7 @@ src/
   color.js             colour maths for the colour panel (internal)
   index.js             the public surface
 types/                 TypeScript declarations, generated except helpers.d.ts
-scripts/               theme and type generators, the Svelte 5 check, the gallery audit
+scripts/               theme and type generators, the Svelte 4 and 5 compile check, the gallery audit
 gallery/               the visual reference
 gallery/sections/      one component per gallery section
 tests/                 contract, contrast and behaviour tests

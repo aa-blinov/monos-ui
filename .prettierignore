@@ -4,7 +4,6 @@ package-lock.json
 src/styles/themes.css
 types/
 !types/helpers.d.ts
-.svelte5/
 .audit/
 audit/
 .playwright-mcp/

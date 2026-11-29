@@ -326,7 +326,8 @@ describe('Modal', () => {
 
     const dialog = screen.getByRole('dialog');
     expect(dialog.getAttribute('aria-labelledby')).toBeTruthy();
-    expect(document.activeElement).toBe(dialog);
+    // The dialog takes focus once it is bound, a turn later on Svelte 5 than on 4.
+    await vi.waitFor(() => expect(document.activeElement).toBe(dialog));
 
     await fireEvent.keyDown(window, { key: 'Escape' });
     expect(closed).toHaveBeenCalledTimes(1);
@@ -720,7 +721,7 @@ describe('Layout primitives', () => {
   test('Container centres a page column', () => {
     const { container } = render(Container, { as: 'main', size: 'sm', padded: false });
     const main = screen.getByRole('main');
-    expect(main).toBe(container.firstChild);
+    expect(main).toBe(container.firstElementChild);
     expect(main.className).toContain('max-w-2xl');
     expect(main.className).not.toContain('px-4');
   });
@@ -733,7 +734,7 @@ describe('Layout primitives', () => {
       justify: 'between',
       wrap: true,
     });
-    const stack = container.firstChild;
+    const stack = container.firstElementChild;
     expect(stack.className).toContain('flex-row');
     expect(stack.className).toContain('gap-4');
     expect(stack.className).toContain('items-center');
@@ -743,10 +744,10 @@ describe('Layout primitives', () => {
 
   test('Grid takes equal tracks or an auto-fit minimum', () => {
     const { container } = render(Grid, { columns: 3, gap: 'lg' });
-    expect(container.firstChild.className).toContain('grid-cols-3');
+    expect(container.firstElementChild.className).toContain('grid-cols-3');
     cleanup();
     const second = render(Grid, { min: '12rem' });
-    expect(second.container.firstChild.getAttribute('style')).toContain('auto-fit');
+    expect(second.container.firstElementChild.getAttribute('style')).toContain('auto-fit');
   });
 
   test('Section carries vertical rhythm', () => {
@@ -757,11 +758,11 @@ describe('Layout primitives', () => {
 
   test('Separator is decorative or semantic', () => {
     const first = render(Separator);
-    expect(first.container.firstChild.getAttribute('aria-hidden')).toBe('true');
+    expect(first.container.firstElementChild.getAttribute('aria-hidden')).toBe('true');
     cleanup();
     const second = render(Separator, { decorative: false, orientation: 'vertical' });
-    expect(second.container.firstChild.getAttribute('role')).toBe('separator');
-    expect(second.container.firstChild.getAttribute('aria-orientation')).toBe('vertical');
+    expect(second.container.firstElementChild.getAttribute('role')).toBe('separator');
+    expect(second.container.firstElementChild.getAttribute('aria-orientation')).toBe('vertical');
   });
 });
 

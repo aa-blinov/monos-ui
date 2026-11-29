@@ -151,7 +151,7 @@
         <div class="absolute inset-0 h-full w-full bg-scrim backdrop-blur-sm" aria-hidden="true"></div>
       {/if}
     </div>
-    <section
+    <div
       bind:this={panel}
       in:sheet={{ side: 'bottom' }}
       out:sheet={{ side: 'bottom' }}
@@ -195,7 +195,7 @@
           </div>
         {/if}
       </div>
-    </section>
+    </div>
   </div>
 {/if}
 

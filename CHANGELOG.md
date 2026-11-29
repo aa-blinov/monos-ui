@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The repository develops on Svelte 5, Vite 8 and Vitest 5, and `npm audit` reports nothing. Svelte 4 is still supported: CI runs the whole test suite and compiles every component on Svelte 4 as well as on Svelte 5. Nothing changes for an app on either.
+- The `Drawer` and `BottomSheet` panel is a `div` with `role="dialog"`, as in `Modal` and `Lightbox`, rather than a `section`; Svelte 5 flags a dialog role on a `section`. A stylesheet that selected the panel as `section` needs the role instead.
+
 ## 3.0.1
 
 A review release: five independent reviews of 3.0.0 (overlays, forms, data and layout, the package as a consumer meets it, the gallery in a browser), and every confirmed defect fixed. The overlay and form fixes have tests checked to fail on 3.0.0; the data and layout fixes have tests that were not run against 3.0.0; the `Stepper` gap and the scrollbar clearance are layout that jsdom cannot measure and were checked in the gallery in a browser.

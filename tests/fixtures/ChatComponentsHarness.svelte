@@ -11,5 +11,5 @@
 </ChatMessage>
 
 <ChatComposer label="Message composer" busy>
-  <textarea aria-label="Message" />
+  <textarea aria-label="Message"></textarea>
 </ChatComposer>

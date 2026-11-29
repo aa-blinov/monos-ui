@@ -35,12 +35,33 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run build:gallery
-      # Svelte 5 is not a dependency; it is installed beside the project only to
-      # compile the components, so a Svelte 5 app keeps working with the kit.
+      # Every component, not only the ones the tests reach, and a warning that
+      # is not an accessibility hint fails it.
       - name: Compile the components with Svelte 5
-        run: |
-          npm install --no-save --prefix .svelte5 svelte@5
-          node scripts/check-svelte5.js .svelte5
+        run: node scripts/check-svelte.js
+
+  svelte4:
+    name: Kit on Svelte 4
+    # The repository develops on Svelte 5; Svelte 4 apps are still supported,
+    # so the whole suite runs again on Svelte 4 and the toolchain that compiles
+    # it. Installed over the lockfile with --no-save, so these versions never
+    # reach package.json. --legacy-peer-deps because npm otherwise refuses to
+    # swap a peer the lockfile already holds; the four listed agree with each
+    # other. That flag also drops svelte-check's TypeScript, which the types
+    # test reads, so it is listed too.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Svelte 4 and its toolchain
+        run: npm install --no-save --legacy-peer-deps svelte@4 @sveltejs/vite-plugin-svelte@3 vite@5 vitest@3 typescript@6
+      - run: npm test
+      - name: Compile the components with Svelte 4
+        run: node scripts/check-svelte.js
 
   audit:
     name: Gallery in real browsers
