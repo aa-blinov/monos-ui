@@ -26,12 +26,28 @@ export interface TableProps {
     rowHeight?: number;
     height?: number;
     overscan?: number;
+    filters?: Record<string, any>;
+    manualFilter?: boolean;
+    filterLabel?: (arg0: any, arg1: any) => any;
+    filterFieldLabel?: (arg0: any) => any;
+    anyLabel?: string;
+    clearFilterLabel?: string;
+    clearFiltersLabel?: string;
+    removeFilterLabel?: (arg0: any, arg1: any) => any;
+    resultsLabel?: (arg0: any) => any;
+    groupBy?: any;
+    groupLabel?: (arg0: any) => any;
+    collapsedGroups?: any[];
+    groupCountLabel?: (arg0: any) => any;
+    selectGroupLabel?: (arg0: any) => any;
     'class'?: string;
   [attribute: `aria-${string}` | `data-${string}`]: any;
 }
 
 export interface TableEvents {
     "columns": CustomEvent<any>;
+    "filter": CustomEvent<any>;
+    "group": CustomEvent<any>;
     "resize": CustomEvent<any>;
     "select": CustomEvent<any>;
     "sort": CustomEvent<any>;
