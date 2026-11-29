@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.4.0
+
+### Added
+
+- `Button` and `IconButton` take `href` and become links drawn as buttons, for an action that goes somewhere ("See pricing"). `target`, `rel` and `download` pass through, and a new tab gets `rel="noopener noreferrer"` unless `rel` is given. An anchor has no `disabled`, so a disabled link loses its `href`, says `aria-disabled`, leaves the tab order and ignores clicks; a busy `Button` link does the same but keeps focus. `buttonEl` is the anchor then.
+- `Link` is a text link outside `Prose`, drawn the way `Prose` draws its links, in `ink`, `soft` or `accent`, underlined always or on hover. `external` opens a new tab safely, shows an arrow and says "opens in a new tab" (`externalLabel`) to a screen reader.
+
 ## 3.3.1
 
 ### Fixed

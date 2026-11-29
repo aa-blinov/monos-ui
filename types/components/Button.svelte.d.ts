@@ -9,7 +9,11 @@ export interface ButtonProps {
     loading?: boolean;
     loadingLabel?: string;
     full?: boolean;
-    /** The DOM node, for a parent that has to give it focus (an alert dialog focuses Cancel). */
+    href?: string | undefined;
+    target?: string | undefined;
+    rel?: string | undefined;
+    download?: string | boolean | undefined;
+    /** The DOM node, for a parent that has to give it focus (an alert dialog focuses Cancel); the anchor when the button is a link. */
     buttonEl?: any;
     'class'?: string;
   [attribute: `aria-${string}` | `data-${string}`]: any;

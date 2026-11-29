@@ -10,6 +10,10 @@
    * A filled button keeps its fill on hover and press, so its text never drops
    * below AA: hover adds a halo, press sinks it slightly.
    *
+   * With `href` it is a link drawn as a button, for an action that goes
+   * somewhere ("See pricing"). A disabled or busy link loses its `href` and says
+   * `aria-disabled`, since an anchor has no `disabled`.
+   *
    * variant: primary | secondary | text | quiet | danger
    * size:    sm | md | lg
    */
@@ -22,8 +26,17 @@
   export let loading = false;
   export let loadingLabel = 'Working';
   export let full = false;
+  /** @type {string | undefined} */
+  export let href = undefined;
+  /** @type {string | undefined} */
+  export let target = undefined;
+  /** @type {string | undefined} */
+  export let rel = undefined;
+  /** @type {string | boolean | undefined} */
+  export let download = undefined;
 
-  // The DOM node, for a parent that has to give it focus (an alert dialog focuses Cancel).
+  // The DOM node, for a parent that has to give it focus (an alert dialog focuses Cancel);
+  // the anchor when the button is a link.
   export let buttonEl = null;
 
   let className = '';
@@ -57,18 +70,40 @@
   $: ownJustify = /(^|\s)!?justify-/.test(className);
   $: base = `inline-flex items-center ${ownJustify ? '' : 'justify-center'} gap-2 rounded-ui uppercase tracking-widest transition-[color,background-color,border-color,box-shadow,transform] duration-fast max-sm:min-h-11 touch:min-h-11`;
   // A busy button is not a disabled one, so it keeps full contrast; the spinner says it is working.
-  $: state = loading ? 'cursor-wait' : 'disabled:cursor-not-allowed disabled:opacity-30';
+  // An anchor has no :disabled, so a disabled link takes the look directly.
+  $: state = loading
+    ? 'cursor-wait'
+    : href !== undefined && disabled
+      ? 'cursor-not-allowed opacity-30'
+      : 'disabled:cursor-not-allowed disabled:opacity-30';
+  $: isLink = href !== undefined;
+  $: inert = disabled || loading;
+  // A tab of the host's own choosing must not hand the opened page a handle on this one.
+  $: linkRel = rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined);
+  $: attributes = isLink
+    ? {
+        href: inert ? undefined : href,
+        target: inert ? undefined : target,
+        rel: inert ? undefined : linkRel,
+        download: inert ? undefined : download,
+        // Without href an anchor is no longer a link to assistive technology, so it says so itself;
+        // a busy one stays focusable, as a busy button does.
+        role: inert ? 'link' : undefined,
+        tabindex: disabled ? '-1' : loading ? '0' : undefined,
+        'aria-disabled': inert ? 'true' : undefined,
+      }
+    : { type, disabled, 'aria-disabled': loading ? 'true' : undefined };
 </script>
 
-<button
+<svelte:element
+  this={isLink ? 'a' : 'button'}
   bind:this={buttonEl}
-  {type}
-  {disabled}
-  aria-disabled={loading ? 'true' : undefined}
+  {...attributes}
   aria-busy={loading ? 'true' : undefined}
   on:click|capture={(event) => {
-    // A busy button keeps focus (it is not disabled) but does nothing again.
-    if (!loading) return;
+    // A busy button keeps focus (it is not disabled) but does nothing again; a
+    // disabled link still receives clicks, which a disabled button would not.
+    if (!loading && !(isLink && disabled)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
   }}
@@ -87,4 +122,4 @@
   {/if}
   <span class="inline-flex min-w-0 flex-1 items-center [justify-content:inherit] gap-2 truncate"><slot /></span>
   <slot name="trailing" />
-</button>
+</svelte:element>

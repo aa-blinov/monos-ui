@@ -62,6 +62,7 @@ export { default as KanbanBoard } from './components/KanbanBoard.svelte';
 export { default as Kbd } from './components/Kbd.svelte';
 export { default as Lightbox } from './components/Lightbox.svelte';
 export { default as LineChart } from './components/LineChart.svelte';
+export { default as Link } from './components/Link.svelte';
 export { default as List } from './components/List.svelte';
 export { default as ListRow } from './components/ListRow.svelte';
 export { default as LiveRegion } from './components/LiveRegion.svelte';

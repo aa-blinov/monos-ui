@@ -16,12 +16,15 @@ A ranked action. `primary` is an ink fill and `danger` a danger fill, one per vi
 | `disabled` | boolean                                           | `false`   |                                              |
 | `loading`  | boolean                                           | `false`   | Disables, shows a spinner, `aria-busy`       |
 | `full`     | boolean                                           | `false`   |                                              |
-| `buttonEl` | HTMLButtonElement                                 | `null`    | The DOM node, for a parent that focuses it   |
+| `href`     | string                                            | —         | Renders an `<a>` drawn as the button         |
+| `buttonEl` | HTMLButtonElement \| HTMLAnchorElement            | `null`    | The DOM node, for a parent that focuses it   |
 | `class`    | string                                            | `''`      |                                              |
 
 Slots: default, `icon`, `trailing`. Event: `click`.
 
 Also `loadingLabel` (`'Working'`), the name of the spinner a busy button shows. A busy button is `aria-disabled`, keeps focus and ignores clicks; it is not `disabled`. In Windows high contrast a filled button takes the system highlight and a word button draws a transparent border, so the rank survives.
+
+With `href` the button is a link, for an action that goes somewhere ("See pricing"); `target`, `rel` and `download` pass through, and `target="_blank"` adds `rel="noopener noreferrer"` unless `rel` is given. An anchor has no `disabled`, so a disabled link loses its `href`, keeps `role="link"` with `aria-disabled="true"`, leaves the tab order and ignores clicks; a busy link does the same but stays focusable, as a busy button does.
 
 ## IconButton
 
@@ -38,6 +41,26 @@ Also `loadingLabel` (`'Working'`), the name of the spinner a busy button shows. 
 Slot: default (the icon). Event: `click`.
 
 Also `type` (`'button'`) and `bare` (no size, frame or touch padding, for a host that draws its own). The outline variant reads `--ui-line-control`.
+
+With `href` (and `target`, `rel`) it is a link, named by `label` as before. A disabled link loses its `href` and says `aria-disabled`, as `Button` does; `pressed` applies to a button only.
+
+## Link
+
+A text link outside `Prose` ("Forgot password?", a footer's "Terms", a card's "Read more"), drawn as `Prose` draws its links.
+
+| Prop            | Type                    | Default                | Notes                                                |
+| --------------- | ----------------------- | ---------------------- | ---------------------------------------------------- |
+| `href`          | string                  | required               |                                                      |
+| `tone`          | `ink \| soft \| accent` | `ink`                  | `soft` for footers and metadata lines                |
+| `underline`     | `always \| hover`       | `always`               | `hover` only where the context says it is a link     |
+| `external`      | boolean                 | `false`                | New tab, `rel="noopener noreferrer"`, an arrow       |
+| `externalLabel` | string                  | `'opens in a new tab'` | Said to a screen reader after the text when external |
+| `rel`           | string                  | —                      | Replaces the `rel` an external link gets             |
+| `class`         | string                  | `''`                   |                                                      |
+
+Slot: default (the text). Events: `click`, `focus`, `blur`, `keydown`.
+
+The kit does not guess from the URL whether a link is external; the host says so. The arrow is not mirrored in right-to-left text, as it points out of the page rather than along the line.
 
 ## TextField
 
