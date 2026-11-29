@@ -2,19 +2,7 @@
 import { SvelteComponent } from 'svelte';
 
 export interface LinkProps {
-    /**
-       * A text link outside `Prose`: a "Forgot password?" under a field, a "Terms"
-       * in a footer line, a "Read more" after a card's text. It is drawn the way
-       * `Prose` draws its links, so the two read as one.
-       *
-       * `external` opens a new tab, which a reader should know before they press:
-       * the arrow is only a picture, so `externalLabel` says it in words to a screen
-       * reader. The kit never guesses from the URL; the host knows what is external.
-       *
-       * tone:      ink | soft | accent
-       * underline: always | hover
-       */
-    href?: any;
+    href?: string;
     tone?: 'ink' | 'soft' | 'accent';
     underline?: 'always' | 'hover';
     external?: boolean;

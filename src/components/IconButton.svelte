@@ -22,7 +22,7 @@
   export let disabled = false;
   export let pressed = undefined;
   export let bare = false;
-  /** @type {string | undefined} */
+  /** @type {string | null | undefined} */
   export let href = undefined;
   /** @type {string | undefined} */
   export let target = undefined;
@@ -46,7 +46,7 @@
   $: base = bare
     ? 'inline-flex items-center justify-center rounded-ui transition-colors duration-fast disabled:cursor-not-allowed disabled:opacity-30'
     : 'inline-flex items-center justify-center rounded-ui transition-colors duration-fast disabled:cursor-not-allowed disabled:opacity-30 max-sm:h-11 touch:h-11 max-sm:w-11 touch:w-11';
-  $: isLink = href !== undefined;
+  $: isLink = href != null;
   // A new tab must not hand the opened page a handle on this one.
   $: linkRel = rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined);
   $: attributes = isLink

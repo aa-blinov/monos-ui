@@ -10,7 +10,7 @@ export interface IconButtonProps {
     disabled?: boolean;
     pressed?: any;
     bare?: boolean;
-    href?: string | undefined;
+    href?: string | null | undefined;
     target?: string | undefined;
     rel?: string | undefined;
     'class'?: string;

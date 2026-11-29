@@ -11,6 +11,7 @@
    * tone:      ink | soft | accent
    * underline: always | hover
    */
+  /** @type {string} */
   export let href;
   export let tone = 'ink';
   export let underline = 'always';

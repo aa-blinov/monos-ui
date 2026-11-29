@@ -9,7 +9,7 @@ export interface ButtonProps {
     loading?: boolean;
     loadingLabel?: string;
     full?: boolean;
-    href?: string | undefined;
+    href?: string | null | undefined;
     target?: string | undefined;
     rel?: string | undefined;
     download?: string | boolean | undefined;
