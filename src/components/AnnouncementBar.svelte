@@ -1,8 +1,11 @@
 <script context="module">
   // Dismissed ids, read once per page from the host's storage key.
+  // Every touch of storage is inside the try, the global read included: with
+  // cookies blocked or in a sandboxed frame, reading `localStorage` itself throws.
   function readDismissed(key) {
-    if (!key || typeof localStorage === 'undefined') return [];
+    if (!key) return [];
     try {
+      if (typeof localStorage === 'undefined') return [];
       const value = JSON.parse(localStorage.getItem(key) || '[]');
       return Array.isArray(value) ? value : [];
     } catch {
@@ -11,9 +14,9 @@
   }
 
   function writeDismissed(key, ids) {
-    if (!key || typeof localStorage === 'undefined') return;
+    if (!key) return;
     try {
-      localStorage.setItem(key, JSON.stringify(ids));
+      if (typeof localStorage !== 'undefined') localStorage.setItem(key, JSON.stringify(ids));
     } catch {
       // A private window or blocked storage: the bar is gone for this visit only.
     }
@@ -33,9 +36,11 @@
    * theme. With `id` and `storageKey`, a dismissal is remembered in localStorage
    * under that key, and the bar stays away on the next visit; a new `id` (a new
    * announcement) shows again. `visible` is bindable; `dismiss` is dispatched.
-   * Leaving takes only the bar's own height: nothing below jumps further.
+   * Leaving takes only the bar's own height: nothing below jumps further. It
+   * renders once mounted in the browser, so a server-rendered page never flashes
+   * a bar the stored dismissal would hide.
    */
-  import { createEventDispatcher } from 'svelte';
+  import { createEventDispatcher, onMount } from 'svelte';
   import { collapse } from '../motion.js';
 
   export let message = '';
@@ -55,6 +60,8 @@
 
   const dispatch = createEventDispatcher();
   let checked = '';
+  let mounted = false;
+  onMount(() => (mounted = true));
 
   // Read storage when the key or the id changes, so a remembered bar never shows.
   $: if (`${storageKey}|${id}` !== checked) {
@@ -79,7 +86,7 @@
   }
 </script>
 
-{#if visible}
+{#if mounted && visible}
   <div
     role="region"
     aria-label={label}

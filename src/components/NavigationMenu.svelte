@@ -79,6 +79,9 @@
 
   async function openGroup(index, { byHover = false, focusFirst = false } = {}) {
     clearTimeout(hoverTimer);
+    // A hover never downgrades an open group: crossing the gap into the panel
+    // leaves and re-enters, and a click-pinned group has to stay pinned.
+    if (byHover && openIndex === index) return;
     if (openIndex !== index) {
       openIndex = index;
       alignEnd = false;
@@ -136,7 +139,20 @@
     if (event.pointerType && event.pointerType !== 'mouse') return;
     clearTimeout(hoverTimer);
     if (!openedByHover) return;
-    hoverTimer = setTimeout(() => closeGroup(), hoverDelay + 180);
+    const item = event.currentTarget;
+    hoverTimer = setTimeout(() => {
+      // Keyboard focus inside the group keeps it open, or focus would fall to the page.
+      if (item?.contains(document.activeElement)) return;
+      closeGroup();
+    }, hoverDelay + 180);
+  }
+
+  // Focus arriving inside an open panel pins it, as a click does. Focus on the
+  // group's own button does not: a click focuses it first, and pinning there
+  // would make that same click close the group.
+  function onFocusIn(event, index) {
+    if (openIndex !== index) return;
+    if (root?.querySelector(`#${panelId(index)}`)?.contains(event.target)) openedByHover = false;
   }
 
   function onTopKeydown(event, index) {
@@ -240,6 +256,7 @@
         on:pointerenter={(event) => onEnter(event, index)}
         on:pointerleave={onLeave}
         on:focusout={(event) => onFocusOut(event, index)}
+        on:focusin={(event) => onFocusIn(event, index)}
       >
         {#if isGroup(item)}
           <button

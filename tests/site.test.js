@@ -22,6 +22,22 @@ beforeEach(() => {
   vi.stubGlobal('localStorage', memoryStorage());
 });
 
+// With cookies blocked or in a sandboxed frame, reading localStorage itself throws.
+async function withBlockedStorage(run) {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    get() {
+      throw new DOMException('The operation is insecure.', 'SecurityError');
+    },
+  });
+  try {
+    await run();
+  } finally {
+    Object.defineProperty(globalThis, 'localStorage', descriptor);
+  }
+}
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -168,6 +184,42 @@ describe('NavigationMenu', () => {
       expect(button('Resources').getAttribute('aria-expanded')).toBe('true');
     });
 
+    test('crossing the gap into a clicked-open panel does not unpin it', async () => {
+      vi.useFakeTimers();
+      render(NavigationMenu, { items, hoverDelay: 100 });
+      const item = button('Resources').closest('li');
+      await fireEvent.click(button('Resources'));
+      await settle();
+      await fireEvent.pointerLeave(item, { pointerType: 'mouse' });
+      await fireEvent.pointerEnter(item, { pointerType: 'mouse' });
+      vi.advanceTimersByTime(500);
+      await settle();
+      // Still pinned: leaving does not close it, and the button still closes it.
+      await fireEvent.pointerLeave(item, { pointerType: 'mouse' });
+      vi.advanceTimersByTime(1000);
+      await settle();
+      expect(button('Resources').getAttribute('aria-expanded')).toBe('true');
+      await fireEvent.click(button('Resources'));
+      await settle();
+      expect(button('Resources').getAttribute('aria-expanded')).toBe('false');
+    });
+
+    test('a hover-opened panel with keyboard focus inside stays open when the pointer leaves', async () => {
+      vi.useFakeTimers();
+      render(NavigationMenu, { items, hoverDelay: 100 });
+      const item = button('Resources').closest('li');
+      await fireEvent.pointerEnter(item, { pointerType: 'mouse' });
+      vi.advanceTimersByTime(150);
+      await settle();
+      const link = screen.getByRole('link', { name: 'Guides' });
+      link.focus();
+      await fireEvent.pointerLeave(item, { pointerType: 'mouse' });
+      vi.advanceTimersByTime(1000);
+      await settle();
+      expect(button('Resources').getAttribute('aria-expanded')).toBe('true');
+      expect(document.activeElement).toBe(link);
+    });
+
     test('a touch does not open on hover', async () => {
       vi.useFakeTimers();
       render(NavigationMenu, { items, hoverDelay: 100 });
@@ -284,6 +336,17 @@ describe('AnnouncementBar', () => {
     expect(screen.getByRole('region', { name: 'Announcement' })).toBeTruthy();
   });
 
+  test('storage that refuses to be read does not stop the bar', async () => {
+    await withBlockedStorage(async () => {
+      render(AnnouncementBar, { message: 'One', dismissible: true, id: 'one', storageKey: 'bars' });
+      await settle();
+      expect(screen.getByRole('region', { name: 'Announcement' })).toBeTruthy();
+      await fireEvent.click(screen.getByRole('button', { name: 'Dismiss announcement' }));
+      await settle();
+      expect(screen.queryByRole('region', { name: 'Announcement' })).toBeNull();
+    });
+  });
+
   test('broken storage does not break the bar', async () => {
     localStorage.setItem('bars', '{not json');
     render(AnnouncementBar, { message: 'One', dismissible: true, id: 'one', storageKey: 'bars' });
@@ -317,6 +380,62 @@ describe('CookieConsent', () => {
     });
     expect(screen.queryByRole('region', { name: 'Cookies' })).toBeNull();
     expect(JSON.parse(localStorage.getItem('consent')).choices.analytics).toBe(false);
+  });
+
+  test('storage that refuses to be read does not stop the banner', async () => {
+    await withBlockedStorage(async () => {
+      render(CookieConsent, { storageKey: 'consent' });
+      await settle();
+      await fireEvent.click(within(region()).getByRole('button', { name: 'Accept all' }));
+      await settle();
+      expect(screen.queryByRole('region', { name: 'Cookies' })).toBeNull();
+    });
+  });
+
+  test('a stored record without choices does not hide the banner for good', async () => {
+    localStorage.setItem('consent', JSON.stringify({ choices: null }));
+    render(CookieConsent, { storageKey: 'consent' });
+    await settle();
+    expect(region()).toBeTruthy();
+    cleanup();
+    localStorage.setItem('consent', JSON.stringify({ choices: ['analytics'] }));
+    render(CookieConsent, { storageKey: 'consent' });
+    await settle();
+    expect(region()).toBeTruthy();
+  });
+
+  test('saving from the dialog gives focus back to what had it before the banner', async () => {
+    const before = document.createElement('button');
+    before.textContent = 'Read more';
+    document.body.appendChild(before);
+    render(CookieConsent, {});
+    await settle();
+    before.focus();
+    const choose = within(region()).getByRole('button', { name: 'Choose' });
+    choose.focus();
+    await fireEvent.click(choose);
+    await settle();
+    await fireEvent.click(
+      within(screen.getByRole('dialog', { name: 'Cookie settings' })).getByRole('button', { name: 'Save choices' }),
+    );
+    await vi.waitFor(() => expect(screen.queryByRole('region', { name: 'Cookies' })).toBeNull());
+    await settle();
+    expect(document.activeElement).toBe(before);
+    before.remove();
+  });
+
+  test('without an earlier focus, a decision from the banner moves focus to main', async () => {
+    const main = document.createElement('main');
+    document.body.appendChild(main);
+    render(CookieConsent, {});
+    await settle();
+    const accept = within(region()).getByRole('button', { name: 'Accept all' });
+    accept.focus();
+    await fireEvent.click(accept);
+    await vi.waitFor(() => expect(screen.queryByRole('region', { name: 'Cookies' })).toBeNull());
+    await settle();
+    expect(document.activeElement).toBe(main);
+    main.remove();
   });
 
   test('a stored decision keeps the banner away on the next visit', () => {
