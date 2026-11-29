@@ -12,6 +12,7 @@
   import DataSection from './sections/DataSection.svelte';
   import DatesSection from './sections/DatesSection.svelte';
   import EditorSection from './sections/EditorSection.svelte';
+  import EditorsSection from './sections/EditorsSection.svelte';
   import EmptySection from './sections/EmptySection.svelte';
   import ExtrasSection from './sections/ExtrasSection.svelte';
   import FeedbackSection from './sections/FeedbackSection.svelte';
@@ -103,6 +104,7 @@
         ['forms', 'Forms'],
         ['dates', 'Dates and times'],
         ['writing', 'Editing in place'],
+        ['editors', 'Editors'],
       ],
     },
     {
@@ -463,6 +465,7 @@
       <FormsSection />
       <DatesSection />
       <WritingSection />
+      <EditorsSection />
 
       <GroupHeading index={4} id="display" name={groups[3].name} hint={groups[3].hint} />
       <ChatSection />
