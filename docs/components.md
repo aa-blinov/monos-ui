@@ -384,6 +384,30 @@ Event: `change` with the value. Real `<input type="radio">` elements share one n
 
 `width` (`100%`), `height` (`1rem`), `rounded` (`ui | full`), `class`. It is `aria-hidden`; set the size the content will need so the page does not move when it arrives. The pulse stops under reduce motion.
 
+## PasswordField
+
+The props of `TextField` without `type` (`value`, `label`, `hint`, `error`, `id`, `name`, `placeholder`, `size`, `variant`, `disabled`, `required`, `class`), plus `autocomplete` (`current-password`), `visible` (`false`, bindable), `showLabel` (`Show password`), `strength` (`false`), `score(password)` (0 to 4), `strengthLabel` (`Strength`), `strengthLabels` (`['Too weak', 'Weak', 'Fair', 'Good', 'Strong']`), `requirements` (`{ label, test(password) }[]`), `metLabel` (`met`), `unmetLabel` (`not met`). Events: `input`, `change`, `keydown`, `focus`, `blur`, and `toggle` with the new `visible`.
+
+The eye is a toggle button (`aria-pressed`) whose name stays `showLabel`, as the WAI-ARIA toggle pattern asks. A pointer press on it keeps focus and the selection in the field. `strength` draws four segments and the word for the level from `strengthLabels`, so the level is never colour alone. The word sits in a polite live region, said when the level changes, and is part of the field's description. Without `score`, a small built-in estimate is used: it rewards length first, then a mix of letters, digits and symbols, and marks down common passwords, keyboard runs and repeats. It is a hint for the person typing, not a policy; bring your own estimator for that. Each line of `requirements` is ticked when its test passes and says `metLabel` or `unmetLabel` to a screen reader. Use `autocomplete="new-password"` on a sign-up or change form, so a password manager offers a new password.
+
+## AvatarGroup
+
+`people` (`{ name, src?, alt?, status? }[]`), `max` (`4`), `size` (`xs | sm | md | lg`, `sm`), `label` (overrides the group's name), `groupLabel(people, rest)`, `moreLabel(count)` (`Show N more people`), `listLabel` (`People`), `statusLabels` (`{ online, away, offline }`), `class`.
+
+Overlapping avatars for the people on a document or a call. Each one lies over the next and tucks under the one before it on the start side, so the stack mirrors in right-to-left text and every status dot stays in sight. The group is `role="group"` with one name, "6 people: Ada Lovelace, Grace Hopper and 4 more". The avatars themselves are hidden from assistive tech, so the names are not read twice. Past `max`, a "+N" button (`aria-expanded`) opens a `Popover` listing the rest, with each status in words.
+
+## NotificationCenter
+
+`items` (`{ id, title, body?, time, read?, href? }[]`, bindable), `open` (bindable), `label` (`Notifications`), `unreadLabel(count)` (`N unread`), `announce(count)` (`N unread notifications`), `newLabel` (`New`), `earlierLabel` (`Earlier`), `markReadLabel` (`Mark as read`), `markAllLabel` (`Mark all as read`), `unreadWord` (`Unread`), `emptyLabel` (`You are all caught up.`), `locale`, `max` (`99`, the badge shows `99+` past it), `class`. Events: `open`, `read` with `{ id }`, `readall`, `select` with `{ item }`.
+
+A bell `IconButton` whose name carries the unread count ("Notifications, 3 unread"); the badge is only its picture. The panel is a `Popover`: unread items first under `newLabel`, the rest under `earlierLabel`, each with its `RelativeTime` and "Unread" said before an unread title. Marking one or all as read updates `items` and dispatches `read` or `readall`, so a host that keeps its own list can write the change back. Focus follows an item that was marked read as it moves to the earlier group. Choosing an item dispatches `select` and marks it read; an item with `href` is a link. Up and Down, Home and End move between the items; Escape closes and returns to the bell. When the unread count grows while the page is open, `announce(count)` is said once in a polite live region; the first count and reading stay quiet.
+
+## Tour
+
+`steps` (`{ target, title, body?, placement? }[]`, where `target` is an element or a CSS selector and `placement` is `bottom | top | left | right`), `open` and `step` (from 0, both bindable), `label` (`Tour`, the card's name when a step has no title), `backLabel` (`Back`), `nextLabel` (`Next`), `skipLabel` (`Skip`), `doneLabel` (`Done`), `stepLabel(n, total)` (`Step n of total`), `padding` (`6`, around the target), `closeOnEscape` (`true`), `class`. Events: `change` with `{ step }`, `finish`, `skip` with `{ step }`.
+
+A guided walk through a screen. The page is dimmed with the scrim and a cut-out around the target, and a card beside it is placed with the kit's floating rules: it flips when there is no room, and `left` and `right` mirror in right-to-left text. A step whose target is missing is shown in the middle of the window, over a full scrim. Each step's card is a modal dialog named by its title and described by its text. It takes focus as it appears, so a screen reader reads the step, and Tab stays inside it. Next moves on and Done ends the tour (`finish`). Skip or Escape ends it at any step (`skip`). Either way, focus goes back to what had it before. The target is scrolled into view. The cut-out and the card follow scrolling, resizing and the target's own size, measured once a frame. With reduced motion the scroll jumps and nothing slides. The page cannot be clicked during a tour, so a stray click cannot lose it.
+
 ## Avatar
 
 | Prop           | Type                         | Default     |
@@ -901,6 +925,38 @@ One tab stop. Up/Down walk the visible rows; Left and Right follow the reading d
 
 The handle is a WAI-ARIA window splitter with `aria-controls` on the first pane: arrows move it, Shift ten times as far, Home goes to `min` (or collapses with `collapsible`) and End to `max`, Enter collapses and restores, a double click returns to `defaultSize`. Under a finger the handle is wider, always shows its grip and does not scroll the page. Below `stackBelow` the panes stack.
 
+## Price
+
+`amount`, `currency` (ISO code, `USD`), `locale`, `compareAt`, `size` (`sm | md | lg`), `fractionDigits`, `showDiscount` (`true`), `nowLabel` (`Now`), `wasLabel` (`was`), `discountLabel(percent)` (`−20%`), `class`.
+
+An amount in the locale's currency format; an unknown code falls back to a plain number with two decimals. With `compareAt` above `amount` it is a sale: the old price is struck through, the discount badge shows the rounded percentage, and the two amounts carry `nowLabel` and `wasLabel` as screen-reader text, because a strike is not read out. Every amount is isolated, so right-to-left text never moves a currency sign or a minus to the wrong side.
+
+## ProductCard
+
+`title`, `href`, `image`, `imageAlt` (`''`), `ratio` (`1 / 1`), `description`, `price`, `compareAt`, `currency`, `locale`, `rating`, `ratingMax` (`5`), `ratingCount`, `countLabel(count)` (`128 reviews`), `badge`, `layout` (`vertical | horizontal`), `headingLevel` (`3`), `class`. Slots: default (after the rating), `actions`, `media` (replaces the picture).
+
+A product in a grid or a cart. With `href` the name is the card's only link and stretches over the whole card, so a click anywhere opens the product and a screen reader hears one link named by the product; controls in `actions` sit above that link and keep their own clicks. The focus ring is drawn around the card. The picture loads lazily in a box of `ratio`, so the grid does not jump; `imageAlt` is empty by default because the name already says what it is. `rating` draws a read-only `Rating` with the count spoken through `countLabel`. A horizontal card puts a fixed-width picture at the start, for a cart row or a list.
+
+## MaskedField
+
+`value` (raw characters or `null`, bindable), `mask`, `currency`, `locale`, `label`, `hint`, `error`, `placeholder` (from the mask), `placeholderChar` (`_`), `inputmode` (from the mask), `autocomplete`, `size`, `variant` (`underline | boxed`), `disabled`, `required`, `complete` (bindable, read-only), `id`, `name`, `class`. Events: `input` and `change` with the value, `complete` with the value once every slot is filled.
+
+A field that writes its own separators. In `mask`, `9` takes a digit, `a` a letter, `*` either, and a backslash makes the next character literal; every other character is written by the field once a slot after it is filled. `value` holds only the typed characters (`9161234567` for `+7 (999) 999-99-99`), and `name` sends them with a form. The caret stays where it belongs when typing, deleting or inserting in the middle, and Backspace over a separator removes the character before it. A paste or an autofill is read against the mask, so `+7 916 123-45-67`, `79161234567` and `9161234567` all land the same, while a 7 typed first is still a digit. A host value is cut to what the mask holds. The input is `dir="ltr"`, like a phone number in any language.
+
+With `currency` (an ISO code) it takes an amount instead: it edits plain digits with either decimal mark (`1.234,5`, `1,234.5`) and shows the locale's currency format once it loses focus; `value` is a number, or `null` for an empty or unreadable entry.
+
+## QuantityStepper
+
+`value` (`1`, bindable), `min` (`1`), `max` (`99`), `step` (`1`), `label` (`Quantity`), `showLabel`, `decrementLabel`, `incrementLabel`, `size` (`sm | md`), `repeat` (`true`), `disabled`, `id`, `name`, `class`. Event: `change`.
+
+A compact "− 1 +" for a cart row. The number is a WAI-ARIA spinbutton: ArrowUp/Down step, PageUp/PageDown ten steps, Home/End the bounds; only digits can be typed, and they are read, rounded to the step and clamped on blur or Enter. The buttons are out of the tab order, as the pattern asks, repeat while held unless `repeat` is off, and are disabled at the bounds. `label` is spoken unless `showLabel` makes it visible. On a touch screen the buttons grow to 44px.
+
+## VariantPicker
+
+`options` (`{ value, label, swatch?, available? }[]`), `value` (bindable), `label`, `kind` (`auto | swatch | text`), `showSelected` (`true`), `unavailableLabel` (`unavailable`), `size` (`sm | md`), `disabled`, `name`, `class`. Event: `change`.
+
+A choice of colour, size or material as a WAI-ARIA radiogroup with one tab stop. Arrows move in the reading direction and choose as they go, Home and End go to the ends, Space or Enter choose. With swatches (any option has `swatch`, a CSS colour from the product's data) the options are round chips with a hairline edge; otherwise they are text chips. An option with `available: false` is struck through, `aria-disabled` and named with `unavailableLabel`; it can be reached, so a person learns it is sold out, but not chosen. The label shows the chosen name after it ("Colour: Moss"). `name` sends the value with a form.
+
 ## NumberField
 
 `value` (number or `null`, bindable), `min`, `max`, `step`, `label`, `hint`, `error`, `unit`, `placeholder`, `locale`, `format` (`Intl.NumberFormat` options), `size`, `variant` (`underline`, the default, or `boxed`), `decrementLabel`, `incrementLabel`, `disabled`, `required`, `id`, `name`. Event: `change`.
@@ -914,6 +970,30 @@ A spinbutton. ArrowUp/Down step, Shift or PageUp/PageDown ten steps, Home/End th
 The WAI-ARIA date grid, with exactly one tab stop that follows the month on screen. A disabled day stays focusable (`aria-disabled`) so the arrows can pass it, but it cannot be chosen. Arrows by day and week, Home/End, PageUp/PageDown by month, Shift with them by year. In a range the span under the pointer is previewed before the end is chosen; a backwards end is ordered.
 
 Also `startLabel`, `endLabel` and `inRangeLabel`, said after a day's name in a range. A day button carries `aria-pressed` for the real selection; the preview while a range is being picked is drawn but never reported as chosen. The tab stop always sits in a month on screen, also when the host sets `month`.
+
+## Agenda
+
+`events` (`{ id, title, start, end?, allDay?, tone?, description? }[]`), `from`, `to`, `showEmptyDays`, `today` (ISO date; the clock by default), `locale`, `label` (`Agenda`), `headingLevel` (`3`), `todayLabel` (`Today`), `allDayLabel` (`All day`), `emptyLabel`, `emptyDayLabel` (`Nothing scheduled`), `toneLabels`, `class`. Slot: `event` with `event`, `time` and `day`. Event: `select` with the event.
+
+What is on, as a list grouped by day. `start` and `end` are ISO dates or local date-times, and an event is listed under the day it starts: all-day events first, then by time. Day headings come from `Intl` in `locale` and sit at `headingLevel`; today's heading carries `todayLabel` as a word. With `showEmptyDays` and both `from` and `to`, every day in the range is listed and an empty one says `emptyDayLabel`. `tone` (`neutral | accent | success | warning | danger`) colours a bar beside the event, and a toned event says its `toneLabels` word, as `Timeline` does. Each event is a button.
+
+## SlotPicker
+
+`slots` (`{ start, end?, available }[]`), `days` (ISO dates to show; from the slots by default), `value` (the chosen `start`, bindable), `label`, `name`, `locale`, `disabled`, `takenLabel` (`taken`), `emptyDayLabel` (`No times`), `class`. Event: `change` with the slot.
+
+Choose a free time. Days stand side by side and wrap onto new rows on a narrow screen; each day is a named group of slot buttons. It is a WAI-ARIA radio group with one keyboard stop: Up and Down move within a day, Left and Right to the nearest free slot of the next day in the reading direction, Home and End to the first and last free slot; moving also chooses, as radios do. A taken slot (`available: false`) is disabled, skipped by the arrows, struck through and says `takenLabel`. A day listed in `days` without free slots says `emptyDayLabel`. With `name`, a hidden input sends the chosen start with a form.
+
+## WeekView
+
+`events` (`{ id, title, start, end, tone?, readonly? }[]`), `date` (the first day; today by default), `days` (`1` to `7`, `7`), `startHour` (`0`), `endHour` (`24`), `scrollToHour` (`8`), `step` (minutes, `15`), `hourHeight` (px, `48`), `height` (px, `560`), `editable` (`true`), `now` (the clock by default), `locale`, `label` (`Schedule`), `todayLabel`, `moveHint`, `describe(event, start, end)`, `class`. Events: `change` with `{ id, start, end }`, `select` with the event.
+
+A week or a day of events laid out by time, scrolling inside a box `height` pixels tall that opens at `scrollToHour`; the day headings stay in view. Events are drawn in the day they start and clipped to the hours shown; events that overlap stand side by side. With `editable`, an event that is not `readonly` can be dragged to another time or day, and its bottom edge dragged to change its end, snapped to `step`. Each event is a button: Up and Down move it by `step`, Shift with Up or Down moves its end, Left and Right move it a day in the reading direction, and Enter dispatches `select` as a click does; a move stays inside the days and hours shown. Every move dispatches `change` with local `YYYY-MM-DDTHH:mm` strings and is said in a live region (`describe` builds the sentence). The host owns the events and writes the change back. Today's heading says `todayLabel`, and the current time is a line across today's column. Columns follow the reading direction. Creating an event is the host's: a button that adds one and passes it in.
+
+## Gantt
+
+`tasks` (`{ id, name, start, end, progress?, tone?, readonly? }[]`), `from`, `to` (a day either side of the tasks by default), `scale` (`day | week`), `dayWidth` (px; `32` by day, `14` by week), `today`, `editable` (`false`), `locale`, `label` (`Timeline`), `taskHeading` (`Task`), `listWidth` (px, `176`), `progressLabel(progress)` (`60% done`), `moveHint`, `describe(task, start, end)`, `class`. Events: `change` with `{ id, start, end }` as ISO dates, `select` with the task.
+
+Tasks as rows with a bar from the start day to the end day, both included, and `progress` filled from the start. The task names stay in view at the start while a long range scrolls sideways inside its box. The bars are one keyboard stop: Up and Down go to the next task, Home and End to the first and last, Enter dispatches `select`; each bar says its name, its dates and `progressLabel`. With `editable`, a bar can be dragged to other days and its end edge dragged to change its length, and Left and Right move it a day in the reading direction, Shift with Left or Right moving its end. Every move dispatches `change` and is said in a live region. Today is a line across the rows. The axis follows the reading direction.
 
 ## DateRangePicker
 

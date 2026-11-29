@@ -8,7 +8,9 @@
   import ButtonsSection from './sections/ButtonsSection.svelte';
   import ChatSection from './sections/ChatSection.svelte';
   import ChartsSection from './sections/ChartsSection.svelte';
+  import CollabSection from './sections/CollabSection.svelte';
   import CommandSection from './sections/CommandSection.svelte';
+  import CommerceSection from './sections/CommerceSection.svelte';
   import DataSection from './sections/DataSection.svelte';
   import DatesSection from './sections/DatesSection.svelte';
   import EditorSection from './sections/EditorSection.svelte';
@@ -24,6 +26,7 @@
   import MobileSection from './sections/MobileSection.svelte';
   import MotionSection from './sections/MotionSection.svelte';
   import MindMapSection from './sections/MindMapSection.svelte';
+  import SchedulingSection from './sections/SchedulingSection.svelte';
   import ShortcutsSection from './sections/ShortcutsSection.svelte';
   import WritingSection from './sections/WritingSection.svelte';
   import ProfilesSection from './sections/ProfilesSection.svelte';
@@ -101,7 +104,9 @@
         ['buttons', 'Buttons'],
         ['fields', 'Fields'],
         ['forms', 'Forms'],
+        ['commerce', 'Shop'],
         ['dates', 'Dates and times'],
+        ['scheduling', 'Scheduling'],
         ['writing', 'Editing in place'],
       ],
     },
@@ -148,6 +153,7 @@
         ['command', 'Command'],
         ['feedback', 'Feedback'],
         ['notices', 'Notices'],
+        ['collab', 'Sign-in and people'],
       ],
     },
     {
@@ -461,7 +467,9 @@
       <ButtonsSection />
       <FieldsSection />
       <FormsSection />
+      <CommerceSection />
       <DatesSection />
+      <SchedulingSection />
       <WritingSection />
 
       <GroupHeading index={4} id="display" name={groups[3].name} hint={groups[3].hint} />
@@ -493,6 +501,7 @@
       <CommandSection />
       <FeedbackSection />
       <NoticesSection />
+      <CollabSection />
 
       <GroupHeading index={7} id="utility-group" name={groups[6].name} hint={groups[6].hint} />
       <UtilitiesSection />
