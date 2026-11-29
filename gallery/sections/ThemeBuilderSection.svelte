@@ -20,6 +20,7 @@
     toast,
   } from '../../src/index.js';
   import { locale } from '../locale.js';
+  import { fixAdvice } from '../theme-advice.js';
 
   const ROLES = [
     ['bg', 'Page'],
@@ -337,17 +338,7 @@
             {showCss ? 'Hide CSS' : 'Show CSS'}
           </Button>
         </div>
-        <p class="text-xs text-ink-faint" aria-live="polite">
-          {#if report.pass || report.invalid.length}
-            Fix contrast moves the ink ramp, keeping its hue, until the text rules pass. Two signals of the same colour
-            are left for you.
-          {:else if canFix}
-            {`Fix contrast would leave ${fixedFailures} failing ${fixedFailures === 1 ? 'check' : 'checks'} instead of ${report.failures}.`}
-          {:else}
-            Fix contrast cannot improve these colours: no shade of the inks clears the page, the card and the pressed
-            surface together. Bring those surfaces closer in lightness, or change the signals.
-          {/if}
-        </p>
+        <p class="text-xs text-ink-faint" aria-live="polite">{fixAdvice(report, fixedFailures)}</p>
         {#if statusFails}
           <Notice tone="warning" title="Status words fail">
             No shade of one or more signals reads at 4.5:1 on the page, the card and the pressed surface together, so

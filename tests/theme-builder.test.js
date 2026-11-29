@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import * as kit from '../src/index.js';
+import { fixAdvice } from '../gallery/theme-advice.js';
 import { themes, modes, themeNames } from '../src/themes.js';
 import {
   THEME_VAR,
@@ -200,6 +201,31 @@ describe('fixTheme', () => {
     const theme = clone(themes.github);
     theme.light.ink = 'black';
     expect(() => fixTheme(theme)).toThrow(/light\.ink/);
+  });
+});
+
+describe("the theme builder's advice", () => {
+  const advise = (theme) => fixAdvice(checkTheme(theme), checkTheme(fixTheme(theme)).failures);
+
+  // The ink wording used to show for any failure the fix could not reduce, even
+  // when only a signal was wrong, which sent people to the surfaces for nothing.
+  test('points at the signals when only signal rules fail', () => {
+    const theme = clone(themes.github);
+    theme.light.info = theme.light.accent;
+    const advice = advise(theme);
+    expect(advice).toMatch(/signal/);
+    expect(advice).toMatch(/two signals share a colour/);
+    expect(advice).not.toMatch(/no shade of the inks/);
+  });
+
+  test('points at the surfaces when an ink rule fails and no fix helps', () => {
+    const theme = clone(themes.github);
+    theme.light.bg = '#000000';
+    expect(advise(theme)).toMatch(/no shade of the inks/);
+  });
+
+  test('says what the fix would leave when it helps', () => {
+    expect(advise(withPage('#6997d6'))).toBe('Fix contrast would leave 0 failing checks instead of 5.');
   });
 });
 

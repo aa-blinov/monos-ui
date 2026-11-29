@@ -106,9 +106,8 @@ function blend(fg, weight, bg) {
 }
 
 // The counts and ratios above would still pass with a rule pointed at the wrong
-// surface, so the colours of every check are written out here, from the roles.
-test('each rule compares the colours it names', () => {
-  const p = themes.gruvbox.light;
+// surface or role, so the colours of every check are written out here, from the roles.
+function expectedPairs(p) {
   const where = { bg: 'page', surface: 'card', surface2: 'pressed surface' };
   const word = (role) => readableStatus(p[role], p);
   const signals = ['accent', 'danger', 'warning', 'success', 'info'];
@@ -142,9 +141,48 @@ test('each rule compares the colours it names', () => {
       expected[`${signals[i]} differs from ${signals[j]}`] = [p[signals[i]], p[signals[j]]];
     }
   }
+  return expected;
+}
+
+function assertPairs(p, name) {
+  const expected = expectedPairs(p);
   const checks = themeRules(p);
-  assert.equal(checks.length, Object.keys(expected).length, 'every label is unique');
-  assert.deepEqual(Object.fromEntries(checks.map((check) => [check.label, [check.fg, check.bg]])), expected);
+  assert.equal(checks.length, Object.keys(expected).length, `${name}: every label is unique`);
+  assert.deepEqual(Object.fromEntries(checks.map((check) => [check.label, [check.fg, check.bg]])), expected, name);
+}
+
+// Every built-in mode repeats some role colour (Gruvbox light's soft and faint
+// ink are one), so a rule reading the wrong role could still match there. Here
+// all thirteen roles differ, and the status signals already read as words, so
+// every pair is told apart.
+const DISTINCT = {
+  bg: '#fdfcf8',
+  surface: '#f3f1ea',
+  surface2: '#e6e2d6',
+  ink: '#1b1a17',
+  inkSoft: '#4a4740',
+  inkFaint: '#5c5850',
+  inkMuted: '#8a857a',
+  line: '#d9d4c6',
+  accent: '#1d4f91',
+  danger: '#9b1c1c',
+  warning: '#8a4a00',
+  success: '#1f6b2e',
+  info: '#5b2e91',
+};
+
+test('each rule compares the colours it names, on a palette where every role differs', () => {
+  assert.equal(new Set(Object.values(DISTINCT)).size, Object.keys(THEME_VAR).length);
+  for (const role of ['accent', 'danger', 'warning', 'success', 'info']) {
+    assert.equal(readableStatus(DISTINCT[role], DISTINCT), DISTINCT[role], `${role} is its own word`);
+  }
+  assertPairs(DISTINCT, 'distinct palette');
+});
+
+test('each rule compares the colours it names, in every built-in theme and mode', () => {
+  for (const name of themeNames) {
+    for (const mode of modes) assertPairs(themes[name][mode], `${name}.${mode}`);
+  }
 });
 
 test('readable text clears AA on the page and on a card', () => {
