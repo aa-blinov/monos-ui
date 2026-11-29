@@ -5,9 +5,10 @@
 <script>
   /**
    * Notes for a text: wrap the body, put a FootnoteRef where a note belongs,
-   * and the numbered list appears at the end. A note is numbered by its first
-   * reference, so moving a paragraph renumbers on its own; two references to
-   * the same `id` share one note, and the note links back to each of them.
+   * and the numbered list appears at the end. Notes are numbered in the order
+   * of their first references in the text, also when a reference appears
+   * later behind an {#if}; two references to the same `id` share one note, and
+   * the note links back to each of them.
    *
    *   <Footnotes notes={{ source: 'The 1970 survey, page 12.' }}>
    *     <p>Most beds were dug by hand<FootnoteRef id="source" />.</p>

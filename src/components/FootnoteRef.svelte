@@ -34,6 +34,10 @@
   const linkClass =
     'scroll-mt-20 rounded-ui px-0.5 font-bold tabular-nums text-accent-text no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ui-focus)]';
 
+  // The registry orders notes by where their references sit in the page.
+  let anchor;
+  $: if (anchor) handle?.attach(anchor);
+
   onDestroy(() => handle?.unregister());
 </script>
 
@@ -41,11 +45,13 @@
      punctuation that follows the reference. -->
 {#if entry}{#if $settings?.preview && text}<sup class="ui-footnote-ref {className}"
       ><HoverCard width="sm"
-        ><a slot="trigger" id={handle.id} href="#{entry.noteId}" aria-label={name} class={linkClass}>{entry.number}</a>
-        <p class="text-xs leading-relaxed text-ink-soft">{text}</p></HoverCard
+        ><a slot="trigger" bind:this={anchor} id={handle.id} href="#{entry.noteId}" aria-label={name} class={linkClass}
+          >{entry.number}</a
+        ><span class="block text-xs leading-relaxed text-ink-soft">{text}</span></HoverCard
       ></sup
     >{:else}<sup class="ui-footnote-ref {className}"
-      ><a id={handle.id} href="#{entry.noteId}" aria-label={name} class={linkClass}>{entry.number}</a></sup
+      ><a bind:this={anchor} id={handle.id} href="#{entry.noteId}" aria-label={name} class={linkClass}>{entry.number}</a
+      ></sup
     >{/if}{/if}
 
 <style>

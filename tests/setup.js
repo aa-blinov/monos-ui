@@ -11,7 +11,7 @@ if (VERSION.startsWith('4.')) {
   // promise, not queueMicrotask: fake timers replace the latter.
   const { set_raf } = await import('svelte/internal');
   set_raf((callback) => Promise.resolve().then(() => callback(Number.POSITIVE_INFINITY)));
-} else if (typeof Element.prototype.animate !== 'function') {
+} else if (typeof Element !== 'undefined' && typeof Element.prototype.animate !== 'function') {
   // Svelte 5 hands transitions to the Web Animations API, which jsdom lacks.
   // Each animation ends on the next microtask, at its last keyframe.
   Element.prototype.animate = function animate() {
@@ -50,8 +50,11 @@ globalThis.ResizeObserver ??= class ResizeObserver {
 // A browser will not focus an element inside a hidden box; jsdom does, which
 // once hid a menu that opened without moving focus. Without stylesheets the
 // kit's own hiding classes and the `hidden` attribute stand for the CSS.
-const nativeFocus = HTMLElement.prototype.focus;
-HTMLElement.prototype.focus = function focus(options) {
-  if (this.closest('.invisible, .hidden, [hidden]')) return;
-  nativeFocus.call(this, options);
-};
+// A server-rendering test runs without a DOM, so there is nothing to patch.
+if (typeof HTMLElement !== 'undefined') {
+  const nativeFocus = HTMLElement.prototype.focus;
+  HTMLElement.prototype.focus = function focus(options) {
+    if (this.closest('.invisible, .hidden, [hidden]')) return;
+    nativeFocus.call(this, options);
+  };
+}

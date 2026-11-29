@@ -122,8 +122,12 @@
        mounts. Written after the box, the line break before it stayed in the
        text as a space after the trigger; in here it is trailing white space,
        which an inline block drops. -->
+  <!-- A span, not a div: a hover card in a paragraph would put a div inside a
+       <p>, which the HTML parser closes early, so server-rendered markup
+       would not match what hydration expects. Fixed positioning already lays
+       it out as a block, and the hidden attribute still hides it. -->
   <!-- svelte-ignore a11y-no-static-element-interactions -->
-  <div
+  <span
     use:portal
     bind:this={card}
     id={cardId}
@@ -136,5 +140,5 @@
     on:pointerleave={scheduleClose}
   >
     <slot />
-  </div>
+  </span>
 </span>

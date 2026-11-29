@@ -53,6 +53,25 @@ describe('Footnotes', () => {
     expect(single.getAttribute('aria-label')).toBe('Back to reference 2');
   });
 
+  test('a reference that appears later takes the number of its place in the text', async () => {
+    const { component } = render(FootnotesHarness, { showRain: false });
+    await settle();
+    component.$set({ showRain: true });
+    await settle();
+    expect(screen.getAllByRole('link', { name: /^Footnote \d$/ }).map((ref) => ref.getAttribute('aria-label'))).toEqual(
+      ['Footnote 1', 'Footnote 2', 'Footnote 1', 'Footnote 3'],
+    );
+    const items = within(notes()).getAllByRole('listitem');
+    expect(items.map((item) => item.textContent.trim().slice(0, 12))).toEqual([
+      'The 1970 sur',
+      'Records star',
+      'Found on a f',
+    ]);
+    // Each number still leads to its own note.
+    const rain = screen.getByRole('link', { name: 'Footnote 2' });
+    expect(document.querySelector(rain.getAttribute('href')).textContent).toContain('Records start in 1950.');
+  });
+
   test('removing a reference renumbers the rest, and a note without references goes', async () => {
     const { component } = render(FootnotesHarness);
     await settle();
@@ -224,6 +243,41 @@ describe('TableOfContents', () => {
     unmount();
     expect(remove.mock.calls.map((call) => call[0])).toEqual(expect.arrayContaining(['scroll', 'resize']));
     remove.mockRestore();
+  });
+
+  test('leaves no observer behind when it goes before its first measurement', async () => {
+    const live = new Set();
+    const original = globalThis.IntersectionObserver;
+    globalThis.IntersectionObserver = class {
+      constructor() {
+        live.add(this);
+      }
+      observe() {}
+      disconnect() {
+        live.delete(this);
+      }
+    };
+    try {
+      const container = page();
+      const { unmount } = render(TableOfContents, { container });
+      // Gone while refresh() is still waiting for its ticks.
+      unmount();
+      await settle();
+      await settle();
+      expect(live.size).toBe(0);
+    } finally {
+      globalThis.IntersectionObserver = original;
+    }
+  });
+
+  test('a collected heading keeps clear of a sticky header when the page opens at its hash', async () => {
+    const container = page();
+    document.getElementById('intro').style.scrollMarginTop = '2rem';
+    render(TableOfContents, { container, offset: 64 });
+    await settle();
+    expect(document.getElementById('sub-part').style.scrollMarginTop).toBe('64px');
+    // A margin the host set is its own.
+    expect(document.getElementById('intro').style.scrollMarginTop).toBe('2rem');
   });
 });
 

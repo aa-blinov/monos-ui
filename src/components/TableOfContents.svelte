@@ -55,6 +55,7 @@
   let mounted = false;
   let observer = null;
   let frame = 0;
+  let destroyed = false;
 
   $: entries = (Array.isArray(items) ? items : collected).filter((item) => item && item.id);
   $: lowest = entries.length ? Math.min(...entries.map((item) => Number(item.level) || 2)) : 2;
@@ -80,6 +81,9 @@
         heading.id = id;
       }
       used.add(heading.id);
+      // A page opened at #id scrolls the heading to the top, under a sticky
+      // header; the margin keeps it in view. A margin the host set is kept.
+      if (!heading.style.scrollMarginTop) heading.style.scrollMarginTop = `${offset}px`;
       return { id: heading.id, label: heading.textContent.trim(), level: Number(heading.tagName.slice(1)) };
     });
   }
@@ -132,8 +136,11 @@
     // Out of the update that called it: Svelte 4 drops an assignment made while
     // its reactive statements run, so `collected` would never reach `entries`.
     await tick();
+    // Gone while it waited: an observer made now would never be disconnected.
+    if (destroyed) return;
     if (!Array.isArray(items)) collected = collect();
     await tick();
+    if (destroyed) return;
     watch();
     measure();
   }
@@ -171,7 +178,9 @@
   });
 
   onDestroy(() => {
+    destroyed = true;
     observer?.disconnect();
+    observer = null;
     if (typeof window === 'undefined') return;
     window.removeEventListener('scroll', schedule);
     window.removeEventListener('resize', schedule);

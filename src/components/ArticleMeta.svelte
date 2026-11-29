@@ -33,25 +33,43 @@
   let className = '';
   export { className as class };
 
-  const toDate = (value) => {
+  const pad = (n) => String(n).padStart(2, '0');
+
+  // A bare `YYYY-MM-DD` is a day on the calendar, not a moment. JavaScript
+  // reads it as midnight in UTC, which west of Greenwich is the evening
+  // before, so it is kept as a day and written in UTC. Anything else is a
+  // moment, written in the reader's time zone.
+  const toMoment = (value) => {
     if (value === null || value === undefined || value === '') return null;
+    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      const date = new Date(`${value}T00:00:00Z`);
+      if (Number.isNaN(date.getTime())) return null;
+      const [y, m, d] = value.split('-').map(Number);
+      return { date, calendar: true, attr: value, day: value, local: new Date(y, m - 1, d) };
+    }
     const date = value instanceof Date ? value : new Date(value);
-    return Number.isNaN(date.getTime()) ? null : date;
+    if (Number.isNaN(date.getTime())) return null;
+    const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    return { date, calendar: false, attr: date.toISOString(), day, local: date };
+  };
+
+  const formatter = (lang, options) => {
+    try {
+      return new Intl.DateTimeFormat(lang, options);
+    } catch {
+      return new Intl.DateTimeFormat(undefined, options);
+    }
   };
 
   $: dateText = (() => {
-    let format;
-    try {
-      format = new Intl.DateTimeFormat(locale, { dateStyle: 'long' });
-    } catch {
-      format = new Intl.DateTimeFormat(undefined, { dateStyle: 'long' });
-    }
-    return (date) => format.format(date);
+    const moment = formatter(locale, { dateStyle: 'long' });
+    const calendar = formatter(locale, { dateStyle: 'long', timeZone: 'UTC' });
+    return (value) => (value.calendar ? calendar : moment).format(value.date);
   })();
 
-  $: publishedDate = toDate(published);
-  $: updatedDate = toDate(updated);
-  $: showUpdated = updatedDate && (!publishedDate || updatedDate.toDateString() !== publishedDate.toDateString());
+  $: publishedDate = toMoment(published);
+  $: updatedDate = toMoment(updated);
+  $: showUpdated = updatedDate && (!publishedDate || updatedDate.day !== publishedDate.day);
 
   $: count =
     Number.isFinite(Number(words)) && words !== null
@@ -93,9 +111,9 @@
   {#if publishedDate}
     <span class="ui-meta-part">
       {#if relative}
-        <RelativeTime date={publishedDate} {locale} />
+        <RelativeTime date={publishedDate.local} {locale} />
       {:else}
-        <time datetime={publishedDate.toISOString()} dir="auto">{dateText(publishedDate)}</time>
+        <time datetime={publishedDate.attr} dir="auto">{dateText(publishedDate)}</time>
       {/if}
     </span>
   {/if}
@@ -104,9 +122,9 @@
     <span class="ui-meta-part">
       <span>{`${updatedLabel} `}</span>
       {#if relative}
-        <RelativeTime date={updatedDate} {locale} />
+        <RelativeTime date={updatedDate.local} {locale} />
       {:else}
-        <time datetime={updatedDate.toISOString()} dir="auto">{dateText(updatedDate)}</time>
+        <time datetime={updatedDate.attr} dir="auto">{dateText(updatedDate)}</time>
       {/if}
     </span>
   {/if}
