@@ -1,5 +1,46 @@
 # Changelog
 
+## 3.2.0
+
+Twenty components for the kinds of apps the kit could not yet build: scheduling, documents, shops, sign-in and teams, and phones. Two existing parts gain features, and two small direction fixes come along.
+
+### Added
+
+- Scheduling:
+  - `Agenda` lists events by day. Today is named in words, empty days show on request, tones have words, and a click or Enter dispatches `select`.
+  - `SlotPicker` is a radio group of free times by day. The arrows move and choose, following the reading direction across days. Taken slots are skipped and named, and `name` sends the choice with a form.
+  - `WeekView` lays out a day or a week by time. Events are dragged in time and across days and resized from the bottom edge, snapped to `step`. The same moves work from the keyboard and are announced, and `change` carries `{ id, start, end }`. Overlapping events stand side by side, and a line marks the current time.
+  - `Gantt` draws tasks as bars over days or weeks, with progress and a today line. Task names stay in view while the range scrolls inside its box. The bars are one keyboard stop, and `editable` adds drag and keyboard moves.
+- Documents:
+  - `MarkdownEditor` is a Markdown field with a formatting toolbar. It continues lists, indents them with Tab, keeps edits undoable, and can show a Preview tab through a host `render(markdown)`. The host sanitizes the preview.
+  - `RichTextEditor` is a small contenteditable field: bold, italic, code, links, two heading levels, lists and quotes. Every value in and out is cleaned to those tags, and links keep only http, https and mailto addresses. Clean stored HTML again on the server.
+  - `CommentThread` shows comments with one level of replies, resolve and reopen, and mod+Enter to send. Resolved threads fold and are announced.
+  - `DiffView` is a line diff, unified or split, with line numbers. The +/- marks are spoken as "added" and "removed", and unchanged runs fold behind a button.
+- Shop:
+  - `Price` formats an amount in the locale's currency format. A sale strikes the old price, shows the discount, and says "now" and "was" to a screen reader.
+  - `ProductCard` holds a picture, a name, a price, a rating and actions, vertical or horizontal. It has one stretched link, and its buttons stay buttons.
+  - `MaskedField` takes pattern masks (`9`, `a`, `*`) that keep the caret through typing, deleting and pasting, and sends the raw characters. It also has a `currency` mode for amounts.
+  - `QuantityStepper` is a compact "− 1 +" spinbutton for carts.
+  - `VariantPicker` offers colour swatches or size chips as a radio group. Sold-out options are announced and cannot be chosen.
+- Sign-in and people:
+  - `PasswordField` has a show button that keeps focus and the caret in the field. It adds a four-step strength meter with words, from a host `score` or a built-in hint, and a `requirements` checklist said as met or not met.
+  - `AvatarGroup` overlaps avatars from the start side and mirrors in right-to-left text. The group has one name, and "+N" opens a list of the rest with their status in words.
+  - `NotificationCenter` puts the unread count in the bell's name. It groups items as New and Earlier, marks one or all as read, moves through the list with the arrows, and announces new unread items once.
+  - `Tour` dims the page with a cut-out around the target and places a card beside it, mirrored in right-to-left text. Each step's card takes focus. The cut-out follows scrolling and resizing, Escape skips, and focus returns when the tour ends.
+- Phone:
+  - `SwipeRow` reveals actions behind a list row with a swipe either way, mirrored in right-to-left text. A full swipe runs the outer action, and every action is also in a "More actions" menu.
+  - `PullToRefresh` refreshes on a touch pull with a spinner, `aria-busy` and announcements. The host drives it with `refreshing` or a promise from `onRefresh`, and `refresh()` serves a button.
+  - `CollapsingHeader` is a large title that gives way to a compact sticky bar as the page scrolls, with notch insets.
+- `Table`:
+  - Column filters: `filter: 'text' | 'select'`, `filters` and `manualFilter`. Active filters show as chips with "Clear filters", and the row count is announced.
+  - Row grouping: `groupBy`, `groupLabel` and `collapsedGroups`. Groups fold, a group checkbox selects its rows, and grouping works with `virtual`.
+- The gallery has Scheduling, Editors, Shop and Sign-in and people sections, and more Mobile and Table demos.
+
+### Fixed
+
+- `Stat` keeps the sign of its change in front in right-to-left text. "+6%" has no letters, so the page's direction moved the plus to the end.
+- `RelativeTime` takes its direction from its own words, so "3 hours ago" stays whole in a right-to-left page.
+
 ## 3.1.0
 
 Charts: four components for dashboards and reports, drawn in SVG with no new dependency.

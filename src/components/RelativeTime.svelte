@@ -97,5 +97,6 @@
 </script>
 
 {#if valid}
-  <time datetime={moment.toISOString()} title={exact} class={className}>{text}</time>
+  <!-- The phrase takes its direction from its own words, so it stays whole inside text that runs the other way. -->
+  <time datetime={moment.toISOString()} title={exact} dir="auto" class={className}>{text}</time>
 {/if}

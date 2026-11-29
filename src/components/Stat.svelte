@@ -110,7 +110,8 @@
             <path d="M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
           {/if}
         </svg>
-        {deltaText}
+        <!-- Isolated: "+6%" has no letters, so right-to-left text would move its sign to the end. -->
+        <bdi>{deltaText}</bdi>
       </span>
       {#if deltaLabel}
         <span class="text-ink-faint" aria-hidden="true">{deltaLabel}</span>
