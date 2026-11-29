@@ -1102,7 +1102,7 @@ A combobox. `9`, `930`, `9:30 pm` and `21.30` are all read, and so are the local
 
 `placement`, `align`, `openDelay` (`HOVER_DELAY`), `closeDelay`, `width` (`sm | md | lg`). Slots `trigger` and default. Opens on hover after the delay and at once on keyboard focus, stays open while the pointer is inside, closes on Escape. On focus its text describes the trigger through `aria-describedby`; Tab does not enter it, so links inside are a pointer convenience. Not shown on touch.
 
-`placement` (`bottom | top | left | right`) is the preferred side, as on `Popover`. The card stays in the page while closed, hidden, so the trigger is described by it from the start; Escape closes the card alone. The card is a span, laid out as a block by its fixed position, so a hover card inside a paragraph survives server rendering; keep its content to phrasing elements (span, a, strong) when it sits in a paragraph. No space is left after the trigger, so punctuation can follow it.
+`placement` (`bottom | top | left | right`) is the preferred side, as on `Popover`. The card stays in the page while closed, hidden, so the trigger is described by it from the start; Escape closes the card alone. The card is a span, laid out as a block by its fixed position, so a hover card inside a paragraph survives server rendering; keep its content to phrasing elements (span, a, strong) when it sits in a paragraph. A card placed inside a `<p>` must hold only inline content, since block content splits the paragraph in server-rendered HTML. No space is left after the trigger, so punctuation can follow it.
 
 ## PinInput
 

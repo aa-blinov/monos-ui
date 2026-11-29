@@ -7,6 +7,7 @@ import FootnoteRef from '../src/components/FootnoteRef.svelte';
 import HoverCard from '../src/components/HoverCard.svelte';
 import TableOfContents from '../src/components/TableOfContents.svelte';
 import FootnotesHarness from './fixtures/FootnotesHarness.svelte';
+import FootnotesOrderHarness from './fixtures/FootnotesOrderHarness.svelte';
 
 afterEach(() => {
   cleanup();
@@ -70,6 +71,22 @@ describe('Footnotes', () => {
     // Each number still leads to its own note.
     const rain = screen.getByRole('link', { name: 'Footnote 2' });
     expect(document.querySelector(rain.getAttribute('href')).textContent).toContain('Records start in 1950.');
+  });
+
+  test('hiding the reference that placed a note moves the note to its next reference', async () => {
+    const { component } = render(FootnotesOrderHarness);
+    await settle();
+    const numbers = () => screen.getAllByRole('link', { name: /^Footnote \d$/ }).map((ref) => ref.textContent);
+    expect(numbers()).toEqual(['1', '2', '1']);
+    component.$set({ showFirst: false });
+    await settle();
+    // B now comes first in the text, so it is note 1 and A is note 2.
+    expect(numbers()).toEqual(['1', '2']);
+    expect(
+      within(notes())
+        .getAllByRole('listitem')
+        .map((item) => item.textContent.trim().slice(0, 7)),
+    ).toEqual(['Note B.', 'Note A.']);
   });
 
   test('removing a reference renumbers the rest, and a note without references goes', async () => {
@@ -374,6 +391,14 @@ describe('ArticleMeta', () => {
     });
     expect(document.querySelector('bdi').textContent).toBe('12 min read');
     expect(document.querySelectorAll('time')).toHaveLength(1);
+  });
+
+  test('a day that does not exist is no date, rather than one rolled into the next month', () => {
+    render(ArticleMeta, { published: '2026-02-30', updated: '2026-13-01', locale: 'en-US' });
+    expect(document.querySelectorAll('time')).toHaveLength(0);
+    cleanup();
+    render(ArticleMeta, { published: '2028-02-29', locale: 'en-US' });
+    expect(document.querySelector('time').getAttribute('datetime')).toBe('2028-02-29');
   });
 
   test('relative dates keep the exact moment', () => {

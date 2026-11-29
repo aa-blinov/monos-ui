@@ -86,6 +86,9 @@ export function createFootnotes(uid) {
         entry.refs = entry.refs.filter((item) => item !== ref);
         if (!entry.refs.length) entries.delete(key);
         publish();
+        // The reference that placed its note may be the one leaving, so the
+        // note's place follows its next reference in the text.
+        schedule();
       },
     };
   }
