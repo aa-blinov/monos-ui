@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 3.0.2
+
+A maintenance release: the page no longer jumps when an overlay opens, and the repository moves to a current, audit-clean toolchain while keeping Svelte 4 fully tested.
 
 ### Fixed
 
