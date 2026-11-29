@@ -656,6 +656,36 @@ A modal panel from the side. Use it for navigation or a long filter form on a ph
 
 Events: `close`. Slots: default, `footer`. It locks the page, traps Tab, focuses the panel, closes on Escape or the backdrop, and returns focus on close. The panel slides in; under reduce motion it appears without movement.
 
+## MarkdownEditor
+
+`value` (bindable), `label`, `hint`, `error`, `id`, `name`, `placeholder`, `rows` (`8`), `disabled`, `required`, `render(markdown)` (returns HTML), `labels`, `class`. Events: `input` with the text, `mode` with `write` or `preview`, and `change`, `focus` and `blur` from the textarea.
+
+A Markdown textarea with a formatting toolbar. Bold, italic, code, link, heading, bulleted and numbered list, quote and code block each wrap or prefix the selection, and a second press takes the mark off. A list prefix goes on every selected line, and a numbered one counts up. Keys: mod+B, mod+I and mod+K format; Enter continues a list, a task list (the box comes back unticked) or a quote, and ends it on an empty item; Tab and Shift+Tab move list items in and out. Tab anywhere else still leaves the field, so the keyboard is never caught in it. Edits go through the browser's own text insertion, so undo and redo keep working. The toolbar is one tab stop (`Toolbar`) and every button is named; a press keeps the selection in the text. The text takes its direction from its first letters (`dir="auto"`), so Markdown marks stay at the start of a line in any language.
+
+With `render`, Write and Preview tabs appear and the preview shows `render(value)` inside `Prose`. **The kit does not parse Markdown and does not sanitize the HTML `render` returns**: run it through a sanitizer such as DOMPurify. With `name`, the textarea sends the Markdown from either tab. `labels` renames the buttons and tabs: `toolbar`, `bold`, `italic`, `code`, `link`, `heading`, `bullet`, `numbered`, `quote`, `codeblock`, `write`, `preview` and `emptyPreview`.
+
+## RichTextEditor
+
+`value` (bindable HTML), `label`, `hint`, `error`, `id`, `name`, `placeholder`, `minHeight` (`10rem`), `disabled`, `required`, `labels`, `class`. Events: `input` with the cleaned HTML, `focus` and `blur`.
+
+A small rich text field on `contenteditable`, with no dependency: bold, italic, inline code, links, two heading levels (`h2`, `h3`), bulleted and numbered lists and quotes. The set is small on purpose: the browser's editing commands handle it reliably and are erratic past it, so there are no tables, pictures, colours, underline or alignment.
+
+Every value in and out goes through one cleaner. A value from the host, a paste and a drop are cleaned before they enter, and what the field reports is cleaned again. Only the tags above survive (`b` and `i` become `strong` and `em`, `h1` becomes `h2`, `h4` to `h6` become `h3`, and a `div` becomes a paragraph). Scripts, styles, frames, forms and pictures are dropped with their contents; unknown tags are unwrapped; every attribute goes except a link's `href`. That `href` must be http, https or mailto, a bare domain gets https, and a link also gets `rel="noopener noreferrer nofollow"`. A plain-text paste becomes paragraphs and line breaks. An editor holding nothing reports `''`. The cleaner runs in the browser: clean the HTML again where you store it.
+
+The field is `role="textbox"` with `aria-multiline`, named by `label`. The toolbar is one tab stop, and its pressed states follow the selection. mod+B and mod+I format. mod+K and the link button open a small popover with an address field: Enter applies, Remove link unlinks, and a refused address says why. Undo follows the browser, which keeps typing and the built-in commands but may not keep inline code. With `name`, a hidden input sends the HTML with a form. `labels`: `toolbar`, `bold`, `italic`, `code`, `link`, `h2`, `h3`, `bullet`, `numbered`, `quote`, `linkAddress`, `applyLink`, `removeLink` and `invalidLink`.
+
+## CommentThread
+
+`comments` (`{ id, author: { name, avatar? }, body, createdAt, replies?, resolved? }[]`), `label` (`Comments`), `locale`, `canReply` (`true`), `canResolve` (`true`), `composer` (`true`), `placeholder`, `labels`, `class`. Slot: `body` (`let:comment`). Events: `submit` with `{ body }`, `reply` with `{ id, body }` (the top comment's id) and `resolve` with `{ id, resolved }`.
+
+A discussion beside a document: a named region holding a list of comments, each an `article` named by its author, with an `Avatar`, a `RelativeTime` and one level of replies. The host owns the data and shows what comes back. Reply opens a box under the thread with focus in it; mod+Enter or the button sends, and Escape closes it and puts focus back on Reply. A resolved thread folds to one line ("Resolved", the author and the first line) with a Show button that says what it opens; resolving and reopening are announced. A body is plain text with its line breaks kept; the `body` slot can render something richer. `labels`: `reply`, `resolve`, `reopen`, `resolved`, `show`, `hide`, `composer`, `replyComposer`, `submit`, `sendReply`, `cancel`, `empty`, `resolvedNotice`, `reopenedNotice` and `replies`.
+
+## DiffView
+
+`before`, `after`, `mode` (`unified | split`), `context` (`3`; `null` shows every line), `label` (`Changes`), `beforeLabel` (`Before`), `afterLabel` (`After`), `wrap`, `labels`, `class`.
+
+The difference between two texts, line by line, by the longest common subsequence after trimming the shared start and end. Past four million compared cells, the middle of two long texts is shown as replaced instead of compared. Unified lists removals before additions with the old and new line numbers; split puts the old text beside the new, each removal facing the addition that replaced it. A changed line carries a + or - mark and a visually hidden "added" or "removed", so the change is never colour alone; the caption gives the counts in words. Unchanged runs longer than twice `context` fold behind a button that says how many lines it hides. The text stays left to right in every language, like `CodeBlock`, and long lines scroll inside a focusable region (`wrap` breaks them instead). `labels`: `added`, `removed`, `oldLine`, `newLine`, `change`, `text`, `noChanges`, `summary(added, removed)` and `unchanged(count)`.
+
 ## Prose
 
 A reading column for Markdown or article content: 70ch measure, 14/1.7 body, headings, lists, links, inline code, code blocks, blockquotes, rules, tables and images in the kit's tokens. Slot: default; `class` for the wrapper. The component owns the rhythm, the product owns the words.
