@@ -77,11 +77,13 @@
   {#if rest.length}
     <Popover bind:open label={listLabel} width="md" align="end" focusOnOpen class={overlaps[size] || overlaps.sm}>
       <svelte:fragment slot="trigger" let:toggle let:triggerProps>
+        <!-- On the surface, not surface-2: the count is text, and ink on surface-2
+             sits right at 4.5:1 in Solarized dark. -->
         <button
           type="button"
           {...triggerProps}
           aria-label={moreLabel(rest.length)}
-          class="inline-flex items-center justify-center rounded-full border border-line bg-surface-2 px-1.5 font-bold tabular-nums text-ink ring-2 ring-canvas outline-none transition-colors duration-fast hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-focus)] {moreSizes[
+          class="inline-flex items-center justify-center rounded-full border border-line-control bg-surface px-1.5 font-bold tabular-nums text-ink ring-2 ring-canvas outline-none transition-colors duration-fast hover:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-focus)] {moreSizes[
             size
           ] || moreSizes.sm}"
           on:click={toggle}
