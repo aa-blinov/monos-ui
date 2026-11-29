@@ -20,7 +20,7 @@
   import { isRtl, logicalKey, portal } from '../floating.js';
   import { fade, reducedMotion } from '../motion.js';
   import { closeOverlay, isTopModal, isTopOverlay, openOverlay } from '../overlay-stack.js';
-  import { lockScroll, unlockScroll } from '../scroll-lock.js';
+  import { scrollLock } from '../scroll-lock.js';
   import IconButton from './IconButton.svelte';
 
   export let open = false;
@@ -96,14 +96,12 @@
 
   async function activate() {
     lastFocused = typeof document !== 'undefined' ? document.activeElement : null;
-    lockScroll();
     await tick();
     root?.focus();
     void revealThumbnail();
   }
 
   function deactivate() {
-    unlockScroll();
     resetZoom();
     if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
     lastFocused = null;
@@ -349,6 +347,7 @@
 {#if open && item}
   <div
     use:portal
+    use:scrollLock
     bind:this={root}
     role="dialog"
     aria-modal="true"

@@ -19,7 +19,7 @@
   import { createEventDispatcher, onDestroy, tick } from 'svelte';
   import { fuzzyMatch, markRanges, parseShortcut, portal, shortcutKeys } from '../floating.js';
   import { fade, rise } from '../motion.js';
-  import { lockScroll, unlockScroll } from '../scroll-lock.js';
+  import { scrollLock } from '../scroll-lock.js';
 
   export let open = false;
   export let items = [];
@@ -95,14 +95,12 @@
 
   async function activate() {
     lastFocused = document.activeElement;
-    lockScroll();
     await tick();
     inputEl?.focus();
     inputEl?.select();
   }
 
   function deactivate() {
-    unlockScroll();
     if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
     lastFocused = null;
   }
@@ -180,7 +178,11 @@
 <svelte:window on:keydown={onWindowKeydown} />
 
 {#if open}
-  <div use:portal class="fixed inset-0 z-modal flex items-start justify-center px-4 pt-[12vh] max-sm:pt-4">
+  <div
+    use:portal
+    use:scrollLock
+    class="fixed inset-0 z-modal flex items-start justify-center px-4 pt-[12vh] max-sm:pt-4"
+  >
     <button
       type="button"
       tabindex="-1"

@@ -13,7 +13,7 @@
   import { TABBABLE } from '../floating.js';
   import { fade, rise } from '../motion.js';
   import { closeOverlay, isTopModal, isTopOverlay, openOverlay } from '../overlay-stack.js';
-  import { lockScroll, unlockScroll } from '../scroll-lock.js';
+  import { scrollLock } from '../scroll-lock.js';
   import { createEventDispatcher, onDestroy, tick } from 'svelte';
   import IconButton from './IconButton.svelte';
 
@@ -59,7 +59,6 @@
 
   async function activate() {
     lastFocused = typeof document !== 'undefined' ? document.activeElement : null;
-    lockScroll();
     await tick();
     // A control inside the dialog may already have taken focus (a title field that
     // autofocuses). Keep it; otherwise focus the requested control or the panel.
@@ -68,7 +67,6 @@
   }
 
   function deactivate() {
-    unlockScroll();
     if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
     lastFocused = null;
   }
@@ -134,7 +132,7 @@
 <svelte:window on:keydown={onKeydown} />
 
 {#if open}
-  <div class="fixed inset-0 z-modal flex items-center justify-center p-4">
+  <div use:scrollLock class="fixed inset-0 z-modal flex items-center justify-center p-4">
     <!-- The fade sits on a wrapper in the open block, so it runs as a local transition. -->
     <div class="absolute inset-0" in:fade out:fade>
       {#if closeOnBackdrop}

@@ -55,3 +55,14 @@ export function unlockScroll() {
     saved = null;
   }
 }
+
+/**
+ * An action for an overlay's outermost element. The page stays locked until
+ * that element leaves the document, after its exit transitions: unlocking when
+ * `open` turns false gave the scrollbar back while the overlay still faded out,
+ * and the fixed overlay narrowed by the scrollbar's width under the eye.
+ */
+export function scrollLock() {
+  lockScroll();
+  return { destroy: unlockScroll };
+}
