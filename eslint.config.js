@@ -20,6 +20,15 @@ export default [
     },
   },
   {
+    // ESLint 10 added this rule to the recommended set. It reads one script at a
+    // time, so it flags a module-script id counter (`++counter` runs again in the
+    // next instance) and a `$:` flag that the next reactive pass reads.
+    files: ['**/*.svelte'],
+    rules: {
+      'no-useless-assignment': 'off',
+    },
+  },
+  {
     files: ['scripts/**/*.js'],
     rules: {
       'no-console': 'off',

@@ -34,6 +34,25 @@ updates:
     groups:
       npm:
         patterns: ['*']
+    # The kit is written in Svelte 4 syntax and ships a Tailwind 3 preset, and
+    # the repository develops on both on purpose (CI compiles every component
+    # with Svelte 5 separately). The versions below need Svelte 5 or drop the
+    # Tailwind 3 config the preset is for: vite-plugin-svelte 4+ and
+    # prettier-plugin-svelte 4 require Svelte 5, vite 6+ requires that plugin,
+    # vitest 4 requires vite 6. Moving to them is a 4.0 decision, not a bump.
+    ignore:
+      - dependency-name: svelte
+        versions: ['>=5']
+      - dependency-name: tailwindcss
+        versions: ['>=4']
+      - dependency-name: '@sveltejs/vite-plugin-svelte'
+        versions: ['>=4']
+      - dependency-name: prettier-plugin-svelte
+        versions: ['>=4']
+      - dependency-name: vite
+        versions: ['>=6']
+      - dependency-name: vitest
+        versions: ['>=4']
 
   - package-ecosystem: gomod
     directory: /
