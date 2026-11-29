@@ -870,6 +870,38 @@ One tab stop. Up/Down walk the visible rows; Left and Right follow the reading d
 
 The handle is a WAI-ARIA window splitter with `aria-controls` on the first pane: arrows move it, Shift ten times as far, Home goes to `min` (or collapses with `collapsible`) and End to `max`, Enter collapses and restores, a double click returns to `defaultSize`. Under a finger the handle is wider, always shows its grip and does not scroll the page. Below `stackBelow` the panes stack.
 
+## Price
+
+`amount`, `currency` (ISO code, `USD`), `locale`, `compareAt`, `size` (`sm | md | lg`), `fractionDigits`, `showDiscount` (`true`), `nowLabel` (`Now`), `wasLabel` (`was`), `discountLabel(percent)` (`−20%`), `class`.
+
+An amount in the locale's currency format; an unknown code falls back to a plain number with two decimals. With `compareAt` above `amount` it is a sale: the old price is struck through, the discount badge shows the rounded percentage, and the two amounts carry `nowLabel` and `wasLabel` as screen-reader text, because a strike is not read out. Every amount is isolated, so right-to-left text never moves a currency sign or a minus to the wrong side.
+
+## ProductCard
+
+`title`, `href`, `image`, `imageAlt` (`''`), `ratio` (`1 / 1`), `description`, `price`, `compareAt`, `currency`, `locale`, `rating`, `ratingMax` (`5`), `ratingCount`, `countLabel(count)` (`128 reviews`), `badge`, `layout` (`vertical | horizontal`), `headingLevel` (`3`), `class`. Slots: default (after the rating), `actions`, `media` (replaces the picture).
+
+A product in a grid or a cart. With `href` the name is the card's only link and stretches over the whole card, so a click anywhere opens the product and a screen reader hears one link named by the product; controls in `actions` sit above that link and keep their own clicks. The focus ring is drawn around the card. The picture loads lazily in a box of `ratio`, so the grid does not jump; `imageAlt` is empty by default because the name already says what it is. `rating` draws a read-only `Rating` with the count spoken through `countLabel`. A horizontal card puts a fixed-width picture at the start, for a cart row or a list.
+
+## MaskedField
+
+`value` (raw characters or `null`, bindable), `mask`, `currency`, `locale`, `label`, `hint`, `error`, `placeholder` (from the mask), `placeholderChar` (`_`), `inputmode` (from the mask), `autocomplete`, `size`, `variant` (`underline | boxed`), `disabled`, `required`, `complete` (bindable, read-only), `id`, `name`, `class`. Events: `input` and `change` with the value, `complete` with the value once every slot is filled.
+
+A field that writes its own separators. In `mask`, `9` takes a digit, `a` a letter, `*` either, and a backslash makes the next character literal; every other character is written by the field once a slot after it is filled. `value` holds only the typed characters (`9161234567` for `+7 (999) 999-99-99`), and `name` sends them with a form. The caret stays where it belongs when typing, deleting or inserting in the middle, and Backspace over a separator removes the character before it. A paste or an autofill is read against the mask, so `+7 916 123-45-67`, `79161234567` and `9161234567` all land the same, while a 7 typed first is still a digit. A host value is cut to what the mask holds. The input is `dir="ltr"`, like a phone number in any language.
+
+With `currency` (an ISO code) it takes an amount instead: it edits plain digits with either decimal mark (`1.234,5`, `1,234.5`) and shows the locale's currency format once it loses focus; `value` is a number, or `null` for an empty or unreadable entry.
+
+## QuantityStepper
+
+`value` (`1`, bindable), `min` (`1`), `max` (`99`), `step` (`1`), `label` (`Quantity`), `showLabel`, `decrementLabel`, `incrementLabel`, `size` (`sm | md`), `repeat` (`true`), `disabled`, `id`, `name`, `class`. Event: `change`.
+
+A compact "− 1 +" for a cart row. The number is a WAI-ARIA spinbutton: ArrowUp/Down step, PageUp/PageDown ten steps, Home/End the bounds; only digits can be typed, and they are read, rounded to the step and clamped on blur or Enter. The buttons are out of the tab order, as the pattern asks, repeat while held unless `repeat` is off, and are disabled at the bounds. `label` is spoken unless `showLabel` makes it visible. On a touch screen the buttons grow to 44px.
+
+## VariantPicker
+
+`options` (`{ value, label, swatch?, available? }[]`), `value` (bindable), `label`, `kind` (`auto | swatch | text`), `showSelected` (`true`), `unavailableLabel` (`unavailable`), `size` (`sm | md`), `disabled`, `name`, `class`. Event: `change`.
+
+A choice of colour, size or material as a WAI-ARIA radiogroup with one tab stop. Arrows move in the reading direction and choose as they go, Home and End go to the ends, Space or Enter choose. With swatches (any option has `swatch`, a CSS colour from the product's data) the options are round chips with a hairline edge; otherwise they are text chips. An option with `available: false` is struck through, `aria-disabled` and named with `unavailableLabel`; it can be reached, so a person learns it is sold out, but not chosen. The label shows the chosen name after it ("Colour: Moss"). `name` sends the value with a form.
+
 ## NumberField
 
 `value` (number or `null`, bindable), `min`, `max`, `step`, `label`, `hint`, `error`, `unit`, `placeholder`, `locale`, `format` (`Intl.NumberFormat` options), `size`, `variant` (`underline`, the default, or `boxed`), `decrementLabel`, `incrementLabel`, `disabled`, `required`, `id`, `name`. Event: `change`.

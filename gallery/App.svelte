@@ -9,6 +9,7 @@
   import ChatSection from './sections/ChatSection.svelte';
   import ChartsSection from './sections/ChartsSection.svelte';
   import CommandSection from './sections/CommandSection.svelte';
+  import CommerceSection from './sections/CommerceSection.svelte';
   import DataSection from './sections/DataSection.svelte';
   import DatesSection from './sections/DatesSection.svelte';
   import EditorSection from './sections/EditorSection.svelte';
@@ -101,6 +102,7 @@
         ['buttons', 'Buttons'],
         ['fields', 'Fields'],
         ['forms', 'Forms'],
+        ['commerce', 'Shop'],
         ['dates', 'Dates and times'],
         ['writing', 'Editing in place'],
       ],
@@ -461,6 +463,7 @@
       <ButtonsSection />
       <FieldsSection />
       <FormsSection />
+      <CommerceSection />
       <DatesSection />
       <WritingSection />
 
