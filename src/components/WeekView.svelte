@@ -366,7 +366,8 @@
                 >
                   <span class="truncate font-bold">{entry.event.title}</span>
                   {#if tall >= 34}
-                    <span class="truncate tabular-nums text-ink-soft">{timeRange(entry.start, entry.end)}</span>
+                    <!-- Full ink: the soft ink falls under 4.5:1 on a tinted event. -->
+                    <span class="truncate tabular-nums text-ink">{timeRange(entry.start, entry.end)}</span>
                   {:else}
                     <span class="sr-only">{timeRange(entry.start, entry.end)}</span>
                   {/if}
