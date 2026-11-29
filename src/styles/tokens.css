@@ -84,6 +84,16 @@
   --ui-line-control: color-mix(in srgb, var(--ui-ink-soft) 78%, transparent);
   --ui-focus: color-mix(in srgb, var(--ui-ink) 85%, transparent);
   --ui-selection: color-mix(in srgb, var(--ui-accent) 22%, transparent);
+  /* Chart series, in order. The readable status colours clear 4.5:1 on the page
+     and on a card, well past the 3:1 a line or a bar needs (WCAG 1.4.11); the
+     sixth is the secondary ink. A seventh series repeats the first colour, and
+     its marker shape still sets it apart. */
+  --ui-chart-1: var(--ui-accent-text);
+  --ui-chart-2: var(--ui-warning-text);
+  --ui-chart-3: var(--ui-success-text);
+  --ui-chart-4: var(--ui-info-text);
+  --ui-chart-5: var(--ui-danger-text);
+  --ui-chart-6: var(--ui-ink-soft);
 }
 
 /* A host picks a face with data-font on the root. The faces are in fonts.css;

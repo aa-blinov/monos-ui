@@ -7,6 +7,7 @@
   import BoardSection from './sections/BoardSection.svelte';
   import ButtonsSection from './sections/ButtonsSection.svelte';
   import ChatSection from './sections/ChatSection.svelte';
+  import ChartsSection from './sections/ChartsSection.svelte';
   import CommandSection from './sections/CommandSection.svelte';
   import DataSection from './sections/DataSection.svelte';
   import DatesSection from './sections/DatesSection.svelte';
@@ -113,6 +114,7 @@
         ['marks', 'Chips'],
         ['surfaces', 'Surfaces'],
         ['data', 'Data'],
+        ['charts', 'Charts'],
         ['table', 'Table'],
         ['media', 'Audio and video'],
         ['attachments', 'Pictures and files'],
@@ -467,6 +469,7 @@
       <MarksSection />
       <SurfacesSection />
       <DataSection />
+      <ChartsSection />
       <TableSection />
       <MediaSection />
       <AttachmentsSection />

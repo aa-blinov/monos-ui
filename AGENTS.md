@@ -1,13 +1,13 @@
 # AGENTS.md: agent context for `monos-ui`
 
-`@monos/ui` is a Svelte component kit written in Svelte 4 syntax that also runs on Svelte 5: 107 components in `src/components/` (plus 4 private parts in `internal/`), a Tailwind preset, a CSS token layer with six themes in light, dark and system mode, and TypeScript declarations in `types/`. The package ships source. There is no library build.
+`@monos/ui` is a Svelte component kit written in Svelte 4 syntax that also runs on Svelte 5: 111 components in `src/components/` (plus 7 private parts in `internal/`), a Tailwind preset, a CSS token layer with six themes in light, dark and system mode, and TypeScript declarations in `types/`. The package ships source. There is no library build.
 
 ## Run / build / test
 
 ```bash
 npm install              # install the dev dependencies
 npm run dev              # gallery at http://127.0.0.1:5180
-npm test                 # vitest, 321 tests in 21 files in tests/
+npm test                 # vitest, 353 tests in 22 files in tests/
 npm run check            # svelte-check against jsconfig.json
 npm run lint             # ESLint 9, JS and Svelte, zero warnings
 npm run format:check     # Prettier, including .svelte files
@@ -22,7 +22,7 @@ npm run build:gallery    # production build of the gallery into dist-gallery/
 
 | Path                       | What it is                                                                                                                                                                                                                                                |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/components/`          | 107 components in Svelte 4 syntax. Every file is exported from `src/index.js`; the 4 in `internal/` are private.                                                                                                                                          |
+| `src/components/`          | 111 components in Svelte 4 syntax. Every file is exported from `src/index.js`; the 7 in `internal/` are private.                                                                                                                                          |
 | `src/index.js`             | The public surface: components, `tooltip`, `HOVER_DELAY`, `createShortcuts`, `shortcuts`, `formatRelative`, the toast store, `copyText`, the motion helpers, the themes, `fieldControlClass`, the fonts and profiles, `layoutMindMap` and `measureLabel`. |
 | `src/chat.js`              | The `@monos/ui/chat` subpath for the three conversation components.                                                                                                                                                                                       |
 | `src/themes.js`            | The six palettes, each with a `light` and a `dark` object, plus `themeNames` and `modes`.                                                                                                                                                                 |
@@ -36,6 +36,7 @@ npm run build:gallery    # production build of the gallery into dist-gallery/
 | `src/floating.js`          | Placement, portal, shortcut-name and fuzzy-match helpers for the overlays, and the reading-direction helpers `isRtl` and `logicalKey`; internal.                                                                                                          |
 | `src/shortcuts.js`         | `createShortcuts()` and the `shortcuts` action (public), plus `shortcutMatcher` and `isTextField` used by the menu bar and the help dialog.                                                                                                               |
 | `src/sortable.js`          | Pointer drag, edge scrolling and drop maths shared by `SortableList` and `KanbanBoard`; internal.                                                                                                                                                         |
+| `src/chart.js`             | Scales, ticks, formatting, series colours and marker shapes, arc paths and slider keys for the charts; internal.                                                                                                                                          |
 | `src/scroll-lock.js`       | The one page scroll lock every overlay shares; internal.                                                                                                                                                                                                  |
 | `src/overlay-stack.js`     | The order overlays opened in: Escape closes the top one, Tab stays in the top modal; internal.                                                                                                                                                            |
 | `src/color.js`             | Hex, RGB and HSV maths for the colour panel; internal.                                                                                                                                                                                                    |
@@ -43,7 +44,7 @@ npm run build:gallery    # production build of the gallery into dist-gallery/
 | `src/toast.js`             | `toasts`, `toast`, `dismissToast`, `clearToasts`; the queue keeps four.                                                                                                                                                                                   |
 | `src/tooltip.js`           | The `tooltip` action and `HOVER_DELAY` (450 ms).                                                                                                                                                                                                          |
 | `gallery/`                 | The visual reference. `gallery/sections/` has one file per section.                                                                                                                                                                                       |
-| `tests/`                   | 21 Vitest suites, `setup.js` and 16 component harness fixtures.                                                                                                                                                                                           |
+| `tests/`                   | 22 Vitest suites, `setup.js` and 16 component harness fixtures.                                                                                                                                                                                           |
 | `types/`                   | TypeScript declarations. Generated by `scripts/build-types.js`, except the hand-written `types/helpers.d.ts` for the JS modules.                                                                                                                          |
 | `scripts/build-themes.js`  | Writes `src/styles/themes.css` and prints the block count.                                                                                                                                                                                                |
 | `scripts/build-types.js`   | Writes `types/` (`npm run build:types`); `renderTypes()` is what the drift test compares.                                                                                                                                                                 |
