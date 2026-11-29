@@ -118,20 +118,23 @@
   on:focusout={scheduleClose}
 >
   <slot name="trigger" />
+  <!-- The card sits inside the trigger's box and moves to the body when it
+       mounts. Written after the box, the line break before it stayed in the
+       text as a space after the trigger; in here it is trailing white space,
+       which an inline block drops. -->
+  <!-- svelte-ignore a11y-no-static-element-interactions -->
+  <div
+    use:portal
+    bind:this={card}
+    id={cardId}
+    hidden={!open}
+    class="fixed z-tooltip max-w-[calc(100vw-1rem)] rounded-ui border border-line bg-canvas p-4 text-ink shadow-overlay {widths[
+      width
+    ] || widths.md} {className}"
+    style="left: {position.left}px; top: {position.top}px"
+    on:pointerenter={() => clearTimeout(closeTimer)}
+    on:pointerleave={scheduleClose}
+  >
+    <slot />
+  </div>
 </span>
-
-<!-- svelte-ignore a11y-no-static-element-interactions -->
-<div
-  use:portal
-  bind:this={card}
-  id={cardId}
-  hidden={!open}
-  class="fixed z-tooltip max-w-[calc(100vw-1rem)] rounded-ui border border-line bg-canvas p-4 text-ink shadow-overlay {widths[
-    width
-  ] || widths.md} {className}"
-  style="left: {position.left}px; top: {position.top}px"
-  on:pointerenter={() => clearTimeout(closeTimer)}
-  on:pointerleave={scheduleClose}
->
-  <slot />
-</div>

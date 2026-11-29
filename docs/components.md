@@ -690,6 +690,41 @@ The difference between two texts, line by line, by the longest common subsequenc
 
 A reading column for Markdown or article content: 70ch measure, 14/1.7 body, headings, lists, links, inline code, code blocks, blockquotes, rules, tables and images in the kit's tokens. Slot: default; `class` for the wrapper. The component owns the rhythm, the product owns the words.
 
+## TableOfContents
+
+`items` (`{ id, label, level }[]`) or `container` (an element or a selector), `levels` (`[2, 3]`), `label` (`On this page`), `offset` (`80`, px), `collapse` (`auto | always | never`), `current` (the marked id, bindable), `class`. Method: `refresh()`.
+
+The sections of a page in a `nav` named by `label`. With `container`, the headings at `levels` inside it are collected; a heading without an id is given one from its words (`sub-part`, then `sub-part-2`), so the link can be shared. Deeper levels are indented. The section whose heading has passed the reading line (the top of the window less `offset`, the height of a sticky header) is marked with `aria-current="location"`; at the bottom of the page the last one is, since a short final section never reaches the line, and above the first heading nothing is. An IntersectionObserver and the scroll event share one measurement per frame.
+
+A link scrolls the heading to just under `offset` (smoothly unless reduced motion is asked for), pushes its hash as a link does, and moves focus to the heading, giving it `tabindex="-1"` if it has none, so a keyboard and a screen reader carry on from there. With `collapse="auto"` a phone gets a button named `label` (`aria-expanded`) that shows the list, and choosing a section closes it; `always` keeps the button on every screen and `never` drops it. Call `refresh()` after the headings change; changing `items`, `container`, `levels` or `offset` refreshes on its own.
+
+## Figure
+
+`src`, `alt` (required), `srcset`, `sizes`, `width`, `height`, `ratio` (a CSS aspect ratio, `16 / 9`), `fit` (`cover | contain`), `caption`, `credit`, `placeholder` (a tiny image shown blurred), `loading` (`lazy`), `zoom`, `zoomLabel` (`Open picture`), `closeLabel`, `errorLabel` (`The picture could not be loaded`), `class`. Slot: `caption`.
+
+A picture in a text with a caption and a credit. With `ratio`, or `width` and `height`, the box keeps the picture's proportions before it loads, so the text does not jump; meanwhile it shows a `Skeleton`, or `placeholder` blurred. The picture loads lazily, decodes asynchronously and fades in once loaded; a picture already in the cache shows at once. Its size is set inline, because a text style such as `Prose` sets `height: auto` on every image.
+
+`alt` describes the picture to someone who cannot see it. An empty `alt` marks a decorative picture, which a screen reader skips: use it only when the caption or the text already says everything. Leaving `alt` out logs a warning outside production. A picture that fails to load shows `errorLabel` and keeps `alt` as its name. `zoom` makes the picture a button named "`zoomLabel`: alt" that opens it in a `Lightbox`.
+
+## Footnotes and FootnoteRef
+
+`Footnotes`: `notes` (`{ [id]: text }`), `heading` (`Notes`), `headingLevel` (`2`), `preview`, `refLabel(n)` (`Footnote n`), `backLabel(n, occurrence, total)` (`Back to reference n`, with the occurrence when a note has several), `class`. Slot: default, the text. `FootnoteRef`: `id`, `note`, `class`.
+
+```svelte
+<Footnotes notes={{ survey: 'The 1970 survey, page 12.' }} preview>
+  <p>Most beds were dug by hand<FootnoteRef id="survey" />.</p>
+  <p>Rain came late<FootnoteRef note="Records start in 1950." />.</p>
+</Footnotes>
+```
+
+`Footnotes` wraps the text and puts a numbered list of notes at its end, in a section named by `heading`. A `FootnoteRef` carries its note in `note`, or names one in `notes` with `id`; references with the same `id` share a note. Notes are numbered by their first reference, in the order references register, which is the order of markup rendered at once; a reference added later takes the next number, and removing the last reference to a note renumbers the rest. The reference is a raised link named "Footnote 3", and its markup hugs, so no space appears before the punctuation after it. Each note links back to every reference to it, and the note jumped to is marked. With `preview`, a reference opens its note in a `HoverCard` on hover and keyboard focus and is described by it; the list always holds the text. A `FootnoteRef` outside a `Footnotes`, or with neither `note` nor `id`, renders nothing.
+
+## ArticleMeta
+
+`author` (`{ name, avatar?, href? }`), `published`, `updated` (a Date, an ISO string or a timestamp), `locale`, `relative`, `minutes`, `words`, `text`, `wordsPerMinute` (`230`), `tags` (strings or `{ label, href }`), `updatedLabel` (`Updated`), `readingLabel(n)` (`n min read`), `tagsLabel` (`Tags`), `class`.
+
+The line under an article's title. Dates are `<time>` elements written in `locale` (long style), or with `relative` read as "3 days ago" with the exact moment in the title; `updated` shows only when it falls on another day than `published`. The reading time is `minutes`, or is counted from `words` or `text` and rounded up. Dots between the parts are drawn, not written, and the tags take their own row, a list named by `tagsLabel` in which a tag with `href` is a link. Dates take their direction from their own words and the reading time is isolated, so the line reads in order in right-to-left text.
+
 ## Container
 
 `as` (`div`), `size` (`sm | md | lg | xl | full`), `padded` (`true`), `class`. A centred page column with the kit's gutters; `size` is the maximum measure. It is a layout primitive, so pass `as="main"` when it is the page.
