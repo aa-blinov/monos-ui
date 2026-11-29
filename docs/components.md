@@ -384,6 +384,30 @@ Event: `change` with the value. Real `<input type="radio">` elements share one n
 
 `width` (`100%`), `height` (`1rem`), `rounded` (`ui | full`), `class`. It is `aria-hidden`; set the size the content will need so the page does not move when it arrives. The pulse stops under reduce motion.
 
+## PasswordField
+
+The props of `TextField` without `type` (`value`, `label`, `hint`, `error`, `id`, `name`, `placeholder`, `size`, `variant`, `disabled`, `required`, `class`), plus `autocomplete` (`current-password`), `visible` (`false`, bindable), `showLabel` (`Show password`), `strength` (`false`), `score(password)` (0 to 4), `strengthLabel` (`Strength`), `strengthLabels` (`['Too weak', 'Weak', 'Fair', 'Good', 'Strong']`), `requirements` (`{ label, test(password) }[]`), `metLabel` (`met`), `unmetLabel` (`not met`). Events: `input`, `change`, `keydown`, `focus`, `blur`, and `toggle` with the new `visible`.
+
+The eye is a toggle button (`aria-pressed`) whose name stays `showLabel`, as the WAI-ARIA toggle pattern asks. A pointer press on it keeps focus and the selection in the field. `strength` draws four segments and the word for the level from `strengthLabels`, so the level is never colour alone. The word sits in a polite live region, said when the level changes, and is part of the field's description. Without `score`, a small built-in estimate is used: it rewards length first, then a mix of letters, digits and symbols, and marks down common passwords, keyboard runs and repeats. It is a hint for the person typing, not a policy; bring your own estimator for that. Each line of `requirements` is ticked when its test passes and says `metLabel` or `unmetLabel` to a screen reader. Use `autocomplete="new-password"` on a sign-up or change form, so a password manager offers a new password.
+
+## AvatarGroup
+
+`people` (`{ name, src?, alt?, status? }[]`), `max` (`4`), `size` (`xs | sm | md | lg`, `sm`), `label` (overrides the group's name), `groupLabel(people, rest)`, `moreLabel(count)` (`Show N more people`), `listLabel` (`People`), `statusLabels` (`{ online, away, offline }`), `class`.
+
+Overlapping avatars for the people on a document or a call. Each one lies over the next and tucks under the one before it on the start side, so the stack mirrors in right-to-left text and every status dot stays in sight. The group is `role="group"` with one name, "6 people: Ada Lovelace, Grace Hopper and 4 more". The avatars themselves are hidden from assistive tech, so the names are not read twice. Past `max`, a "+N" button (`aria-expanded`) opens a `Popover` listing the rest, with each status in words.
+
+## NotificationCenter
+
+`items` (`{ id, title, body?, time, read?, href? }[]`, bindable), `open` (bindable), `label` (`Notifications`), `unreadLabel(count)` (`N unread`), `announce(count)` (`N unread notifications`), `newLabel` (`New`), `earlierLabel` (`Earlier`), `markReadLabel` (`Mark as read`), `markAllLabel` (`Mark all as read`), `unreadWord` (`Unread`), `emptyLabel` (`You are all caught up.`), `locale`, `max` (`99`, the badge shows `99+` past it), `class`. Events: `open`, `read` with `{ id }`, `readall`, `select` with `{ item }`.
+
+A bell `IconButton` whose name carries the unread count ("Notifications, 3 unread"); the badge is only its picture. The panel is a `Popover`: unread items first under `newLabel`, the rest under `earlierLabel`, each with its `RelativeTime` and "Unread" said before an unread title. Marking one or all as read updates `items` and dispatches `read` or `readall`, so a host that keeps its own list can write the change back. Focus follows an item that was marked read as it moves to the earlier group. Choosing an item dispatches `select` and marks it read; an item with `href` is a link. Up and Down, Home and End move between the items; Escape closes and returns to the bell. When the unread count grows while the page is open, `announce(count)` is said once in a polite live region; the first count and reading stay quiet.
+
+## Tour
+
+`steps` (`{ target, title, body?, placement? }[]`, where `target` is an element or a CSS selector and `placement` is `bottom | top | left | right`), `open` and `step` (from 0, both bindable), `label` (`Tour`, the card's name when a step has no title), `backLabel` (`Back`), `nextLabel` (`Next`), `skipLabel` (`Skip`), `doneLabel` (`Done`), `stepLabel(n, total)` (`Step n of total`), `padding` (`6`, around the target), `closeOnEscape` (`true`), `class`. Events: `change` with `{ step }`, `finish`, `skip` with `{ step }`.
+
+A guided walk through a screen. The page is dimmed with the scrim and a cut-out around the target, and a card beside it is placed with the kit's floating rules: it flips when there is no room, and `left` and `right` mirror in right-to-left text. A step whose target is missing is shown in the middle of the window, over a full scrim. Each step's card is a modal dialog named by its title and described by its text. It takes focus as it appears, so a screen reader reads the step, and Tab stays inside it. Next moves on and Done ends the tour (`finish`). Skip or Escape ends it at any step (`skip`). Either way, focus goes back to what had it before. The target is scrolled into view. The cut-out and the card follow scrolling, resizing and the target's own size, measured once a frame. With reduced motion the scroll jumps and nothing slides. The page cannot be clicked during a tour, so a stray click cannot lose it.
+
 ## Avatar
 
 | Prop           | Type                         | Default     |
