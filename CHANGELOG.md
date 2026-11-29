@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Opening a `Lightbox`, `Modal`, `Drawer`, `BottomSheet` or `CommandPalette` no longer shifts the page sideways. The scroll lock hid the scrollbar and the page grew by its width; the 6px scrollbar `base.css` draws takes space even on a Mac, so the jump showed everywhere. The body is now padded by the scrollbar's width, on the side it was on, while the page is locked.
+
 ### Changed
 
 - The repository develops on Svelte 5, Vite 8 and Vitest 5, and `npm audit` reports nothing. Svelte 4 is still supported: CI runs the whole test suite and compiles every component on Svelte 4 as well as on Svelte 5. Nothing changes for an app on either.
