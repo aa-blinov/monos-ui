@@ -823,7 +823,10 @@ describe('Sidebar and TagInput', () => {
     const link = screen.getByRole('link', { name: 'Notes' });
     expect(link.getAttribute('aria-current')).toBe('page');
     // The indent is on the reading side, so it mirrors in right-to-left text.
-    expect(link.getAttribute('style')).toContain('padding-inline-start: calc(0.5rem + 2 * 0.875rem)');
+    // Compared through a probe: jsdom 31 folds the calc() it parses, older ones keep it as written.
+    const probe = document.createElement('a');
+    probe.style.paddingInlineStart = 'calc(0.5rem + 2 * 0.875rem)';
+    expect(link.style.paddingInlineStart).toBe(probe.style.paddingInlineStart);
     expect(item.component).toBeTruthy();
     const styled = render(SidebarItem, { label: 'Styled', style: '--tree-color: #8ec07c;' });
     expect(styled.container.querySelector('button').getAttribute('style')).toContain('--tree-color');
