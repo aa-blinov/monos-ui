@@ -16,7 +16,7 @@
     <legend class="p-0 text-xs font-bold uppercase tracking-widest text-ink">{legend}</legend>
   {/if}
   {#if hint}
-    <p class="mt-1 text-xs leading-relaxed text-ink-faint">{hint}</p>
+    <p class="mt-1 text-xs leading-relaxed text-ink-faint"><bdi>{hint}</bdi></p>
   {/if}
   <div class="mt-3 space-y-4">
     <slot />

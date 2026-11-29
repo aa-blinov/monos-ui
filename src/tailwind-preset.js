@@ -72,6 +72,10 @@ export default {
       fontSize: {
         whisper: ['var(--ui-text-whisper)', { lineHeight: '1.45' }],
         'whisper-lg': ['var(--ui-text-whisper-lg)', { lineHeight: '1.45' }],
+        // Large type sets tighter than body: less leading and a little negative tracking.
+        'display-sm': ['var(--ui-text-display-sm)', { lineHeight: '1.15', letterSpacing: '-0.015em' }],
+        'display-md': ['var(--ui-text-display-md)', { lineHeight: '1.1', letterSpacing: '-0.02em' }],
+        'display-lg': ['var(--ui-text-display-lg)', { lineHeight: '1.04', letterSpacing: '-0.025em' }],
       },
       spacing: {
         hair: 'var(--ui-space-hair)',

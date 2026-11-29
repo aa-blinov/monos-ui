@@ -173,6 +173,28 @@ A selectable chip for a filter row: a real button with `aria-pressed`, the activ
 
 `tone`: `neutral | accent | danger | warning | success`; `dot`; `class`. Slot: the word.
 
+## PricingTable
+
+`plans` (`{ id, name, description?, price, currency?, cta?, highlighted?, badge?, features? }[]`), `features` (comparison rows, `{ label, group?, values: { [planId]: true | false | string } }[]`), `period` (`monthly | yearly`, bindable), `value` (bindable, the chosen plan with `name`), `name`, `label` (`Plans`), `locale`, `headingLevel` (`3`), `showPeriodSwitch` (`true`), `periodLabel`, `monthlyLabel`, `yearlyLabel`, `perMonthLabel` (`per month`), `perYearLabel` (`per year`), `saveLabel(percent)` (`Save N%`), `recommendedLabel` (`Recommended`), `compareLabel` (`Compare plans`), `featureHeading` (`Feature`), `includedLabel` (`Included`), `notIncludedLabel` (`Not included`), `selectedLabel` (`Selected`), `stickyOffset` (`0px`), `class`. Event: `select` with `{ plan, period }`.
+
+Plans side by side, as many columns as fit at a readable width. `price` is `{ monthly, yearly }`, one number for both periods, or a word such as "Custom"; a number or a decimal string ("12", "9.50") is an amount, drawn by `Price` (whole amounts without cents) in the `locale`; an empty string or a boolean is no amount. The Monthly / Yearly switch appears when a plan has a yearly price. When a yearly price saves against twelve monthly ones, the switch names the best saving and each plan says its own in words. A saving is rounded down so it is never overstated, and a free year or a saving of 100% is not announced. A `highlighted` plan gets a heavier frame and a word, `badge` or `recommendedLabel`, so the emphasis is not colour alone.
+
+Each plan is a list item with a heading at `headingLevel` and a call-to-action link (`cta`) that dispatches `select` and follows its `href`. With `name`, the plans become a radio group in a `fieldset`: the links give way to a native radio stretched over each card, named by the plan and described by its price, so a form sends the choice and `value` holds it.
+
+`features` adds a comparison table with a caption, row headers, `rowgroup` headers for groups, and "Included" / "Not included" spoken for the marks; its header sticks under `stickyOffset` (the height of a sticky site header) while the page scrolls. On a phone the table gives way to a list in each plan, under the same group names, so nothing scrolls sideways. Word values are isolated, so "30 days" keeps its order in right-to-left text.
+
+## Testimonial
+
+`quote` (or the default slot), `name`, `role`, `company`, `avatar` (a picture URL; initials without one), `rating`, `ratingMax` (`5`), `ratingLabel(score, max)` (`Rated N out of M`), `variant` (`card | plain`), `size` (`md | lg`), `class`.
+
+A customer's words as a `figure`: a `blockquote`, then a `figcaption` with the name and "role, company". The avatar is hidden from assistive tech because the name is written beside it. A rating is read-only stars, with half stars, that speak `ratingLabel` with the real value (4.5 stays 4.5).
+
+## Testimonials
+
+`items` (`{ id, quote, name?, role?, company?, avatar?, rating? }[]`), `layout` (`grid | carousel`), `label` (`What customers say`), `ratingMax`, `ratingLabel`, `previousLabel`, `nextLabel`, `slideLabel(n, total)`, `class`.
+
+Several `Testimonial`s. The grid is a named list that fits as many columns as hold a readable quote. The carousel is the kit's `Carousel`, one quote on a phone and two or three side by side on wider screens, with its keyboard, buttons and announcements.
+
 ## Card
 
 | Prop          | Type                     | Default |
@@ -504,6 +526,53 @@ toast({ title: 'Deleted', tone: 'success', action: { label: 'Undo', onClick: und
 
 `toast(options | string)` returns the id. `title`, `description`, `tone` (`neutral | info | success | warning | danger`), `duration` (5000; `0` keeps it) `action` (`{ label, onClick }`) and `id` (a toast with the id of a shown one replaces it) are the options. The store keeps four; older messages are dropped and their timers cleared. A danger toast is `role="alert"`; the rest are `role="status"`. The action dismisses after `onClick`.
 
+## ErrorSummary
+
+`errors` (`{ id, message }[]` or `{ [name]: message }`), `idFor(name)` (`name`), `form` (from `createForm`), `title` (`There is a problem`), `description`, `headingLevel` (`2`), `focusKey`, `focusOnMount`, `class`.
+
+A form's errors in one box above it, each a link to its field, after the GOV.UK pattern. It renders nothing while there are no errors and lists them in the order their fields stand on the page. A link scrolls to its field and focuses it; a group such as a fieldset or a radio group gives focus to its first control. The box is a region labelled by its heading and takes focus when `focusKey` changes while it has errors, so a screen reader reads the heading and the list at once. A later edit that changes the list does not move focus. With `form`, it reads that form's errors and ids and takes focus for each failed submit, also when it is only rendered while there are errors and mounts just after the submit. A summary that appears because a field was left with an error leaves focus alone, and the form focuses the first bad field itself only when no summary took the attempt. `focusOnMount` also focuses it when it first appears with errors, for a page a server sent back after a submit without scripts.
+
+## Form validation
+
+`createForm({ initial, rules, validateOn, idFor })` and the rules `required`, `minLength`, `maxLength`, `min`, `max`, `pattern`, `email`, `match(otherField)`, plus `check` and `focusField`, all exported from `@monos/ui`. There is no dependency.
+
+```svelte
+<script>
+  import { createForm, required, email, minLength, ErrorSummary, TextField, PasswordField, Button } from '@monos/ui';
+
+  const form = createForm({
+    initial: { email: '', password: '' },
+    rules: { email: [required('Enter your email address.'), email()], password: minLength(10) },
+  });
+  const { values, errors, submitting } = form;
+
+  async function save(data) {
+    const response = await fetch('/signup', { method: 'POST', body: JSON.stringify(data) });
+    if (!response.ok) return { errors: await response.json() }; // { email: 'That address has an account.' }
+  }
+</script>
+
+<form method="post" use:form.enhance={save}>
+  <ErrorSummary {form} />
+  <TextField id="email" name="email" label="Email" bind:value={$values.email} error={$errors.email || ''} />
+  <PasswordField
+    id="password"
+    name="password"
+    label="Password"
+    bind:value={$values.password}
+    error={$errors.password || ''}
+  />
+  <Button type="submit" loading={$submitting}>Create account</Button>
+</form>
+```
+
+- **Rules.** A rule is `(value, values) => message`, with `''` meaning it passes. A field takes one rule or a list, and the first message wins. The built-ins take their message as a string or a function of their number, and the defaults are English. `required` refuses a blank string, an empty list and an unticked box, not a zero. The length and limit rules skip an empty value, so pair them with `required`. `email` catches a typo, not a dead mailbox.
+- **Stores.** `values`, `errors` (`{ [name]: message }`), `touched`, `submitting`, `submitted` and `attempts` (one more for each submit that ends in errors). Bind fields to `$values.name` and pass `$errors.name` to their `error`.
+- **When fields are checked.** `validateOn` is `blur` (the default), `input` or `submit`. A field that shows an error is checked again on every change, whatever the setting, so a fixed mistake clears at once. A repeated password follows its original the same way. Changes are compared deeply, so `bind:value={$values.address.city}` counts; plain objects, lists and dates are compared by content, and anything else (a `File`, a `Map`, a `Set`, an object without a prototype) by reference, as is a cycle where it closes.
+- **Submit.** `use:form.enhance={save}` on the `<form>` reads each field's blur from the focus leaving a control whose `name` or `id` is a field (moving between the radios or checkboxes of one group, or inside the field's element, is not leaving it), and sends the submit through `form.handleSubmit(save)`. That stops the browser's submit, marks every field touched, and calls `save(values, form)` only when all pass. When some fail, it focuses the `ErrorSummary` or, without one, the first bad field on the page. `save` may be async: a second submit while one is in flight is ignored, `submitting` is true meanwhile, and a returned `{ errors }` (or a call to `form.setErrors`) shows the server's answer on the fields. A server's error stays on its field until that field is edited, whatever else changes. A submit that fails the client's rules keeps the server's errors on the other fields. One that passes clears them and lets the server answer again, so an error the person cannot fix by editing (a form-wide `_form`, a "try again later") never locks the form. A `save` that throws ends `submitting`; through the action it becomes a cancelable `formerror` event on the form (`event.detail.error`), and goes to the console when nothing cancels it. `handleSubmit` used directly rejects instead. A `reset()` during a submit drops that submit's late answer. Without `save`, a valid form is left to the browser, which posts it to its `action`: client checks in front of a plain form action. `on:submit={form.handleSubmit(save)}` works without the action.
+- **Ids.** `idFor(name)` gives a field's element id (the name itself by default). It has to match the `id` the field renders, so the summary's links and the focus land on it. Use a prefix when one page holds two forms.
+- **Without scripts.** The form stays a real `<form>` with named fields, so it posts to its `action` when scripts are off, as a SvelteKit form action expects. The server then renders the page with the errors in the fields and an `ErrorSummary` with `focusOnMount`.
+
 ## Fieldset
 
 `legend`, `hint`, `disabled`, `class`. A native `<fieldset>` with a legend; the default slot holds the controls. Disabling the fieldset disables everything inside it.
@@ -760,6 +829,34 @@ Event: `change` with the step id when `clickable`. The current step has `aria-cu
 `tags` (bindable string array), `suggestions`, `label`, `ariaLabel`, `placeholder`, `hint`, `removeLabel` (string or `(tag) => string`), `prefix`, `testid`, `suggestionsTestid`, `commitOnBlur`, `disabled`, `max` (`0` = no limit), `name`, `id`, `class`. With `name`, one hidden input per tag is sent with a form. Enter or a comma adds a tag, Backspace in an empty field removes the last, and suggestions narrow as the person types. Event: `change` with the next array.
 
 Also `inputEl` (the native input). Focus that moves to a suggestion stays inside; leaving the whole field commits typed text without pulling focus back.
+
+## NavigationMenu
+
+`items` (links `{ label, href }` and groups), `current` (the href of this page), `label` (`Main`), `collapseBelow` (`sm | md | lg`, `md`), `menuLabel` (`Menu`), `drawerTitle` (`Menu`), `closeLabel`, `hoverDelay` (`120` ms), `class`. Slots: `logo`, `actions`, `featured` (with `item`). Events: `open` with `{ index, item }`, `navigate` with `{ link }`.
+
+A site header's navigation. A group with `children` (`{ label, href, description? }[]`) opens a dropdown; a group with `columns` (`{ heading, links }[]`) opens a mega-menu across the nav, with the `featured` slot beside the columns when the group sets `featured`. It is the WAI-ARIA disclosure navigation pattern, not a menu: groups are buttons with `aria-expanded` and `aria-controls`, links stay links and keep Tab, and `current` gives its link `aria-current="page"` and marks its group. Left and Right (in the reading direction), Home and End move along the top; Down opens a group at its first link, Up and Down move through it, and Escape closes it with focus back on its button. Focus leaving a group or a press outside closes it. Groups open on click; with a fine pointer they also open on hover after `hoverDelay`. A click on a group a hover opened, or focus moving into its panel, pins it: it then stays open while the pointer wanders, and a hover-opened panel never closes while focus is inside it. A dropdown near the far edge opens toward the start, so it never scrolls the page sideways.
+
+Below `collapseBelow` the top row folds behind a `menuLabel` button that opens a `Drawer` (from the end side) with the same tree, groups as disclosures and the current one open.
+
+## SiteFooter
+
+`columns` (`{ heading, links: { label, href }[] }[]`), `legal` (text, or the `legal` slot), `legalLinks`, `legalLabel` (`Legal`), `headingLevel` (`2`), `class`. Slots: `brand`, `newsletter`, `legal`.
+
+A site's footer in a `<footer>` landmark. Each column is a nav named by its heading, so a screen reader can jump to it; the legal links are a nav named `legalLabel`. Columns stack two across on a phone.
+
+## AnnouncementBar
+
+`message` (or the default slot), `href` and `linkLabel`, `tone` (`neutral | inverse | accent | success | warning | danger`), `dismissible`, `dismissLabel` (`Dismiss announcement`), `label` (`Announcement`), `id`, `storageKey`, `toneLabels`, `visible` (bindable), `class`. Event: `dismiss` with `{ id }`.
+
+A slim region above a site's header. A status tone adds a dot and a word ("New: …"), so the tone is not colour alone, and the text keeps the page colours, which hold their contrast in every theme; `inverse` swaps to ink on the page colour. With `id` and `storageKey`, a dismissal is kept in localStorage under that key and the bar stays away on later visits, while a new `id` shows again; unreadable or blocked storage is ignored. It leaves by collapsing its own height, and it renders once mounted in the browser, so a server-rendered page never flashes a bar the stored dismissal hides.
+
+## CookieConsent
+
+`categories` (`{ id, label, description?, required? }[]`; necessary, analytics and marketing by default), `choices` (bindable `{ [id]: boolean }`), `open` (bindable), `storageKey`, `fixed` (`true`), `title`, `message` (or the default slot), `acceptLabel`, `rejectLabel`, `chooseLabel`, `saveLabel`, `settingsTitle`, `settingsDescription`, `requiredLabel`, `returnFocus` (an element or selector), `class`. Event: `change` with `{ choices, method }` (`accept | reject | save`). Method: `openSettings()`.
+
+A cookie banner that is a region at the foot of the window (with the safe-area inset), never a modal: it does not take focus on load and is announced politely once. Accept all and Reject all are one click each and share a style, so refusing is as easy as agreeing; `chooseLabel` opens a dialog with a switch per category, a required one on and locked. With `storageKey` the decision and its time are kept in localStorage and the banner stays away on later visits. `openSettings()` reopens the dialog from a "Cookie settings" link. Set `fixed` to `false` to place the banner yourself.
+
+When a decision removes the control that had focus (a banner button, or the Choose button the closing dialog returns to), focus goes to `returnFocus`, else to what had it before the banner, else to the page's `main` (given `tabindex="-1"` if it has none), else to the page's first focusable control. An invalid `returnFocus` selector is skipped. Storage is read inside a try, so blocked cookies or a sandboxed frame only mean the decision is not remembered, and a stored record without a choices object is ignored. The banner renders once mounted in the browser, so a server-rendered page never flashes it before the stored decision hides it.
 
 ## TopBar
 

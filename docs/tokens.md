@@ -52,6 +52,18 @@ The six chart tokens name the series colours in order: the readable accent, warn
 
 The rest of the scale is Tailwind: `text-xs` (12), `text-sm` (14), `text-lg` (18), `text-xl` (20), `text-2xl` (24), `text-3xl` (30).
 
+### Display
+
+For a marketing heading only, such as a hero, a section title on a landing page or a call to action. Body type stays on the scale above.
+
+| Token                  | Size               | Tailwind          | Leading, tracking |
+| ---------------------- | ------------------ | ----------------- | ----------------- |
+| `--ui-text-display-sm` | 1.75rem to 2.5rem  | `text-display-sm` | 1.15, -0.015em    |
+| `--ui-text-display-md` | 2.125rem to 3.5rem | `text-display-md` | 1.1, -0.02em      |
+| `--ui-text-display-lg` | 2.5rem to 4.5rem   | `text-display-lg` | 1.04, -0.025em    |
+
+Each step is a `clamp()` that grows with the window between a rem floor and a rem ceiling, so a phone gets a heading that fits and a person who zooms still scales it. Large type sets tighter than body: less leading and a little negative tracking. The gallery's Landing blocks section shows them in place.
+
 ## Geometry
 
 | Token                    | Value |

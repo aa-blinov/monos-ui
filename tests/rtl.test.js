@@ -9,6 +9,7 @@ import Tabs from '../src/components/Tabs.svelte';
 import TreeView from '../src/components/TreeView.svelte';
 import RelativeTime from '../src/components/RelativeTime.svelte';
 import Stat from '../src/components/Stat.svelte';
+import TextField from '../src/components/TextField.svelte';
 import DirHarness from './fixtures/DirHarness.svelte';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -114,5 +115,38 @@ describe('reading direction', () => {
       props: { component: Stat, props: { label: 'Storage', value: '3.6', delta: 6 } },
     });
     expect(stat.container.querySelector('bdi').textContent).toBe('+6%');
+  });
+
+  // An English sentence on a right-to-left page moved its full stop to the start;
+  // a dir on the line itself fixed that but aligned it away from its label.
+  test('a field’s hint and error keep their own direction', () => {
+    const { container } = render(DirHarness, {
+      props: {
+        component: TextField,
+        props: { label: 'Email', hint: 'We never share it.', error: 'Enter your email.' },
+      },
+    });
+    const lines = [...container.querySelectorAll('p')];
+    expect(lines.map((line) => line.textContent)).toEqual(['Enter your email.']);
+    // The line keeps the page's direction, so it lines up with the label; only the words are isolated.
+    expect(lines.every((line) => !line.hasAttribute('dir') && line.firstElementChild?.tagName === 'BDI')).toBe(true);
+  });
+
+  test('every component isolates the words of its hint and error lines', () => {
+    const offenders = [];
+    for (const name of fs.readdirSync(path.join(root, 'src', 'components'))) {
+      if (!name.endsWith('.svelte')) continue;
+      const source = fs.readFileSync(path.join(root, 'src', 'components', name), 'utf-8');
+      for (const line of source.split('\n')) {
+        if (
+          /<p\b[^>]*>\{(error|hint|linkError)\}<\/p>/.test(line) &&
+          !line.includes('sr-only') &&
+          !line.includes('dir="auto"')
+        ) {
+          offenders.push(`${name}: ${line.trim()}`);
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
   });
 });
