@@ -7,7 +7,7 @@
    * A date field with a drawn calendar. `value` is an ISO `YYYY-MM-DD` string;
    * the visible date is formatted with `Intl` in `locale` (the browser's language unless set). The calendar uses the
    * WAI-ARIA date picker pattern: arrows move by day or week, Home/End move to
-   * the week's edges, PageUp/PageDown move by month.
+   * the week's edges, PageUp/PageDown move by month and Shift+PageUp/PageDown by year.
    *
    * The kit owns no date engine: the value is a string, the month names come
    * from `Intl`, and min/max are compared as strings.
@@ -169,7 +169,7 @@
         current.getDate() + 6 - ((current.getDay() - firstDay + 7) % 7),
       );
     else if (event.key === 'PageUp' || event.key === 'PageDown') {
-      const delta = event.key === 'PageUp' ? -1 : 1;
+      const delta = (event.key === 'PageUp' ? -1 : 1) * (event.shiftKey ? 12 : 1);
       const nextMonth = new Date(current.getFullYear(), current.getMonth() + delta, 1);
       const days = new Date(nextMonth.getFullYear(), nextMonth.getMonth() + 1, 0).getDate();
       next = new Date(nextMonth.getFullYear(), nextMonth.getMonth(), Math.min(current.getDate(), days));

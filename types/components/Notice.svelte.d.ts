@@ -11,7 +11,7 @@ export interface NoticeProps {
 }
 
 export interface NoticeEvents {
-
+    "dismiss": CustomEvent<any>;
   [event: string]: CustomEvent<any> | Event;
 }
 

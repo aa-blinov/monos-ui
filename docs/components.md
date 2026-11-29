@@ -151,7 +151,7 @@ Also `clearable`, `clearOnEscape` and `inputEl` (the native input, for focus).
 
 ## Checkbox
 
-`checked` (bindable), `indeterminate`, `disabled`, `id`, `ariaLabel`, `class`. Slot: label. Event: `change`. `ariaLabel` names a box that has no visible label, as in a table.
+`checked` (bindable), `indeterminate` (bindable: a click clears it, as the browser does), `disabled`, `name`, `value` (`'on'`), `required`, `id`, `ariaLabel`, `class`; other attributes reach the input. Slot: label. Event: `change`. `ariaLabel` names a box that has no visible label, as in a table. With `name` it takes part in a native form and sends `value` while checked.
 
 The row is 24px; on a touch screen it is 44px.
 
@@ -212,7 +212,7 @@ Slot `trigger` receives:
 </Menu>
 ```
 
-Without a trigger slot the menu draws a quiet button with `label`. Keyboard: the trigger opens with Enter/Space; ArrowUp/Down, Home/End move; Escape closes and returns focus; Tab closes. An outside pointerdown closes.
+Without a trigger slot the menu draws a quiet button with `label`. Keyboard: the trigger opens with Enter/Space, ArrowDown opens on the first item and ArrowUp on the last; ArrowUp/Down, Home/End move; Escape closes and returns focus; Tab closes. An outside pointerdown closes.
 
 `icon` is a Svelte component (for example a Lucide icon); it is rendered with `size={16}`, `strokeWidth="1.7"`.
 
@@ -297,7 +297,7 @@ Event: `change` with the new id. One tab is in the tab order; ArrowLeft/ArrowRig
 </Tabs>
 ```
 
-Also `closable` and `closeLabel`: each tab gets a close button that dispatches `close` with its id. The current tab's line (and the pill's plate) glides between tabs.
+Also `closable` and `closeLabel`: Delete on a tab dispatches `close` with its id, and each tab shows a small cross for the pointer. The cross is out of the tab order and hidden from assistive technology, so the tab list holds only tabs. The current tab's line (and the pill's plate) glides between tabs.
 
 ## Accordion
 
@@ -454,7 +454,7 @@ The gallery's "A large table" is this table with two thousand rows.
 | Prop           | Type                                                                    | Default        |
 | -------------- | ----------------------------------------------------------------------- | -------------- |
 | `position`     | `bottom-right \| bottom-left \| top-right \| top-left \| bottom-center` | `bottom-right` |
-| `max`          | number                                                                  | `4`            |
+| `max`          | number (at most 4, the queue's length)                                  | `4`            |
 | `dismissLabel` | string                                                                  | `Dismiss`      |
 
 The store functions are exported beside it:
@@ -467,7 +467,7 @@ toast({ title: 'Sync failed', description: 'The token cannot write.', tone: 'dan
 toast({ title: 'Deleted', tone: 'success', action: { label: 'Undo', onClick: undo } });
 ```
 
-`toast(options | string)` returns the id. `title`, `description`, `tone` (`neutral | info | success | warning | danger`), `duration` (5000; `0` keeps it) and `action` (`{ label, onClick }`) are the options. The store keeps four; older messages are dropped and their timers cleared. A danger toast is `role="alert"`; the rest are `role="status"`. The action dismisses after `onClick`.
+`toast(options | string)` returns the id. `title`, `description`, `tone` (`neutral | info | success | warning | danger`), `duration` (5000; `0` keeps it) `action` (`{ label, onClick }`) and `id` (a toast with the id of a shown one replaces it) are the options. The store keeps four; older messages are dropped and their timers cleared. A danger toast is `role="alert"`; the rest are `role="status"`. The action dismisses after `onClick`.
 
 ## Fieldset
 
@@ -868,7 +868,7 @@ One tab stop. Up/Down walk the visible rows; Left and Right follow the reading d
 
 `size` (percent of the first pane, bindable), `defaultSize`, `min`, `max`, `step`, `orientation` (`horizontal | vertical`), `collapsible`, `stackBelow` (px), `stacked` (read-only, bindable), `label` (name it after the first pane), `disabled`. Slots `start` and `end`. Events: `resize` while dragging, `change` when done.
 
-The handle is a WAI-ARIA window splitter with `aria-controls` on the first pane: arrows move it, Shift ten times as far, Home/End, Enter collapses and restores, a double click returns to `defaultSize`. Under a finger the handle is wider, always shows its grip and does not scroll the page. Below `stackBelow` the panes stack.
+The handle is a WAI-ARIA window splitter with `aria-controls` on the first pane: arrows move it, Shift ten times as far, Home goes to `min` (or collapses with `collapsible`) and End to `max`, Enter collapses and restores, a double click returns to `defaultSize`. Under a finger the handle is wider, always shows its grip and does not scroll the page. Below `stackBelow` the panes stack.
 
 ## NumberField
 
@@ -1065,4 +1065,4 @@ How full something is: storage used, a quota, words against a limit. It is `role
 
 `date` (a `Date`, string or number), `locale`, `numeric` (`auto | always`), `style` (`long | short | narrow`), `live` (`true`), `titleFormat` (`Intl.DateTimeFormat` options, full date and short time), `class`.
 
-A moment said relative to now ("2 minutes ago", "yesterday") in a `<time>` element whose `datetime` and `title` carry the exact moment. With `live` it refreshes itself: every ten seconds in the first minute, every minute within the hour, every hour after that. An invalid date renders nothing. `formatRelative(date, now, locale, options)` is exported from `@monos/ui` for text outside the component.
+A moment said relative to now ("2 minutes ago", "yesterday") in a `<time>` element whose `datetime` and `title` carry the exact moment. With `live` it refreshes itself: every ten seconds in the first minute, then at the moment the rounded text would change (never later than a day). An invalid date renders nothing. `formatRelative(date, now, locale, options)` is exported from `@monos/ui` for text outside the component.

@@ -68,8 +68,15 @@
   --ui-z-menu: 40;
   --ui-z-modal: 50;
   --ui-z-tooltip: 60;
+}
 
-  /* Derived from the theme; they follow --ui-ink and --ui-ink-soft lazily. */
+/* Derived from the theme. A custom property resolves its var() where it is
+   declared and children inherit the result, so these are declared again on
+   every element that sets a theme or a mode: a themed region below the root
+   (a dark card, a preview) gets edges and a focus ring from its own palette. */
+:root,
+[data-theme],
+[data-mode] {
   --ui-line-strong: color-mix(in srgb, var(--ui-ink-soft) 40%, transparent);
   /* The edge of a control: a field's underline, a checkbox, a switch track. It
      clears 3:1 on the page and on a card in every theme (WCAG 1.4.11); the

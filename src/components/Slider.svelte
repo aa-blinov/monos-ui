@@ -1,3 +1,8 @@
+<script context="module">
+  // Module scope, so every instance draws a new number.
+  let counter = 0;
+</script>
+
 <script>
   /**
    * A native range, themed. The thumb is a circle because it is round by
@@ -5,8 +10,6 @@
    * the browser's: arrows, Home/End and PageUp/PageDown all work.
    */
   import { createEventDispatcher } from 'svelte';
-
-  let counter = 0;
 
   export let value = 0;
   export let min = 0;
@@ -63,6 +66,7 @@
     {value}
     {disabled}
     aria-describedby={describedBy}
+    aria-invalid={error ? 'true' : undefined}
     aria-valuetext={String(shown)}
     style="--ui-slider-fill: {percent}%"
     class="ui-slider mt-1 w-full"

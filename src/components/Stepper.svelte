@@ -68,7 +68,7 @@
           <span class="hidden h-px flex-1 bg-line sm:block" aria-hidden="true"></span>
         {/if}
       </div>
-      <div class="min-w-0 {orientation === 'horizontal' ? 'sm:pt-1' : ''}">
+      <div class="min-w-0 {orientation === 'horizontal' ? 'sm:pe-4 sm:pt-1' : ''}">
         {#if clickable}
           <button
             type="button"

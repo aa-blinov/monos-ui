@@ -26,6 +26,7 @@
   import { createEventDispatcher, tick } from 'svelte';
   import ColorPanel from './internal/ColorPanel.svelte';
   import Popover from './Popover.svelte';
+  import { logicalKey } from '../floating.js';
 
   export let value = '';
   export let swatches = [];
@@ -92,7 +93,7 @@
   }
 
   function onKeydown(event, index) {
-    const key = event.key;
+    const key = logicalKey(event);
     if (key === 'ArrowRight' || key === 'ArrowDown') void move(index + 1);
     else if (key === 'ArrowLeft' || key === 'ArrowUp') void move(index - 1);
     else if (key === 'Home') void move(0);

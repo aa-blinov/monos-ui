@@ -26,7 +26,7 @@ export interface NumberFieldProps {
 }
 
 export interface NumberFieldEvents {
-
+    "change": CustomEvent<any>;
   [event: string]: CustomEvent<any> | Event;
 }
 

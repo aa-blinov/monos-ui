@@ -97,7 +97,11 @@
     const card = [...(root?.querySelectorAll('[data-kanban-control]') || [])].find(
       (element) => element.dataset.cardKey === String(key),
     );
-    if (card && document.activeElement !== card) card.focus();
+    if (!card) return;
+    if (document.activeElement !== card) card.focus();
+    // A keyed card that moved column keeps its element and its focus, so the
+    // browser does not scroll to it; a narrow board would carry it off screen.
+    card.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }
 
   function pickUp(item, column, index, how) {

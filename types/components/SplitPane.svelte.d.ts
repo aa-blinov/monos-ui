@@ -20,6 +20,7 @@ export interface SplitPaneProps {
 
 export interface SplitPaneEvents {
     "change": CustomEvent<any>;
+    "resize": CustomEvent<any>;
   [event: string]: CustomEvent<any> | Event;
 }
 

@@ -15,6 +15,7 @@
    *     …content…
    *   </Popover>
    */
+  import { containsThroughPortals, viewportWidth } from '../floating.js';
   import { pop } from '../motion.js';
   import { createEventDispatcher, onDestroy, tick } from 'svelte';
   import { closeOverlay, isTopOverlay, openOverlay } from '../overlay-stack.js';
@@ -92,7 +93,7 @@
     const left = parent.left + node.offsetLeft - (align === 'center' ? width / 2 : 0);
     const margin = 8;
     shiftX = 0;
-    if (left + width > window.innerWidth - margin) shiftX = window.innerWidth - margin - (left + width);
+    if (left + width > viewportWidth() - margin) shiftX = viewportWidth() - margin - (left + width);
     if (left + shiftX < margin) shiftX = margin - left;
     return {};
   }
@@ -112,7 +113,7 @@
   }
 
   function onWindowPointerDown(event) {
-    if (open && closeOnOutside && anchor && !anchor.contains(event.target)) close(false);
+    if (open && closeOnOutside && anchor && !containsThroughPortals(anchor, event.target)) close(false);
   }
 
   const token = {};
@@ -121,6 +122,8 @@
   onDestroy(() => closeOverlay(token));
 
   function onWindowKeydown(event) {
+    // A list or menu inside already took this Escape for itself.
+    if (event.defaultPrevented) return;
     if (open && closeOnEscape && event.key === 'Escape' && isTopOverlay(token)) {
       event.preventDefault();
       close(true);
@@ -136,7 +139,8 @@
   class="relative inline-block {className}"
   bind:this={anchor}
   on:focusout={(event) => {
-    if (open && closeOnFocusOut && event.relatedTarget && !anchor.contains(event.relatedTarget)) close(false);
+    if (open && closeOnFocusOut && event.relatedTarget && !containsThroughPortals(anchor, event.relatedTarget))
+      close(false);
   }}
 >
   {#if $$slots.trigger}

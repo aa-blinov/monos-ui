@@ -295,6 +295,25 @@ describe('KanbanBoard', () => {
     expect(detail.columns[2].items.map((item) => item.id)).toEqual(['a']);
   });
 
+  test('a card carried to another column is scrolled into view', async () => {
+    // The keyed card keeps its element and its focus, so nothing else would
+    // bring it into a narrow board's view.
+    const scrolled = vi.fn();
+    Element.prototype.scrollIntoView = scrolled;
+    try {
+      render(KanbanBoard, { columns: board(), label: 'Notes board' });
+      card('Roadmap').focus();
+      await fireEvent.keyDown(card('Roadmap'), { key: ' ' });
+      await fireEvent.keyDown(card('Roadmap'), { key: 'ArrowRight' });
+      await tick();
+      await tick();
+      expect(scrolled).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' });
+      expect(scrolled.mock.contexts.at(-1)).toBe(card('Roadmap'));
+    } finally {
+      delete Element.prototype.scrollIntoView;
+    }
+  });
+
   test('Escape returns a card to its own column', async () => {
     const { component } = render(KanbanBoard, { columns: board(), label: 'Notes board' });
     const change = vi.fn();

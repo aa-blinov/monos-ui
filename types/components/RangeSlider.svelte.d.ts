@@ -20,6 +20,7 @@ export interface RangeSliderProps {
 }
 
 export interface RangeSliderEvents {
+    "change": CustomEvent<any>;
     "input": CustomEvent<any>;
   [event: string]: CustomEvent<any> | Event;
 }

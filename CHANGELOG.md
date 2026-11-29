@@ -1,5 +1,29 @@
 # Changelog
 
+## 3.0.1
+
+A review release: five independent reviews of 3.0.0 (overlays, forms, data and layout, the package as a consumer meets it, the gallery in a browser), and every confirmed defect fixed with a test that fails on 3.0.0.
+
+### Fixed
+
+- **Layers inside layers.** Escape in a `Select`, `Combobox`, `Menu` or `Menubar` inside a `Modal`, `Drawer`, `BottomSheet`, `Popover` or `Lightbox` closed the dialog too; an overlay now leaves an Escape that something inside it already took. A `HoverCard` in a dialog closes alone, as its comment always said. A `ContextMenu` or other moved panel opened inside a `Popover` counts as inside it, so its items can be chosen.
+- **Focus.** `Modal`, `Drawer` and `BottomSheet` let Tab walk out when the last control was a roving item at `tabindex="-1"` (tabs, a calendar, a tree); the traps share one selector with `FocusTrap` now. `Drawer` and `BottomSheet` give focus back to the opener when they are unmounted while open. The `Tooltip` component shows on keyboard focus of the element it wraps.
+- **Menu.** Checked items were skipped by the arrows; ArrowDown on the trigger opens on the first item and ArrowUp on the last, as the header promised.
+- **Ids.** `Slider`, `FormField`, `FontPicker` and `FileUpload` gave every instance the same id, so a second slider's label pointed at the first and two font pickers acted as one radio group.
+- **Forms.** `NumberField` and `TimePicker` sent the text they show (`1,234,567`, `9:30 PM`) instead of the value; a hidden input sends the value now. A disabled `PinInput` no longer submits. A disabled `TagInput` or `MultiSelect` can no longer lose values through its chips. Enter that confirms an IME composition no longer adds a half-typed tag in `TagInput` or picks a time in `TimePicker`. `RangeSlider` keeps both values inside `min`/`max` with `minDistance`, and two thumbs at the maximum stay reachable by pointer. `MultiSelect` options answer a click, so a screen reader's virtual click works. `FieldControl` drops its explicit `textbox`/`combobox` roles, so number, search and multiple-select fields keep their native ones.
+- **Keys.** `ColorPicker` swatch arrows follow the reading direction. `DatePicker` moves by year with Shift+PageUp/PageDown, as `Calendar` does.
+- **Data and layout.** `Carousel` keeps its dots and buttons in right-to-left text with several slides in view. A horizontal `SortableList` drags the right way in right-to-left text. `AudioPlayer` and `VideoPlayer` show their error when every `<source>` fails. `Table` keeps a checked row checked after a sort when rows have no `rowKey`, and its header example uses the `cell` slot. `formatRelative` rounds the same way both sides of now and says "in 1 hour" rather than "in 60 minutes"; `RelativeTime` refreshes when its text would change rather than once an hour. `Pagination` shows a page number where an ellipsis would stand for one page.
+- **Seen in the browser.** A `KanbanBoard` card moved by keyboard into another column is scrolled into view on a narrow board. Horizontal `Stepper` labels keep a gap between steps at tablet width. Popovers, pickers and menus keep clear of a classic scrollbar (they measured the window with it). The `Lightbox` counter reads in order in right-to-left text.
+- **Types.** Events dispatched from markup or under a computed name are declared (`Chip` `remove`, `CopyButton` `copy`, `Tabs` `close`, the players' events and more), so `event.detail` compiles. Toast ids are strings and `toast({ id })` is accepted. The preset is typed as a Tailwind `Config`.
+- **Theme tokens.** The derived colours (`--ui-line-strong`, `--ui-line-control`, `--ui-focus`, `--ui-selection`) follow a `data-theme` or `data-mode` set below `<html>`.
+
+### Changed
+
+- `Checkbox` takes `name`, `value` and `required` and passes other attributes to its input; a click clears `indeterminate` (bindable) and the box fills while mixed.
+- Closable `Tabs`: Delete on a tab closes it; the cross is for the pointer only, so the tab list holds only tabs.
+- `TextField`, `TextArea` and `SelectField` mark a required field with an asterisk, as the other fields do.
+- The package no longer ships `docs/preview.png` and `docs/screenshots`; the docs list the full `styles.css` contents (fonts, tokens, themes, base, profiles) and every public export.
+
 ## 3.0.0
 
 ### Added

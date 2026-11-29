@@ -20,4 +20,10 @@ test('every custom control sends its value with a native form', () => {
   expect(data.get('sync')).toBe('on');
   expect(data.has('share')).toBe(false);
   expect(data.get('size')).toBe('14');
+  // The plain value, not the grouped or localised text the field shows.
+  expect(data.get('count')).toBe('1234567');
+  expect(data.get('at')).toBe('21:30');
+  expect(data.has('pin')).toBe(false);
+  expect(data.get('agree')).toBe('on');
+  expect(data.has('news')).toBe(false);
 });

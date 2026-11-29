@@ -20,6 +20,7 @@ export interface MultiSelectProps {
 
 export interface MultiSelectEvents {
     "change": CustomEvent<any>;
+    "pointerdown": PointerEvent;
   [event: string]: CustomEvent<any> | Event;
 }
 

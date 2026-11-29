@@ -19,7 +19,8 @@ export interface AttachmentCardProps {
 }
 
 export interface AttachmentCardEvents {
-
+    "open": CustomEvent<any>;
+    "remove": CustomEvent<any>;
   [event: string]: CustomEvent<any> | Event;
 }
 

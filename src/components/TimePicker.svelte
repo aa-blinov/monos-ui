@@ -178,6 +178,7 @@
   }
 
   function onKeydown(event) {
+    if (event.isComposing) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       if (!open) {
@@ -242,7 +243,6 @@
   <div class="relative" bind:this={wrapper}>
     <input
       id={fieldId}
-      {name}
       type="text"
       role="combobox"
       inputmode="text"
@@ -325,4 +325,6 @@
   {:else if hint}
     <p id="{fieldId}-hint" class="mt-1.5 text-xs text-ink-faint">{hint}</p>
   {/if}
+  <!-- The form gets the plain value, not the localised text the field shows. -->
+  {#if name}<input type="hidden" {name} value={value || ''} {disabled} />{/if}
 </div>

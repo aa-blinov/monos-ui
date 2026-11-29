@@ -93,8 +93,9 @@
 
   function onKeydown(event) {
     if (event.key === 'Escape' && open) {
-      // The card closes alone; a dialog it sits in stays open.
-      event.stopPropagation();
+      // The card closes alone; a dialog it sits in stays open. The listener
+      // runs in the capture phase, before the dialog's, and marks the key taken.
+      event.preventDefault();
       hide();
     }
   }
@@ -105,7 +106,7 @@
   });
 </script>
 
-<svelte:window on:scroll|capture={() => open && hide()} on:keydown={onKeydown} />
+<svelte:window on:scroll|capture={() => open && hide()} on:keydown|capture={onKeydown} />
 
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <span

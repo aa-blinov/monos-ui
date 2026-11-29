@@ -186,7 +186,7 @@
     {/each}
   </div>
   {#if name}
-    <input type="hidden" {name} {value} />
+    <input type="hidden" {name} {value} {disabled} />
   {/if}
   {#if error}
     <p id="{fieldId}-error" class="mt-1.5 text-xs text-danger-text">{error}</p>

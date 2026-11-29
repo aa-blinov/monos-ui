@@ -242,7 +242,6 @@
     <div class="relative flex min-w-0 flex-1 items-center">
       <input
         id={fieldId}
-        {name}
         type="text"
         inputmode={decimals || min < 0 ? 'decimal' : 'numeric'}
         role="spinbutton"
@@ -294,4 +293,6 @@
   {:else if hint}
     <p id="{fieldId}-hint" class="mt-1.5 text-xs text-ink-faint">{hint}</p>
   {/if}
+  <!-- The form gets the plain value, not the localised text the field shows. -->
+  {#if name}<input type="hidden" {name} value={value ?? ''} {disabled} />{/if}
 </div>

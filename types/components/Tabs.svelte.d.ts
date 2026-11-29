@@ -14,6 +14,7 @@ export interface TabsProps {
 
 export interface TabsEvents {
     "change": CustomEvent<any>;
+    "close": CustomEvent<any>;
   [event: string]: CustomEvent<any> | Event;
 }
 

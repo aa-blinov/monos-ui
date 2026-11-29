@@ -26,7 +26,10 @@
       .sort((a, b) => a - b);
     const result = [];
     for (let index = 0; index < wanted.length; index += 1) {
-      if (index > 0 && wanted[index] - wanted[index - 1] > 1) result.push('gap');
+      const step = index > 0 ? wanted[index] - wanted[index - 1] : 1;
+      // An ellipsis standing for one page would take as much room as the page.
+      if (step === 2) result.push(wanted[index] - 1);
+      else if (step > 2) result.push('gap');
       result.push(wanted[index]);
     }
     return result;

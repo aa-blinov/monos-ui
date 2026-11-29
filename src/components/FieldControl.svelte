@@ -48,7 +48,6 @@
     {disabled}
     {value}
     bind:this={inputEl}
-    role="combobox"
     class={bare ? className : fieldControlClass({ variant, size, extraClass: className })}
     on:input={onInput}
     on:change={onChange}
@@ -62,7 +61,6 @@
     {/each}
   </select>
 {:else if as === 'textarea'}
-  <!-- svelte-ignore a11y-no-redundant-roles -->
   <textarea
     {id}
     {name}
@@ -71,7 +69,6 @@
     {rows}
     {value}
     bind:this={inputEl}
-    role="textbox"
     class={bare ? className : fieldControlClass({ variant, size, extraClass: className })}
     on:input={onInput}
     on:change={onChange}
@@ -81,7 +78,6 @@
     {...$$restProps}
   ></textarea>
 {:else}
-  <!-- svelte-ignore a11y-no-redundant-roles -->
   <input
     {id}
     {name}
@@ -90,7 +86,6 @@
     {type}
     {value}
     bind:this={inputEl}
-    role="textbox"
     class={bare ? className : fieldControlClass({ variant, size, extraClass: className })}
     on:input={onInput}
     on:change={onChange}

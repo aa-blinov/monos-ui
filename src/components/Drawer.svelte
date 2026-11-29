@@ -8,6 +8,7 @@
    * the page does not scroll, Escape closes it, and focus returns to whatever
    * opened it. Use it for navigation or a long filter form on a phone.
    */
+  import { TABBABLE } from '../floating.js';
   import { fade, sheet } from '../motion.js';
   import { closeOverlay, isTopModal, isTopOverlay, openOverlay } from '../overlay-stack.js';
   import { lockScroll, unlockScroll } from '../scroll-lock.js';
@@ -38,11 +39,9 @@
 
   function focusables() {
     if (!panel) return [];
-    return [
-      ...panel.querySelectorAll(
-        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      ),
-    ].filter((element) => element.offsetParent !== null || element === document.activeElement);
+    return [...panel.querySelectorAll(TABBABLE)].filter(
+      (element) => element.offsetParent !== null || element === document.activeElement,
+    );
   }
 
   const token = {};
@@ -71,11 +70,10 @@
     deactivate();
   }
 
+  // Unmounted while open (a route change, say): focus goes back to the opener
+  // instead of falling to the page, as it does from Modal.
   onDestroy(() => {
-    if (wasOpen) {
-      unlockScroll();
-      closeOverlay(token);
-    }
+    if (wasOpen) deactivate();
   });
 
   function requestClose() {
@@ -87,6 +85,8 @@
     if (!open) return;
     if (event.key === 'Escape' && closeOnEscape) {
       if (!isTopOverlay(token)) return;
+      // A list or menu inside already took this Escape for itself.
+      if (event.defaultPrevented) return;
       event.preventDefault();
       requestClose();
       return;

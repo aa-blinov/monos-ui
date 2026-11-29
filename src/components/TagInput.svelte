@@ -33,9 +33,9 @@
 
   const dispatch = createEventDispatcher();
   const uid = ++counter;
-  const fieldId = id || `ui-tag-input-${uid}`;
-  const hintId = `${fieldId}-hint`;
-  const listId = `${fieldId}-suggestions`;
+  $: fieldId = id || `ui-tag-input-${uid}`;
+  $: hintId = `${fieldId}-hint`;
+  $: listId = `${fieldId}-suggestions`;
 
   let value = '';
   let focused = false;
@@ -70,11 +70,14 @@
   // The chip and its button leave with the tag; focus goes back to the field
   // instead of falling to the page.
   function removeTag(index) {
+    if (disabled) return;
     commit(tags.filter((_, at) => at !== index));
     void tick().then(() => inputEl?.focus());
   }
 
   function onKeydown(event) {
+    // Enter that confirms an IME composition belongs to the composition.
+    if (event.isComposing) return;
     if (event.key === 'Enter' || event.key === ',') {
       event.preventDefault();
       addTag(value);
@@ -132,7 +135,9 @@
         in:pop={{ side: 'point', distance: 0, scale: 0.9 }}
         out:pop={{ side: 'point', distance: 0, scale: 0.9 }}
       >
-        <Chip removable removeLabel={removeLabelFor(tag)} on:remove={() => removeTag(index)}>{prefix}{tag}</Chip>
+        <Chip removable={!disabled} removeLabel={removeLabelFor(tag)} on:remove={() => removeTag(index)}
+          >{prefix}{tag}</Chip
+        >
       </span>
     {/each}
     <input

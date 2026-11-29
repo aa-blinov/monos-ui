@@ -33,7 +33,8 @@ test('the declarations compile and cover every export', async () => {
   const consumer = path.join(root, '__consumer__.ts');
   const source = `
 import * as kit from '@monos/ui';
-import { Button, toast, createShortcuts } from '@monos/ui';
+import type { Config } from 'tailwindcss';
+import { Button, Chip, CopyButton, toast, createShortcuts } from '@monos/ui';
 import { ChatPanel } from '@monos/ui/chat';
 import { pop, EASE_CSS } from '@monos/ui/motion';
 import preset from '@monos/ui/tailwind-preset';
@@ -45,6 +46,12 @@ button.$on('click', (event) => event.clientX);
 new Button({ target: document.body, props: { variant: 'bogus' } });
 toast('Saved');
 toast({ title: 'Saved', tone: 'success' });
+const toastId: string = toast({ id: 'save', title: 'Saved' });
+void toastId;
+// Events dispatched from the markup, or with a name picked at run time, carry a detail.
+new Chip({ target: document.body }).$on('remove', (event) => event.detail);
+new CopyButton({ target: document.body }).$on('copy', (event) => event.detail);
+export const config = { content: [], presets: [preset] } satisfies Config;
 createShortcuts().register({ id: 'save', keys: ['mod+s', 'ctrl+s'], run: () => {} });
 void ChatPanel; void pop; void EASE_CSS.out; void preset.theme;
 `;

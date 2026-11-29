@@ -1,7 +1,9 @@
 <script>
   /**
    * The region that shows `toast()` messages. Mount one near the app root.
-   * It is non-blocking: the page keeps working underneath.
+   * It is non-blocking: the page keeps working underneath. `max` can show
+   * fewer than four at once; the queue itself keeps four, so a larger `max`
+   * shows four.
    */
   import { fade, listFlip, pop } from '../motion.js';
   import { toasts, dismissToast } from '../toast.js';
