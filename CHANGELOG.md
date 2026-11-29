@@ -2,7 +2,7 @@
 
 ## 3.0.1
 
-A review release: five independent reviews of 3.0.0 (overlays, forms, data and layout, the package as a consumer meets it, the gallery in a browser), and every confirmed defect fixed with a test that fails on 3.0.0.
+A review release: five independent reviews of 3.0.0 (overlays, forms, data and layout, the package as a consumer meets it, the gallery in a browser), and every confirmed defect fixed. The overlay and form fixes have tests checked to fail on 3.0.0; the data and layout fixes have tests that were not run against 3.0.0; the `Stepper` gap and the scrollbar clearance are layout that jsdom cannot measure and were checked in the gallery in a browser.
 
 ### Fixed
 
