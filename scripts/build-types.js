@@ -20,7 +20,19 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const componentsDir = path.join(root, 'src', 'components');
 
 // Types written by hand in types/helpers.d.ts that a component prop may name.
-const HELPER_TYPES = ['Palette', 'ThemeName', 'Mode', 'Toast', 'Shortcut', 'ShortcutRegistry', 'Rule', 'FormApi'];
+const HELPER_TYPES = [
+  'Palette',
+  'ThemeName',
+  'Mode',
+  'ThemePalettes',
+  'ThemeCheck',
+  'ThemeReport',
+  'Toast',
+  'Shortcut',
+  'ShortcutRegistry',
+  'Rule',
+  'FormApi',
+];
 
 // The text inside `@type { ... }`, braces counted, so object types survive.
 function statedType(doc) {

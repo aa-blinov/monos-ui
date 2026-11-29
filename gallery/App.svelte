@@ -37,6 +37,7 @@
   import NoticesSection from './sections/NoticesSection.svelte';
   import OverlaysSection from './sections/OverlaysSection.svelte';
   import PaletteSection from './sections/PaletteSection.svelte';
+  import ThemeBuilderSection from './sections/ThemeBuilderSection.svelte';
   import StructureSection from './sections/StructureSection.svelte';
   import SurfacesSection from './sections/SurfacesSection.svelte';
   import TableSection from './sections/TableSection.svelte';
@@ -100,6 +101,7 @@
       hint: 'The tokens every other part is drawn from.',
       items: [
         ['palette', 'Palette'],
+        ['theme-builder', 'Your theme'],
         ['type', 'Type'],
         ['motion', 'Motion'],
       ],
@@ -483,6 +485,7 @@
 
       <GroupHeading index={2} id="foundations" name={groups[1].name} hint={groups[1].hint} />
       <PaletteSection {palette} />
+      <ThemeBuilderSection />
       <TypeSection bind:font />
       <MotionSection />
 

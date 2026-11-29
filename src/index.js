@@ -173,3 +173,4 @@ export {
 export { copyText } from './components/CopyButton.svelte';
 export { toasts, toast, dismissToast, clearToasts } from './toast.js';
 export { themes, themeNames, modes } from './themes.js';
+export { checkTheme, fixTheme, themeCss } from './theme-css.js';

@@ -26,6 +26,39 @@ export const themes: Record<ThemeName, { name: string; light: Palette; dark: Pal
 export const themeNames: ThemeName[];
 export const modes: Mode[];
 
+/** A host's own theme: the two palettes, in the shape of the built-in ones. */
+export interface ThemePalettes {
+  light: Palette;
+  dark: Palette;
+  [key: string]: unknown;
+}
+export interface ThemeCheck {
+  mode: Mode;
+  /** `format` appears only when a colour is not `#rrggbb`; then no contrast is measured. */
+  rule: 'format' | 'text' | 'status' | 'control' | 'pressed' | 'icon' | 'button' | 'chart' | 'distinct';
+  label: string;
+  /** The two colours compared; for `distinct`, the two signals. */
+  fg: string | null;
+  bg: string | null;
+  /** Rounded down to two places; `null` for `distinct` and `format`. */
+  ratio: number | null;
+  required: number | null;
+  pass: boolean;
+}
+export interface ThemeReport {
+  pass: boolean;
+  failures: number;
+  /** Colours that are not `#rrggbb`, as `mode.role`. */
+  invalid: string[];
+  results: ThemeCheck[];
+}
+/** Every contrast rule the built-in themes pass, run on a host's palettes. */
+export function checkTheme(theme: ThemePalettes): ThemeReport;
+/** The `[data-theme="name"]` blocks for light, dark and system mode; throws on a bad name or colour. */
+export function themeCss(name: string, theme: ThemePalettes): string;
+/** The palettes with the ink ramp moved, hue kept, until the text rules pass. */
+export function fixTheme<T extends ThemePalettes>(theme: T): T;
+
 export interface Toast {
   /** `ui-toast-<n>`, or the id the caller passed: a toast with the same id replaces the shown one. */
   id: string;
