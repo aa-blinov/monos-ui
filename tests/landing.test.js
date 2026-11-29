@@ -166,6 +166,24 @@ describe('PricingTable', () => {
     expect(text.indexOf('1 year')).toBeGreaterThan(text.indexOf('Sharing'));
   });
 
+  test('only decimal strings are amounts: hex, exponents and words are not', async () => {
+    expect(yearlySaving({ monthly: '0x10', yearly: 96 })).toBe(0);
+    expect(yearlySaving({ monthly: ' 10 ', yearly: '96.00' })).toBe(20);
+    render(PricingTable, {
+      props: {
+        plans: [
+          { id: 'h', name: 'Hex', price: '0x10', currency: 'USD' },
+          { id: 'e', name: 'Exp', price: '1e3', currency: 'USD' },
+        ],
+        locale: 'en-US',
+      },
+    });
+    await tick();
+    expect(card('h').textContent).toContain('0x10');
+    expect(card('h').textContent).not.toContain('$16');
+    expect(card('e').textContent).not.toContain('$1,000');
+  });
+
   test('no switch when no plan has a yearly price', () => {
     render(PricingTable, { props: { plans: [plans[0], plans[3]] } });
     expect(screen.queryByRole('group', { name: 'Billing period' })).toBeNull();
@@ -293,6 +311,16 @@ describe('Testimonial', () => {
   test('a half-star rating is drawn and spoken as it is, not rounded up', () => {
     render(Testimonial, { props: { quote: 'Fine.', name: 'Alan', rating: 4.5 } });
     expect(screen.getByRole('img', { name: 'Rated 4.5 out of 5' })).toBeTruthy();
+  });
+
+  test('an empty or unreadable rating draws no stars and says nothing', () => {
+    for (const rating of ['', Number.NaN, 'many']) {
+      const { container } = render(Testimonial, { props: { quote: 'Hm.', name: 'Ada', rating } });
+      expect(container.querySelector('[role="img"][aria-label^="Rated"]')).toBeNull();
+      cleanup();
+    }
+    render(Testimonial, { props: { quote: 'Fine.', name: 'Ada', rating: '4' } });
+    expect(screen.getByRole('img', { name: 'Rated 4 out of 5' })).toBeTruthy();
   });
 
   test('without a name or source there is no caption', () => {

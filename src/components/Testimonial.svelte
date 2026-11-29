@@ -31,6 +31,8 @@
   export { className as class };
 
   $: source = [role, company].filter(Boolean).join(', ');
+  // An empty or unreadable rating is no rating, not zero stars said aloud.
+  $: hasRating = rating !== null && rating !== undefined && rating !== '' && Number.isFinite(Number(rating));
 </script>
 
 <figure
@@ -38,7 +40,7 @@
     ? ''
     : 'rounded-ui border border-line bg-canvas p-6'} {className}"
 >
-  {#if rating !== null && rating !== undefined}
+  {#if hasRating}
     <!-- Half stars, so a 4.5 is drawn and spoken as 4.5 rather than rounded up to 5. -->
     <Rating value={Number(rating)} max={ratingMax} readonly allowHalf size="sm" valueText={ratingLabel} class="mb-4" />
   {/if}

@@ -1,11 +1,12 @@
 <script context="module">
   let counter = 0;
 
-  // An amount is a finite number or a string that reads as one; '' and booleans
-  // are not, though Number() would turn them into 0 and 1.
+  // An amount is a finite number or a decimal string; '' and booleans are not,
+  // though Number() would turn them into 0 and 1.
   function toAmount(value) {
     if (typeof value === 'number') return Number.isFinite(value) ? value : null;
-    if (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value))) return Number(value);
+    // Only plain decimals: Number() would also read '0x10' as 16 and '1e3' as 1000.
+    if (typeof value === 'string' && /^\s*-?\d+(\.\d+)?\s*$/.test(value)) return Number(value);
     return null;
   }
 
