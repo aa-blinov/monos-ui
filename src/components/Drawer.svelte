@@ -128,7 +128,7 @@
         <div class="absolute inset-0 h-full w-full bg-scrim backdrop-blur-sm" aria-hidden="true"></div>
       {/if}
     </div>
-    <section
+    <div
       bind:this={panel}
       in:sheet={{ side: side === 'left' ? 'left' : 'right' }}
       out:sheet={{ side: side === 'left' ? 'left' : 'right' }}
@@ -172,6 +172,6 @@
           <slot name="footer" />
         </div>
       {/if}
-    </section>
+    </div>
   </div>
 {/if}

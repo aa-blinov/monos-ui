@@ -129,6 +129,8 @@
       {/each}
     </div>
   {:else}
+    <!-- The radios inside carry the roving tab stop; the group is not one. -->
+    <!-- svelte-ignore a11y-interactive-supports-focus -->
     <div
       bind:this={root}
       role="radiogroup"

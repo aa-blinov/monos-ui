@@ -518,7 +518,8 @@ test('ContextMenu groups rows under a heading, keeps disabled rows reachable and
   const group = await screen.findByRole('group', { name: 'Colour' });
   expect(group.querySelectorAll('[role="menuitem"]')).toHaveLength(2);
   const rows = screen.getAllByRole('menuitem');
-  rows[0].focus();
+  // The menu focuses its first row once it is visible; the key comes after that.
+  await vi.waitFor(() => expect(document.activeElement).toBe(rows[0]));
   await fireEvent.keyDown(rows[0], { key: 'ArrowDown' });
   expect(document.activeElement.textContent).toContain('Share');
   const move = screen.getByRole('menuitem', { name: 'Move to' });

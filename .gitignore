@@ -3,7 +3,6 @@ dist
 dist-gallery
 .DS_Store
 *.log
-.svelte5
 .audit
 audit
 .playwright-mcp

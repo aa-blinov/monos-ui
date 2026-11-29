@@ -187,7 +187,11 @@ describe('Menubar', () => {
     await settle();
     expect(screen.getByRole('menuitem', { name: 'Edit' }).getAttribute('aria-expanded')).toBe('true');
     expect(document.activeElement.textContent).toContain('Undo');
+    // Keys a frame apart, as a person presses them: each menu focuses its first
+    // item once its panel is visible, before the next key reaches it.
     await fireEvent.keyDown(document.activeElement, { key: 'ArrowLeft' });
+    await settle();
+    expect(document.activeElement.textContent).toContain('New note');
     await fireEvent.keyDown(document.activeElement, { key: 'ArrowLeft' });
     await settle();
     expect(screen.getByRole('menuitem', { name: 'View' }).getAttribute('aria-expanded')).toBe('true');
