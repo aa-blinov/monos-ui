@@ -63,6 +63,13 @@ new kit.ErrorSummary({ target: document.body, props: { errors: [{ id: 'email', m
 new kit.ErrorSummary({ target: document.body, props: { errors: { email: 'Enter your email.' } } });
 // @ts-expect-error an error needs a message
 new kit.ErrorSummary({ target: document.body, props: { errors: [{ id: 'email' }] } });
+// A sparkline takes gaps and a size in pixels or any length; a scatter point needs x and y.
+new kit.Sparkline({ target: document.body, props: { label: 'Load', values: [1, null, 3], width: 80, tone: 'danger' } });
+// @ts-expect-error a tone the kit does not have
+new kit.Sparkline({ target: document.body, props: { tone: 'pink' } });
+new kit.ScatterChart({ target: document.body, props: { series: [{ name: 'A', points: [{ x: 1, y: 2, label: 'One' }] }] } });
+// @ts-expect-error a point needs a y
+new kit.ScatterChart({ target: document.body, props: { series: [{ name: 'A', points: [{ x: 1 }] }] } });
 `;
   const options = {
     strict: true,

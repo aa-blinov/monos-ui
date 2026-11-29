@@ -141,9 +141,9 @@ describe('Stat', () => {
 
   test('draws a sparkline hidden from assistive tech', () => {
     render(Stat, { label: 'Words', value: '9.4k', spark: [1, 4, 2, 8] });
-    const svg = document.querySelector('svg polyline').closest('svg');
-    expect(svg.getAttribute('aria-hidden')).toBe('true');
-    expect(svg.querySelector('polyline').getAttribute('points').split(' ')).toHaveLength(4);
+    const line = document.querySelector('svg path[fill="none"]');
+    expect(line.closest('[aria-hidden="true"]')).toBeTruthy();
+    expect(line.getAttribute('d').match(/L/g)).toHaveLength(3);
   });
 });
 

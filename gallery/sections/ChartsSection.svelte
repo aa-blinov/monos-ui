@@ -1,6 +1,6 @@
 <script>
   import { locale } from '../locale.js';
-  import { BarChart, DonutChart, Heatmap, LineChart, Stat } from '../../src/index.js';
+  import { BarChart, DonutChart, Heatmap, LineChart, ScatterChart, Sparkline, Stat } from '../../src/index.js';
 
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const notes = [
@@ -41,15 +41,49 @@
     }),
   );
 
+  // Words in a note against how often it was edited, for two kinds of note.
+  const lengthAndEdits = [
+    {
+      name: 'Notes',
+      points: [
+        { x: 120, y: 3 },
+        { x: 340, y: 7 },
+        { x: 560, y: 9 },
+        { x: 820, y: 14, label: 'Quarterly plan' },
+        { x: 210, y: 4 },
+        { x: 980, y: 12 },
+        { x: 450, y: 6 },
+        { x: 1320, y: 21, label: 'Thesis draft' },
+      ],
+    },
+    {
+      name: 'Tasks',
+      points: [
+        { x: 40, y: 1 },
+        { x: 85, y: 2 },
+        { x: 150, y: 5 },
+        { x: 60, y: 3 },
+        { x: 230, y: 2 },
+        { x: 110, y: 6 },
+      ],
+    },
+  ];
+
+  const trends = [
+    { name: 'Work', values: [12, 14, 13, 17, 16, 19, 22], tone: 'accent' },
+    { name: 'Recipes', values: [8, 8, 7, null, 6, 5, 5], tone: 'neutral' },
+    { name: 'Failed syncs', values: [1, 0, 3, 2, 6, 4, 9], tone: 'danger' },
+  ];
+
   let picked = '';
 </script>
 
 <section id="charts" class="mt-12 scroll-mt-20">
   <h2 class="text-lg font-bold tracking-tight">Charts</h2>
   <p class="mt-1 max-w-prose text-xs text-ink-soft">
-    Lines, bars, a ring and a heat grid, drawn in SVG with no dependency. Each is one stop for the keyboard: arrows step
-    through the points and the values are spoken and shown, and a hidden table holds every number. Series colours come
-    from the theme; line series also differ by marker shape.
+    Lines, bars, points, a ring, a heat grid and sparklines, drawn in SVG with no dependency. Each is one stop for the
+    keyboard: arrows step through the points and the values are spoken and shown, and a hidden table holds every number.
+    Series colours come from the theme; line series also differ by marker shape.
   </p>
 
   <div class="mt-6 grid gap-x-10 gap-y-10 lg:grid-cols-2">
@@ -139,6 +173,61 @@
         items={time}
         on:select={(event) => (picked = `Donut: ${event.detail.item.label}`)}
       />
+    </div>
+    <div class="min-w-0">
+      <h3 class="text-sm font-bold">Scatter</h3>
+      <ScatterChart
+        locale={$locale}
+        class="mt-3"
+        label="Length and edits"
+        xLabel="Words"
+        yLabel="Edits"
+        series={lengthAndEdits}
+        on:select={(event) =>
+          (picked = `Scatter: ${lengthAndEdits[event.detail.series].name}, ${event.detail.point.x} words`)}
+      />
+    </div>
+    <div class="min-w-0">
+      <h3 class="text-sm font-bold">Sparklines</h3>
+      <div class="mt-3 grid gap-4 sm:grid-cols-2">
+        <Stat
+          label="Notes"
+          value="1,720"
+          delta={12}
+          deltaLabel="vs last week"
+          spark={[900, 1200, 1100, 1500, 1300, 1700, 1720]}
+        />
+        <Stat
+          label="Failed syncs"
+          value="9"
+          delta={125}
+          positive="down"
+          deltaLabel="vs last week"
+          spark={[1, 0, 3, 2, 6, 4, 9]}
+        />
+      </div>
+      <ul class="mt-4 divide-y divide-line rounded-ui border border-line">
+        {#each trends as trend (trend.name)}
+          <li class="flex items-center justify-between gap-4 px-3 py-2 text-sm">
+            <span class="min-w-0 truncate">{trend.name}</span>
+            <Sparkline
+              locale={$locale}
+              label="{trend.name}, last 7 days"
+              values={trend.values}
+              tone={trend.tone}
+              area
+              extremes
+              width={120}
+              height={28}
+            />
+          </li>
+        {/each}
+      </ul>
+      <p class="mt-4 text-sm text-ink-soft">
+        Edits this week
+        <Sparkline locale={$locale} label="Edits this week" values={[3, 5, 4, 8, 6, 9, 11]} />
+        keep climbing.
+      </p>
     </div>
     <div class="min-w-0 lg:col-span-2">
       <h3 class="text-sm font-bold">Heatmap</h3>

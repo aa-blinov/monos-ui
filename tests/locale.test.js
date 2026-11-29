@@ -18,7 +18,9 @@ import NumberField from '../src/components/NumberField.svelte';
 import Price from '../src/components/Price.svelte';
 import ProductCard from '../src/components/ProductCard.svelte';
 import RelativeTime from '../src/components/RelativeTime.svelte';
+import ScatterChart from '../src/components/ScatterChart.svelte';
 import SlotPicker from '../src/components/SlotPicker.svelte';
+import Sparkline from '../src/components/Sparkline.svelte';
 import TimePicker from '../src/components/TimePicker.svelte';
 import WeekView from '../src/components/WeekView.svelte';
 
@@ -52,6 +54,25 @@ const cases = [
       ],
     },
   ],
+  [
+    'ScatterChart',
+    ScatterChart,
+    {
+      label: 'Words',
+      series: [
+        {
+          name: 'A',
+          points: [
+            { x: 1234.5, y: 2.5, label: 'Draft' },
+            { x: 3000, y: 1 },
+          ],
+        },
+      ],
+    },
+    // The point is spoken and drawn in its tooltip once the chart has focus.
+    (container) => fireEvent.focus(container.querySelector('[role="slider"]')),
+  ],
+  ['Sparkline', Sparkline, { label: 'Notes', values: [1234.5, 2, 1500.25] }],
   ['Heatmap', Heatmap, { label: 'Edits', rows: ['Mon'], columns: ['8', '10'], values: [[1234.5, 2]] }],
   ['Calendar', Calendar, { label: 'Day', value: '2026-11-30' }],
   ['DatePicker', DatePicker, { label: 'Due', value: '2026-11-30' }],
