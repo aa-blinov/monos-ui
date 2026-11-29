@@ -540,12 +540,12 @@ test('one overlay closing does not free the page while another is open', async (
   expect(document.body.style.overflow).toBe('hidden');
   // The drawer underneath closes first: each overlay used to restore the page on
   // its own, and this order handed scrolling back while the modal was still open.
+  // Each overlay holds the page until its exit has finished, so the checks wait for it to leave.
   component.$set({ drawer: false });
-  await tick();
+  await vi.waitFor(() => expect(document.querySelectorAll('[aria-modal="true"]')).toHaveLength(1));
   expect(document.body.style.overflow).toBe('hidden');
   component.$set({ modal: false });
-  await tick();
-  expect(document.body.style.overflow).toBe('');
+  await vi.waitFor(() => expect(document.body.style.overflow).toBe(''));
 });
 
 describe('third review pass', () => {
