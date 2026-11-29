@@ -1,0 +1,329 @@
+<script>
+  /**
+   * Points on two number axes, for how one measure goes with another: length
+   * and edits, price and sales. `series` is `{ name, points }[]`, each point
+   * `{ x, y, label? }`; a point without two numbers is left out. Both axes get
+   * round ends around the data and do not have to start at zero. `xMin`,
+   * `xMax`, `yMin` and `yMax` pin them.
+   *
+   * The chart is one stop for the keyboard and speaks like a slider over the
+   * points from left to right: arrows, Home, End and PageUp/PageDown move, the
+   * point is read out ("Draft, Notes: Words 120, Edits 3") and shown in the
+   * tooltip, and Enter dispatches `select` with `{ series, index, point }` as a
+   * click on a point does. A visually hidden table lists every point under
+   * `seriesHeading` and `pointHeading`. Each series has a marker shape as well
+   * as a colour. The plot reads left to right in either direction, as numbers
+   * do.
+   *
+   * `label` names the chart and captions its table; `xLabel` and `yLabel` name
+   * the axes. `xFormat` and `format` turn x and y into text; otherwise the
+   * `locale`'s digits are used. `r` is the marker radius in pixels.
+   */
+  import { createEventDispatcher } from 'svelte';
+  import {
+    labelStep,
+    makeFormatter,
+    markerPath,
+    niceScale,
+    seriesColor,
+    seriesMarker,
+    stepIndex,
+    textWidth,
+    valueRange,
+  } from '../chart.js';
+  import ChartLegend from './internal/ChartLegend.svelte';
+  import ChartTable from './internal/ChartTable.svelte';
+
+  /** @type {{ name: string; points: { x: number | null; y: number | null; label?: string }[] }[]} */
+  export let series = [];
+  export let label = '';
+  export let description = '';
+  export let height = 280;
+  export let xLabel = '';
+  export let yLabel = '';
+  export let xMin = null;
+  export let xMax = null;
+  export let yMin = null;
+  export let yMax = null;
+  export let xFormat = null;
+  export let format = null;
+  export let locale = undefined;
+  export let legend = true;
+  export let r = 4;
+  export let seriesHeading = 'Series';
+  export let pointHeading = 'Point';
+  export let emptyLabel = 'No data';
+
+  let className = '';
+  export { className as class };
+
+  const dispatch = createEventDispatcher();
+  const FALLBACK_WIDTH = 640;
+  // How far from a point the pointer may be and still mean it.
+  const REACH = 24;
+
+  let measured = 0;
+  let hovered = null;
+  let cursor = null;
+  let focused = false;
+
+  $: width = measured > 0 ? measured : FALLBACK_WIDTH;
+  $: fx = makeFormatter(xFormat, locale);
+  $: fy = makeFormatter(format, locale);
+  $: xName = xLabel || 'x';
+  $: yName = yLabel || 'y';
+  $: num = (value) => (value === null || value === undefined || value === '' ? NaN : Number(value));
+
+  // Every drawable point, in series order for the table and the marks.
+  $: points = series.flatMap((s, si) =>
+    (s?.points ?? []).flatMap((point, index) => {
+      const x = num(point?.x);
+      const y = num(point?.y);
+      return Number.isFinite(x) && Number.isFinite(y) ? [{ si, index, x, y, label: point.label ?? '', point }] : [];
+    }),
+  );
+  // The keyboard walks them left to right, lower first where two share an x.
+  $: order = [...points].sort((a, b) => a.x - b.x || a.y - b.y || a.si - b.si);
+  $: count = order.length;
+
+  $: xExtent = valueRange(
+    points.map((p) => p.x),
+    { min: xMin, max: xMax, zero: false },
+  );
+  $: yExtent = valueRange(
+    points.map((p) => p.y),
+    { min: yMin, max: yMax, zero: false },
+  );
+  $: yScale = niceScale(yExtent[0], yExtent[1], Math.max(2, Math.floor((height - 40) / 44)));
+  $: yTicks = yScale.ticks.map((value) => fy(value));
+  $: pad = {
+    top: 10,
+    right: 14,
+    bottom: 24 + (xLabel ? 18 : 0),
+    left: Math.max(...yTicks.map((text) => textWidth(text)), 0) + 12 + (yLabel ? 18 : 0),
+  };
+  $: plotW = Math.max(10, width - pad.left - pad.right);
+  $: plotH = Math.max(10, height - pad.top - pad.bottom);
+  $: xScale = niceScale(xExtent[0], xExtent[1], Math.max(2, Math.floor(plotW / 80)));
+  $: xTicks = xScale.ticks.map((value) => fx(value));
+  $: xStep = labelStep(xTicks, plotW);
+  $: xPos = (value) => pad.left + ((value - xScale.min) / (xScale.max - xScale.min || 1)) * plotW;
+  $: yPos = (value) => pad.top + plotH - ((value - yScale.min) / (yScale.max - yScale.min || 1)) * plotH;
+
+  $: active = hovered ?? (focused ? (cursor ?? 0) : null);
+  $: current = cursor ?? 0;
+  $: activePoint = active === null ? null : order[active];
+  $: spoken = (p) =>
+    p ? `${p.label ? `${p.label}, ` : ''}${series[p.si]?.name ?? ''}: ${xName} ${fx(p.x)}, ${yName} ${fy(p.y)}` : '';
+
+  $: legendItems = series.map((s, index) => ({ name: s.name, color: seriesColor(index), marker: seriesMarker(index) }));
+  $: hasPointLabels = points.some((p) => p.label);
+  $: tableRows = points.map((p) => ({
+    label: series[p.si]?.name ?? '',
+    cells: [...(hasPointLabels ? [p.label] : []), fx(p.x), fy(p.y)],
+  }));
+
+  function nearest(event) {
+    const box = event.currentTarget.getBoundingClientRect();
+    const ratio = box.width ? width / box.width : 1;
+    const x = (event.clientX - box.left) * ratio;
+    const y = (event.clientY - box.top) * ratio;
+    let best = null;
+    let bestDistance = REACH;
+    order.forEach((p, i) => {
+      const distance = Math.hypot(xPos(p.x) - x, yPos(p.y) - y);
+      if (distance <= bestDistance) {
+        best = i;
+        bestDistance = distance;
+      }
+    });
+    return best;
+  }
+
+  function choose(i) {
+    const p = order[i];
+    if (p) dispatch('select', { series: p.si, index: p.index, point: p.point });
+  }
+
+  function onClick(event) {
+    const i = nearest(event);
+    if (i === null) return;
+    cursor = i;
+    choose(i);
+  }
+
+  function onKeydown(event) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      choose(current);
+      return;
+    }
+    const next = stepIndex(event.key, current, count);
+    if (next === null) return;
+    event.preventDefault();
+    hovered = null;
+    cursor = next;
+  }
+
+  // The tooltip stays inside the chart: past the middle it opens on the other side.
+  $: tip = activePoint
+    ? {
+        left: xPos(activePoint.x),
+        top: yPos(activePoint.y),
+        flipX: xPos(activePoint.x) > width / 2,
+        flipY: yPos(activePoint.y) > height / 2,
+      }
+    : null;
+</script>
+
+<figure class="m-0 min-w-0 {className}" aria-label={label || undefined}>
+  {#if description}
+    <figcaption class="mb-2 text-xs text-ink-soft">{description}</figcaption>
+  {/if}
+  {#if !count}
+    <div
+      class="flex items-center justify-center rounded-ui border border-dashed border-line text-xs text-ink-faint"
+      style="height: {height}px"
+    >
+      {emptyLabel}
+    </div>
+  {:else}
+    <div
+      bind:clientWidth={measured}
+      dir="ltr"
+      role="slider"
+      tabindex="0"
+      aria-label={label}
+      aria-valuemin="1"
+      aria-valuemax={count}
+      aria-valuenow={current + 1}
+      aria-valuetext={spoken(order[current])}
+      class="relative touch-pan-y select-none rounded-ui outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--ui-focus)]"
+      on:keydown={onKeydown}
+      on:focus={() => (focused = true)}
+      on:blur={() => (focused = false)}
+    >
+      <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
+      <svg
+        width="100%"
+        {height}
+        viewBox="0 0 {width} {height}"
+        class="block overflow-visible"
+        aria-hidden="true"
+        on:pointermove={(event) => (hovered = nearest(event))}
+        on:pointerleave={() => (hovered = null)}
+        on:click={onClick}
+      >
+        {#each yScale.ticks as value, t (t)}
+          <line x1={pad.left} x2={pad.left + plotW} y1={yPos(value)} y2={yPos(value)} style="stroke: var(--ui-line)" />
+          <text
+            x={pad.left - 8}
+            y={yPos(value)}
+            dy="0.32em"
+            text-anchor="end"
+            class="tabular-nums"
+            style="fill: var(--ui-ink-faint); font-size: 11px">{yTicks[t]}</text
+          >
+        {/each}
+        {#each xScale.ticks as value, t (t)}
+          <line x1={xPos(value)} x2={xPos(value)} y1={pad.top} y2={pad.top + plotH} style="stroke: var(--ui-line)" />
+          {#if t % xStep === 0}
+            <text
+              x={xPos(value)}
+              y={pad.top + plotH + 16}
+              text-anchor={t === xScale.ticks.length - 1 ? 'end' : 'middle'}
+              class="tabular-nums"
+              style="fill: var(--ui-ink-faint); font-size: 11px">{xTicks[t]}</text
+            >
+          {/if}
+        {/each}
+        {#if xLabel}
+          <text
+            x={pad.left + plotW / 2}
+            y={height - 4}
+            text-anchor="middle"
+            style="fill: var(--ui-ink-soft); font-size: 11px">{xLabel}</text
+          >
+        {/if}
+        {#if yLabel}
+          <text
+            transform="translate(11 {pad.top + plotH / 2}) rotate(-90)"
+            text-anchor="middle"
+            style="fill: var(--ui-ink-soft); font-size: 11px">{yLabel}</text
+          >
+        {/if}
+
+        {#if activePoint}
+          <line
+            x1={xPos(activePoint.x)}
+            x2={xPos(activePoint.x)}
+            y1={pad.top}
+            y2={pad.top + plotH}
+            stroke-dasharray="3 3"
+            style="stroke: var(--ui-line-strong)"
+          />
+          <line
+            x1={pad.left}
+            x2={pad.left + plotW}
+            y1={yPos(activePoint.y)}
+            y2={yPos(activePoint.y)}
+            stroke-dasharray="3 3"
+            style="stroke: var(--ui-line-strong)"
+          />
+        {/if}
+
+        {#each points as p (`${p.si}-${p.index}`)}
+          <path
+            data-series={p.si}
+            d={markerPath(seriesMarker(p.si), xPos(p.x), yPos(p.y), r)}
+            fill-opacity="0.85"
+            style="fill: {seriesColor(p.si)}"
+          />
+        {/each}
+        {#if activePoint}
+          <path
+            d={markerPath(seriesMarker(activePoint.si), xPos(activePoint.x), yPos(activePoint.y), r + 2)}
+            stroke-width="2"
+            style="fill: {seriesColor(activePoint.si)}; stroke: var(--ui-bg)"
+          />
+        {/if}
+      </svg>
+
+      {#if tip}
+        <div
+          class="pointer-events-none absolute z-10 min-w-[8rem] max-w-[16rem] rounded-ui border border-line bg-canvas px-3 py-2 text-xs text-ink shadow-lift"
+          style="left: {tip.left}px; top: {tip.top}px; transform: translate({tip.flipX
+            ? 'calc(-100% - 12px)'
+            : '12px'}, {tip.flipY ? 'calc(-100% - 12px)' : '12px'})"
+          aria-hidden="true"
+        >
+          <p class="mb-1 flex items-center gap-2 font-bold">
+            <svg class="h-2.5 w-2.5 shrink-0" viewBox="0 0 12 12" style="color: {seriesColor(activePoint.si)}">
+              <path d={markerPath(seriesMarker(activePoint.si), 6, 6, 4)} fill="currentColor" />
+            </svg>
+            <span class="min-w-0 truncate">{activePoint.label || series[activePoint.si]?.name}</span>
+          </p>
+          {#if activePoint.label}
+            <p class="mb-1 truncate text-ink-soft">{series[activePoint.si]?.name}</p>
+          {/if}
+          <dl class="grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5">
+            <dt class="text-ink-soft">{xName}</dt>
+            <dd class="m-0 text-end tabular-nums">{fx(activePoint.x)}</dd>
+            <dt class="text-ink-soft">{yName}</dt>
+            <dd class="m-0 text-end tabular-nums">{fy(activePoint.y)}</dd>
+          </dl>
+        </div>
+      {/if}
+    </div>
+
+    {#if legend && series.length > 1}
+      <ChartLegend class="mt-3" items={legendItems} active={activePoint ? activePoint.si : null} />
+    {/if}
+    <ChartTable
+      caption={label}
+      heading={seriesHeading}
+      columns={[...(hasPointLabels ? [pointHeading] : []), xName, yName]}
+      rows={tableRows}
+    />
+  {/if}
+</figure>

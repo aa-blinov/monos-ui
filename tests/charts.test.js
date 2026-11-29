@@ -16,6 +16,9 @@ import BarChart from '../src/components/BarChart.svelte';
 import DonutChart from '../src/components/DonutChart.svelte';
 import Heatmap from '../src/components/Heatmap.svelte';
 import LineChart from '../src/components/LineChart.svelte';
+import ScatterChart from '../src/components/ScatterChart.svelte';
+import Sparkline from '../src/components/Sparkline.svelte';
+import Stat from '../src/components/Stat.svelte';
 import DirHarness from './fixtures/DirHarness.svelte';
 
 afterEach(() => cleanup());
@@ -374,5 +377,198 @@ describe('Heatmap', () => {
     const cell = document.querySelector('[data-cell="1-2"]');
     await fireEvent.keyDown(cell, { key: 'Enter' });
     expect(select.mock.calls[0][0].detail).toEqual({ row: 1, column: 2, value: 4 });
+  });
+});
+
+describe('Sparkline', () => {
+  const lineOf = (container) => container.querySelector('svg path[fill="none"]');
+
+  test('is one image named by its label and a summary of the run', () => {
+    render(Sparkline, { label: 'Signups', values: [12, 9, 20, 18], locale: 'en-US' });
+    const image = screen.getByRole('img', { name: 'Signups: from 12 to 18, low 9, high 20' });
+    expect(image.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
+  });
+
+  test('the summary words and the digits follow the props', () => {
+    render(Sparkline, {
+      label: 'Umsatz',
+      values: [1234.5, 2000],
+      locale: 'de-DE',
+      fromLabel: 'von',
+      toLabel: 'bis',
+      lowLabel: 'min.',
+      highLabel: 'max.',
+    });
+    expect(screen.getByRole('img').getAttribute('aria-label')).toBe(
+      'Umsatz: von 1.234,5 bis 2.000, min. 1.234,5, max. 2.000',
+    );
+  });
+
+  test('a gap breaks the line, and a lone value between gaps is still drawn', () => {
+    const { container } = render(Sparkline, { label: 'Load', values: [3, 4, null, 6, NaN, 2, 5], dot: false });
+    expect(lineOf(container).getAttribute('d').match(/M/g)).toHaveLength(2);
+    // The 6 stands alone, so it gets a dot of its own.
+    expect(container.querySelectorAll('svg circle')).toHaveLength(1);
+    expect(screen.getByRole('img').getAttribute('aria-label')).toBe('Load: from 3 to 5, low 2, high 6');
+  });
+
+  test('flat, single, negative and empty runs all draw inside the box', () => {
+    const flat = render(Sparkline, { label: 'Flat', values: [5, 5, 5] });
+    const ys = lineOf(flat.container)
+      .getAttribute('d')
+      .match(/[\d.]+(?=L|$)/g);
+    // A flat run sits mid-height rather than on an edge.
+    const height = Number(flat.container.querySelector('svg').getAttribute('viewBox').split(' ')[3]);
+    expect(new Set(ys).size).toBe(1);
+    expect(Number(ys[0])).toBeCloseTo(height / 2, 0);
+    cleanup();
+
+    const single = render(Sparkline, { label: 'One', values: [7] });
+    expect(screen.getByRole('img').getAttribute('aria-label')).toBe('One: 7');
+    expect(single.container.querySelectorAll('svg circle')).toHaveLength(1);
+    cleanup();
+
+    const negative = render(Sparkline, { label: 'Net', values: [-4, 2, -1], locale: 'en-US' });
+    expect(screen.getByRole('img').getAttribute('aria-label')).toBe('Net: from -4 to -1, low -4, high 2');
+    for (const n of lineOf(negative.container)
+      .getAttribute('d')
+      .match(/-?[\d.]+/g)
+      .map(Number)) {
+      expect(n).toBeGreaterThanOrEqual(0);
+    }
+    cleanup();
+
+    const empty = render(Sparkline, { label: 'Nothing', values: [null, undefined] });
+    expect(screen.getByRole('img').getAttribute('aria-label')).toBe('Nothing: No data');
+    expect(empty.container.querySelector('svg path')).toBeNull();
+  });
+
+  test('an area, the last-point dot and the high and low marks are each optional', () => {
+    const { container } = render(Sparkline, { label: 'Load', values: [3, 8, 1, 4], area: true, extremes: true });
+    expect(container.querySelector('svg path:not([fill="none"])')).toBeTruthy();
+    // Last point, highest and lowest.
+    expect(container.querySelectorAll('svg circle')).toHaveLength(3);
+  });
+
+  test('the tone picks a theme colour, never a literal one', () => {
+    const { container } = render(Sparkline, { label: 'Errors', values: [1, 2], tone: 'danger' });
+    expect(container.querySelector('[role="img"]').getAttribute('style')).toContain('var(--ui-danger-text)');
+  });
+
+  test('without a label it is decoration and hidden', () => {
+    const { container } = render(Sparkline, { values: [1, 2] });
+    expect(container.querySelector('[role="img"]')).toBeNull();
+    expect(container.firstElementChild.getAttribute('aria-hidden')).toBe('true');
+  });
+});
+
+describe('ScatterChart', () => {
+  const series = [
+    {
+      name: 'Notes',
+      points: [
+        { x: 120, y: 3, label: 'Draft' },
+        { x: 40, y: 9 },
+        { x: 300, y: 5 },
+      ],
+    },
+    {
+      name: 'Tasks',
+      points: [
+        { x: 80, y: 1 },
+        { x: null, y: 4 },
+      ],
+    },
+  ];
+
+  test('is one keyboard stop that walks the points from left to right', async () => {
+    render(ScatterChart, { label: 'Length and edits', series, xLabel: 'Words', yLabel: 'Edits', locale: 'en-US' });
+    const chart = screen.getByRole('slider', { name: 'Length and edits' });
+    expect(chart.tabIndex).toBe(0);
+    // A point without both numbers is not a point.
+    expect(chart.getAttribute('aria-valuemax')).toBe('4');
+    expect(chart.getAttribute('aria-valuetext')).toBe('Notes: Words 40, Edits 9');
+    await fireEvent.keyDown(chart, { key: 'ArrowRight' });
+    expect(chart.getAttribute('aria-valuetext')).toBe('Tasks: Words 80, Edits 1');
+    await fireEvent.keyDown(chart, { key: 'ArrowRight' });
+    expect(chart.getAttribute('aria-valuetext')).toBe('Draft, Notes: Words 120, Edits 3');
+    await fireEvent.keyDown(chart, { key: 'End' });
+    expect(chart.getAttribute('aria-valuenow')).toBe('4');
+    await fireEvent.keyDown(chart, { key: 'Home' });
+    expect(chart.getAttribute('aria-valuenow')).toBe('1');
+  });
+
+  test('both axes are round, and every series has its own marker', () => {
+    const { container } = render(ScatterChart, { label: 'L', series, locale: 'en-US' });
+    const ticks = [...container.querySelectorAll('svg text')].map((node) => node.textContent);
+    expect(ticks).toContain('0');
+    expect(ticks).toContain('300');
+    const marks = [...container.querySelectorAll('svg path[data-series]')];
+    expect(marks).toHaveLength(4);
+    expect(new Set(marks.filter((m) => m.dataset.series === '0').map((m) => m.getAttribute('style'))).size).toBe(1);
+    expect(marks.find((m) => m.dataset.series === '1').getAttribute('style')).toContain('var(--ui-chart-2)');
+  });
+
+  test('a focused chart shows the tooltip for its point', async () => {
+    const { container } = render(ScatterChart, { label: 'L', series, xLabel: 'Words', locale: 'en-US' });
+    const chart = screen.getByRole('slider');
+    await fireEvent.focus(chart);
+    await fireEvent.keyDown(chart, { key: 'End' });
+    const tip = container.querySelector('.shadow-lift');
+    expect(tip.textContent).toContain('Notes');
+    expect(tip.textContent).toContain('Words');
+    expect(tip.textContent).toContain('300');
+    await fireEvent.blur(chart);
+    expect(container.querySelector('.shadow-lift')).toBeNull();
+  });
+
+  test('a hidden table lists every point with its series', () => {
+    const { container } = render(ScatterChart, {
+      label: 'L',
+      series,
+      xLabel: 'Words',
+      yLabel: 'Edits',
+      locale: 'en-US',
+    });
+    const table = container.querySelector('.sr-only table');
+    const heads = [...table.querySelectorAll('thead th')].map((node) => node.textContent);
+    expect(heads).toEqual(['Series', 'Point', 'Words', 'Edits']);
+    const rows = [...table.querySelectorAll('tbody tr')].map((row) =>
+      [...row.children].map((cell) => cell.textContent),
+    );
+    expect(rows).toEqual([
+      ['Notes', 'Draft', '120', '3'],
+      ['Notes', '', '40', '9'],
+      ['Notes', '', '300', '5'],
+      ['Tasks', '', '80', '1'],
+    ]);
+  });
+
+  test('two series get a legend, Enter selects the point, and the plot reads left to right', async () => {
+    const { container } = render(DirHarness, { props: { component: ScatterChart, props: { label: 'L', series } } });
+    expect(container.querySelector('ul[aria-hidden="true"]').textContent).toContain('Tasks');
+    expect(screen.getByRole('slider').getAttribute('dir')).toBe('ltr');
+    cleanup();
+
+    const onSelect = vi.fn();
+    const own = render(ScatterChart, { label: 'L', series });
+    own.component.$on('select', (event) => onSelect(event.detail));
+    await fireEvent.keyDown(screen.getByRole('slider'), { key: 'Enter' });
+    expect(onSelect).toHaveBeenCalledWith({ series: 0, index: 1, point: { x: 40, y: 9 } });
+  });
+
+  test('no points shows the empty words and no keyboard stop', () => {
+    render(ScatterChart, { label: 'L', series: [{ name: 'A', points: [{ x: 'a', y: 1 }] }] });
+    expect(screen.queryByRole('slider')).toBeNull();
+    expect(screen.getByText('No data')).toBeTruthy();
+  });
+});
+
+describe('Stat', () => {
+  test('its sparkline is the kit Sparkline, hidden and in the delta tone', () => {
+    const { container } = render(Stat, { label: 'Words', value: '9.4k', spark: [1, 4, null, 8], delta: 3 });
+    const spark = container.querySelector('.text-success-text [aria-hidden="true"] svg');
+    expect(spark).toBeTruthy();
+    expect(spark.querySelector('path[fill="none"]').getAttribute('d').match(/M/g)).toHaveLength(1);
   });
 });

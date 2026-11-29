@@ -11,10 +11,12 @@
    * `formatDelta` turns the number into text and defaults to a signed value
    * with `deltaUnit` appended.
    *
-   * `spark` is an optional array of numbers drawn as a small line in
-   * `currentColor`; it is hidden from assistive tech, since the numbers that
-   * matter are already in the text.
+   * `spark` is an optional array of numbers drawn as a `Sparkline` in the
+   * delta's colour, with a gap for a null; it is hidden from assistive tech,
+   * since the numbers that matter are already in the text.
    */
+  import Sparkline from './Sparkline.svelte';
+
   export let label = '';
   export let value = '';
   export let unit = '';
@@ -52,22 +54,7 @@
         .filter(Boolean)
         .join(' ');
 
-  const width = 80;
-  const height = 24;
-  $: points = (() => {
-    if (!Array.isArray(spark) || spark.length < 2) return '';
-    const low = Math.min(...spark);
-    const high = Math.max(...spark);
-    const span = high - low || 1;
-    return spark
-      .map((number, index) => {
-        const x = (index / (spark.length - 1)) * width;
-        const y = height - 2 - ((number - low) / span) * (height - 4);
-        return `${x.toFixed(1)},${y.toFixed(1)}`;
-      })
-      .join(' ');
-  })();
-  $: lastPoint = points ? points.split(' ').at(-1).split(',') : null;
+  $: hasSpark = Array.isArray(spark) && spark.length > 1;
 </script>
 
 <div class="rounded-ui border border-line bg-surface p-4 {className}">
@@ -76,26 +63,10 @@
     <p class="min-w-0 text-2xl font-bold tabular-nums tracking-tight text-ink">
       {value}{#if unit}<span class="ms-1 text-sm font-normal text-ink-soft">{unit}</span>{/if}
     </p>
-    {#if points}
-      <svg
-        class="h-6 w-20 shrink-0 overflow-visible {tone}"
-        viewBox="0 0 {width} {height}"
-        fill="none"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <polyline
-          {points}
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          vector-effect="non-scaling-stroke"
-        />
-        {#if lastPoint}
-          <circle cx={lastPoint[0]} cy={lastPoint[1]} r="2" fill="currentColor" />
-        {/if}
-      </svg>
+    {#if hasSpark}
+      <span class="shrink-0 {tone}">
+        <Sparkline values={spark} tone="current" width={80} height={24} />
+      </span>
     {/if}
   </div>
   {#if hasDelta}

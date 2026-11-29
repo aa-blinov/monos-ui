@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.4.0
+
+### Added
+
+- `Sparkline` is a trend the size of a word, for a stat, a table cell, a list row or a sentence. It is one image named by its label and a summary of the run ("Signups: from 12 to 18, low 9, high 20") in the locale's digits, with the words as props. A gap breaks the line, a lone value between gaps is still drawn, a flat run sits mid-height, and the area, the last-point dot and the high and low marks are optional. Without a label it is decoration and hidden. `Stat` now draws its `spark` with it, so a `null` there leaves a gap.
+- `ScatterChart` puts points on two number axes, each with round ends around the data, in several series told apart by marker shape as well as colour. It is one keyboard stop that steps through the points from left to right and speaks each one ("Thesis draft, Notes: Words 1,320, Edits 21"), with guides and a tooltip on hover and focus, `select` on Enter or a click on the nearest point, and a hidden table of every point.
+- The gallery's Charts section shows both, with sparklines in stats, a list and a sentence.
+
 ## 3.3.1
 
 ### Fixed

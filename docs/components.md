@@ -1219,7 +1219,7 @@ Also `toneLabels` (`{ success: 'Done', warning: 'Warning', danger: 'Problem' }`)
 
 ## Stat
 
-`label`, `value`, `unit`, `delta`, `deltaUnit`, `deltaLabel`, `trend` (inferred from `delta`), `positive` (`up | down`), `spark` (numbers for a sparkline), `upWord`, `downWord`, `flatWord`, `formatDelta`. The change is spoken in words.
+`label`, `value`, `unit`, `delta`, `deltaUnit`, `deltaLabel`, `trend` (inferred from `delta`), `positive` (`up | down`), `spark` (numbers for a `Sparkline` in the delta's colour, `null` for a gap; hidden, since the text carries the numbers), `upWord`, `downWord`, `flatWord`, `formatDelta`. The change is spoken in words.
 
 ## LineChart
 
@@ -1244,6 +1244,18 @@ Parts of a whole as a ring with the total in the middle. A part under the pointe
 `rows` and `columns` (labels), `values` (`values[row][column]`, `null` for an empty cell), `label`, `description`, `min`, `max`, `format(value)`, `locale`, `cellSize` (`28`), `columnStep` (`1`), `lowLabel` (`Less`), `highLabel` (`More`), `missingLabel`, `emptyLabel`, `class`. Event: `select` with `{ row, column, value }`.
 
 Values over two axes as shades of `--ui-chart-1`, mixed with transparency so the grid sits on any surface; the faintest value still reads as a filled cell, and an empty one is outlined. It is a table with the WAI-ARIA grid pattern: one keyboard stop, arrows between cells (Left and Right follow the reading direction), Home and End along the row, Ctrl+Home and Ctrl+End to the corners; Enter or a click dispatches `select`. Every cell holds its value as text, so a screen reader hears the row, the column and the value; a tooltip shows the same on hover and focus. `columnStep` draws every n-th column heading for a long run such as weeks; the others stay in the table for a screen reader. A wide grid scrolls sideways inside its box.
+
+## ScatterChart
+
+`series` (`{ name, points: { x, y, label? }[] }[]`), `label`, `description`, `height` (`280`), `xLabel`, `yLabel`, `xMin`, `xMax`, `yMin`, `yMax`, `xFormat(value)`, `format(value)` (for y), `locale`, `legend` (`true`, shown from two series), `r` (`4`, the marker radius), `seriesHeading` (`Series`), `pointHeading` (`Point`), `emptyLabel`, `class`. Event: `select` with `{ series, index, point }`, where `index` is the point's place in its series.
+
+Points on two number axes. A point without two numbers is left out; both axes get round ends around the data and need not start at zero. One keyboard stop with the slider role, as in `LineChart`, stepping through the points from left to right (lower first on a shared x), starting from the leftmost; `aria-valuetext` is "Thesis draft, Notes: Words 1,320, Edits 21", with `x` and `y` standing in for missing axis names. The pointer picks the nearest point within 24px. Guides, a larger marker and a tooltip show the point under the pointer or the keyboard, and Enter or a click dispatches `select`. The hidden table lists every point under `seriesHeading`, `pointHeading` (only when a point has a label) and the two axis names. Each series has a marker shape as well as a colour. The plot reads left to right in either direction.
+
+## Sparkline
+
+`values` (numbers, `null` for a gap), `label`, `tone` (`accent | success | warning | danger | info | neutral | current`), `area`, `dot` (`true`, marks the last value), `extremes` (marks the highest and lowest), `width` (`6em`) and `height` (`1.5em`), each a number of pixels or a CSS length, `format(value)`, `locale`, `fromLabel` (`from`), `toLabel` (`to`), `lowLabel` (`low`), `highLabel` (`high`), `emptyLabel` (`No data`), `class`.
+
+A trend the size of a word, with no axes, for a stat, a table cell, a list row or a sentence; the default size follows the text around it. It is one image named by `label` and a summary of the run: "Signups: from 12 to 18, low 9, high 20", one value alone, or `emptyLabel`. Without `label` it is decoration and hidden, for a place whose text already says the numbers (`Stat` draws it so). A gap breaks the line, a value alone between gaps is drawn as a dot, and a flat run sits mid-height. `current` takes the surrounding text colour.
 
 ## Rating
 
