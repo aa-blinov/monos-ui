@@ -1,5 +1,16 @@
 <script>
-  import { BottomNav, BottomSheet, Button, Fab, ListRow, SegmentedControl, TopBar } from '../../src/index.js';
+  import {
+    BottomNav,
+    BottomSheet,
+    Button,
+    CollapsingHeader,
+    Fab,
+    ListRow,
+    PullToRefresh,
+    SegmentedControl,
+    SwipeRow,
+    TopBar,
+  } from '../../src/index.js';
 
   let tab = 'notes';
   let phone = 'iphone';
@@ -21,6 +32,50 @@
   };
 
   const sorts = ['Recent', 'Title', 'Folder'];
+
+  // Swipe, pull and the collapsing title share one list of notes.
+  let inbox = [
+    { id: 'standup', title: 'Standup notes', description: 'Work, 9:30' },
+    { id: 'groceries', title: 'Groceries', description: 'Home, yesterday' },
+    { id: 'books', title: 'Books to read', description: 'Personal, Monday' },
+    { id: 'ideas', title: 'Ideas for the garden', description: 'Home, last week' },
+    { id: 'taxes', title: 'Taxes 2025', description: 'Finance, last month' },
+    { id: 'trip', title: 'Trip to Porto', description: 'Travel, March' },
+    { id: 'recipes', title: 'Recipes', description: 'Home, February' },
+    { id: 'gifts', title: 'Gift ideas', description: 'Personal, January' },
+  ];
+  let pinned = [];
+  let swipeNote = 'Swipe a row, or use its More actions button.';
+  let headerBox;
+  let refreshing = false;
+  let pullBox;
+  let refreshedAt = 'never';
+
+  const startActions = [{ value: 'pin', label: 'Pin', tone: 'accent' }];
+  const endActions = [
+    { value: 'delete', label: 'Delete', tone: 'danger' },
+    { value: 'archive', label: 'Archive' },
+  ];
+
+  function onSwipeAction(note, { value }) {
+    if (value === 'pin') {
+      pinned = pinned.includes(note.id) ? pinned.filter((id) => id !== note.id) : [...pinned, note.id];
+      swipeNote = `${pinned.includes(note.id) ? 'Pinned' : 'Unpinned'} "${note.title}".`;
+    } else {
+      inbox = inbox.filter((item) => item.id !== note.id);
+      swipeNote = `${value === 'delete' ? 'Deleted' : 'Archived'} "${note.title}".`;
+    }
+  }
+
+  function reload() {
+    // A pretend request, so the spinner is seen for a moment.
+    return new Promise((resolve) =>
+      setTimeout(() => {
+        refreshedAt = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        resolve();
+      }, 900),
+    );
+  }
 </script>
 
 <section id="mobile" class="mt-12 scroll-mt-20">
@@ -105,6 +160,62 @@
           <ListRow title="Locked" disabled />
         </div>
       </div>
+    </div>
+  </div>
+
+  <h2 class="mt-12 text-sm font-bold">Swipe, pull and a collapsing title</h2>
+  <p class="mt-1 max-w-xl text-xs leading-relaxed text-ink-soft">
+    Drag a row sideways to uncover its actions; a long drag runs the outer one. Every action is also in the row's More
+    actions menu. The title gives way to a compact bar as the list scrolls. With a finger, pull the second list down to
+    refresh it, or use its button.
+  </p>
+  <div class="mt-6 grid gap-8 md:grid-cols-2">
+    <div class="flex min-w-0 flex-col items-center gap-3">
+      <div
+        bind:this={headerBox}
+        class="relative h-[30rem] w-[19rem] max-w-full overflow-y-auto rounded-[1.75rem] border-2 border-line-strong bg-canvas shadow-lift"
+      >
+        <CollapsingHeader title="Inbox" subtitle="{inbox.length} notes" back scrollTarget={headerBox} />
+        <div class="divide-y divide-line border-y border-line">
+          {#each inbox as note (note.id)}
+            <SwipeRow
+              {startActions}
+              {endActions}
+              moreLabel="More actions for {note.title}"
+              on:action={(event) => onSwipeAction(note, event.detail)}
+            >
+              <ListRow title={note.title} description={note.description}>
+                <svelte:fragment slot="trailing">
+                  {#if pinned.includes(note.id)}
+                    <span class="text-whisper uppercase tracking-widest text-accent-text">Pinned</span>
+                  {/if}
+                </svelte:fragment>
+              </ListRow>
+            </SwipeRow>
+          {/each}
+        </div>
+      </div>
+      <p class="text-xs text-ink-faint" aria-live="polite">{swipeNote}</p>
+    </div>
+    <div class="flex min-w-0 flex-col items-center gap-3">
+      <PullToRefresh
+        label="Notes to refresh"
+        height="30rem"
+        bind:this={pullBox}
+        bind:refreshing
+        onRefresh={reload}
+        class="w-[19rem] max-w-full overflow-hidden rounded-[1.75rem] border-2 border-line-strong bg-canvas shadow-lift"
+      >
+        <div class="divide-y divide-line">
+          {#each inbox as note (note.id)}
+            <ListRow title={note.title} description={note.description} navigates />
+          {/each}
+        </div>
+      </PullToRefresh>
+      <Button variant="secondary" size="sm" disabled={refreshing} on:click={() => pullBox.refresh()}
+        >{refreshing ? 'Refreshing' : 'Refresh'}</Button
+      >
+      <p class="text-xs text-ink-faint">Last refreshed: {refreshedAt}</p>
     </div>
   </div>
 </section>

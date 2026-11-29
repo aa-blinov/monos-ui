@@ -1,5 +1,5 @@
 <script>
-  import { InlineEdit, Table } from '../../src/index.js';
+  import { InlineEdit, Switch, Table } from '../../src/index.js';
 
   let tableSort = { key: 'name', direction: 'asc' };
   let tableSelected = [];
@@ -35,6 +35,28 @@
     { key: 'folder', label: 'Folder' },
     { key: 'words', label: 'Words', align: 'right', sortable: true },
   ];
+
+  // Filters and groups over a small list, so the result is easy to follow.
+  const tasks = [
+    { id: 't1', task: 'Draft the release notes', owner: 'Ada', status: 'In progress', priority: 2 },
+    { id: 't2', task: 'Review the chart colours', owner: 'Grace', status: 'Done', priority: 1 },
+    { id: 't3', task: 'Fix the swipe on Android', owner: 'Linus', status: 'In progress', priority: 1 },
+    { id: 't4', task: 'Write the migration guide', owner: 'Ada', status: 'To do', priority: 3 },
+    { id: 't5', task: 'Record the demo video', owner: 'Grace', status: 'To do', priority: 2 },
+    { id: 't6', task: 'Update the screenshots', owner: 'Linus', status: 'Done', priority: 3 },
+    { id: 't7', task: 'Answer the support queue', owner: 'Ada', status: 'In progress', priority: 2 },
+  ];
+  const taskColumns = [
+    { key: 'task', label: 'Task', sortable: true, filter: 'text' },
+    { key: 'owner', label: 'Owner', filter: 'select', filterOptions: ['Ada', 'Grace', 'Linus'] },
+    { key: 'status', label: 'Status' },
+    { key: 'priority', label: 'Priority', align: 'right', sortable: true },
+  ];
+  let taskFilters = {};
+  let taskSort = { key: 'priority', direction: 'asc' };
+  let taskSelected = [];
+  let taskCollapsed = ['Done'];
+  let grouped = true;
 
   function rename(row, value) {
     logRows = logRows.map((item) => (item.id === row.id ? { ...item, name: value } : item));
@@ -109,4 +131,33 @@
       </svelte:fragment>
     </Table>
   </div>
+</section>
+
+<section id="table-filters" class="mt-10 scroll-mt-20">
+  <h3 class="text-sm font-bold">Filters and groups</h3>
+  <p class="mt-1 max-w-2xl text-xs text-ink-soft">
+    The funnel in a header filters that column: words for Task, a list for Owner. Active filters show as chips above the
+    table. Rows sit under their status; a group header folds its rows and its checkbox selects them.
+  </p>
+  <div class="mt-3">
+    <Switch bind:checked={grouped}>Group by status</Switch>
+  </div>
+  <div class="mt-4">
+    <Table
+      columns={taskColumns}
+      rows={tasks}
+      bind:filters={taskFilters}
+      bind:sort={taskSort}
+      bind:selected={taskSelected}
+      bind:collapsedGroups={taskCollapsed}
+      groupBy={grouped ? 'status' : null}
+      selectable
+      caption="Tasks for this release"
+    />
+  </div>
+  <p class="mt-2 text-whisper uppercase tracking-widest text-ink-faint">
+    {taskSelected.length} selected{Object.keys(taskFilters).length
+      ? `, filtered by ${Object.keys(taskFilters).join(' and ')}`
+      : ''}
+  </p>
 </section>

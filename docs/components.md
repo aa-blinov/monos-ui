@@ -422,38 +422,49 @@ With `src` it shows the picture; without it, the initials of `name` (two letters
 
 ## Table
 
-| Prop             | Type                                                      | Default           |
-| ---------------- | --------------------------------------------------------- | ----------------- |
-| `columns`        | `{ key, label, align?, width?, sortable?, sortValue? }[]` | `[]`              |
-| `rows`           | object[]                                                  | `[]`              |
-| `rowKey`         | string \| `(row) => key`                                  | `id`              |
-| `caption`        | string                                                    | `''`              |
-| `density`        | `comfortable \| compact`                                  | `comfortable`     |
-| `selectable`     | boolean                                                   | `false`           |
-| `selected`       | key[]                                                     | `[]` (bindable)   |
-| `sort`           | `{ key, direction } \| null`                              | `null` (bindable) |
-| `manualSort`     | boolean                                                   | `false`           |
-| `stickyHeader`   | boolean                                                   | `true`            |
-| `emptyLabel`     | string                                                    | `No rows`         |
-| `selectAllLabel` | string                                                    | `Select all rows` |
-| `selectRowLabel` | `(row, index) => string`                                  | `Select row N`    |
-| `resizable`      | boolean                                                   | `false`           |
-| `widths`         | `{ [key]: px }`                                           | `{}` (bindable)   |
-| `minColumnWidth` | number (px)                                               | `64`              |
-| `resizeLabel`    | `(column) => string`                                      | `Resize <label>`  |
-| `hiddenColumns`  | key[]                                                     | `[]` (bindable)   |
-| `columnsMenu`    | boolean                                                   | `false`           |
-| `columnsLabel`   | string                                                    | `Columns`         |
-| `virtual`        | boolean                                                   | `false`           |
-| `rowHeight`      | number (px)                                               | `40`              |
-| `height`         | number (px)                                               | `400`             |
-| `overscan`       | number (rows)                                             | `6`               |
+| Prop              | Type                                                      | Default           |
+| ----------------- | --------------------------------------------------------- | ----------------- |
+| `columns`         | `{ key, label, align?, width?, sortable?, sortValue? }[]` | `[]`              |
+| `rows`            | object[]                                                  | `[]`              |
+| `rowKey`          | string \| `(row) => key`                                  | `id`              |
+| `caption`         | string                                                    | `''`              |
+| `density`         | `comfortable \| compact`                                  | `comfortable`     |
+| `selectable`      | boolean                                                   | `false`           |
+| `selected`        | key[]                                                     | `[]` (bindable)   |
+| `sort`            | `{ key, direction } \| null`                              | `null` (bindable) |
+| `manualSort`      | boolean                                                   | `false`           |
+| `stickyHeader`    | boolean                                                   | `true`            |
+| `emptyLabel`      | string                                                    | `No rows`         |
+| `selectAllLabel`  | string                                                    | `Select all rows` |
+| `selectRowLabel`  | `(row, index) => string`                                  | `Select row N`    |
+| `resizable`       | boolean                                                   | `false`           |
+| `widths`          | `{ [key]: px }`                                           | `{}` (bindable)   |
+| `minColumnWidth`  | number (px)                                               | `64`              |
+| `resizeLabel`     | `(column) => string`                                      | `Resize <label>`  |
+| `hiddenColumns`   | key[]                                                     | `[]` (bindable)   |
+| `columnsMenu`     | boolean                                                   | `false`           |
+| `columnsLabel`    | string                                                    | `Columns`         |
+| `virtual`         | boolean                                                   | `false`           |
+| `rowHeight`       | number (px)                                               | `40`              |
+| `height`          | number (px)                                               | `400`             |
+| `overscan`        | number (rows)                                             | `6`               |
+| `filters`         | `{ [key]: value }`                                        | `{}` (bindable)   |
+| `manualFilter`    | boolean                                                   | `false`           |
+| `groupBy`         | key \| `(row) => groupKey` \| `null`                      | `null`            |
+| `groupLabel`      | `(groupKey, rows) => string`                              | the key           |
+| `collapsedGroups` | groupKey[]                                                | `[]` (bindable)   |
 
-Events: `sort` with the next sort or `null`, `select` with the selected keys, `resize` with `{ key, width }` when a drag ends or a key changes a width, `columns` with the hidden keys. A sort cycles ascending, descending and off; without `manualSort` the table sorts by the column key (or `sortValue(row)`). The header uses `aria-sort`; the caption is screen-reader only. Cells render `row[column.key]` or the `cell` slot (`let:row let:column let:value`); `empty` replaces the empty row. Row actions belong in a cell, not on the row. A column's `align` (`left | center | right`) is drawn as start, centre and end, so it mirrors in right-to-left text.
+Filter and group labels, all props: `filterLabel(column, value)` (`Filter Name` or `Filter Name: value`), `filterFieldLabel(column)` (`Filter by Name`), `anyLabel` (`Any`), `clearFilterLabel` (`Clear`), `clearFiltersLabel` (`Clear filters`), `removeFilterLabel(column, value)`, `resultsLabel(count)` (`4 rows`), `groupCountLabel(count)` (`4 rows`), `selectGroupLabel(label)` (`Select <label>`).
+
+Events: `sort` with the next sort or `null`, `select` with the selected keys, `resize` with `{ key, width }` when a drag ends or a key changes a width, `columns` with the hidden keys, `filter` with the filters, `group` with the collapsed group keys. A sort cycles ascending, descending and off; without `manualSort` the table sorts by the column key (or `sortValue(row)`). The header uses `aria-sort`; the caption is screen-reader only. Cells render `row[column.key]` or the `cell` slot (`let:row let:column let:value`); `empty` replaces the empty row. Row actions belong in a cell, not on the row. A column's `align` (`left | center | right`) is drawn as start, centre and end, so it mirrors in right-to-left text.
 
 With `resizable`, each header carries a WAI-ARIA window splitter (`role="separator"`, named by `resizeLabel`). Drag it, or focus it and use Left/Right (16px, 64px with Shift; they follow the reading direction); Enter or a double click drops the column's entry from `widths`, back to its `width`. The separator always reports `aria-valuenow`, the stored width or the drawn one, and `aria-valuemin` is `minColumnWidth`. `columnsMenu` puts a `columnsLabel` button above the table that opens a popover of checkboxes, one per column; the last visible column cannot be hidden.
 
 With `virtual`, the table scrolls in a box at most `height` pixels tall and only the rows in view are in the page, plus `overscan` rows each side; every row has to be `rowHeight` pixels tall. The table keeps `aria-rowcount` and each row its `aria-rowindex`, so a screen reader still hears the real size and position. Rows outside the window are not in the page, as in `VirtualList`.
+
+A column with `filter: 'text'` or `filter: 'select'` gets a funnel button in its header; `filterOptions` lists a select filter's choices (strings or `{ value, label }`), and `filterValue(row)` can give a column something other than its cell to match. The button opens a small dialog with one field, moved to the body so the table's sideways scroll cannot clip it; Escape returns focus to the button, Enter in a text field closes it, and the filter applies as a person types. A text filter matches anywhere in the cell, ignoring case; a select filter matches exactly. An active filter colours its funnel, puts its value in the button's name ("Filter Kind: Folder") and shows as a removable chip above the table beside "Clear filters"; after each change the row count is announced through a polite live region. Rows are filtered before they are sorted, and "Select all" selects the rows that pass. With `manualFilter`, the table only reports `filters` and the host passes the filtered rows.
+
+`groupBy` puts the rows under a header row per group. Groups come in the order they first appear after sorting, so sorting by the grouping column orders the groups, and rows are sorted inside each group. A header is a button with `aria-expanded` that folds its rows (the keys are kept in `collapsedGroups`), with the label and the row count; with `selectable` its checkbox selects or clears the group's rows and shows a mixed state when some are chosen. Grouping works with `virtual`: a header is a row of the same `rowHeight`, and `aria-rowcount` and `aria-rowindex` count headers and visible rows.
 
 An editable cell is an `InlineEdit` in the `cell` slot; the table stays a plain table and the host writes the change back to its rows:
 
@@ -749,6 +760,26 @@ The tab bar at the foot of a phone screen: three to five destinations. It pads i
 | `class` | string  | `''`    |                                                                |
 
 Slot: `icon` (receives `item` and `active`). Event: `change` (detail is the id).
+
+## SwipeRow
+
+`startActions` and `endActions` (`{ value, label, tone?, icon? }[]`, tone `neutral | accent | danger`), `open` (`null | start | end`, bindable), `fullSwipe` (`true`), `actionWidth` (`76`), `moreLabel` (`More actions`), `disabled`, `surfaceClass` (`bg-canvas`), `class`. Events: `action` with `{ value, side }`, `open` with `{ side }`, `close`.
+
+A row with actions behind it. Dragging the row towards the end uncovers the start actions, towards the start the end actions, so the sides mirror in right-to-left text. On release the row snaps open when it has travelled half of the actions' width and shut otherwise; with `fullSwipe`, a drag past 60% of the row runs the side's first action, which sits at the outer edge. A drag counts only once it is clearly sideways, so a vertical finger still scrolls the list (`touch-action: pan-y`); a mouse and a pen drag as well. A press on an open row, a press elsewhere or Escape closes it, and the row's own link or button does not fire for that press.
+
+A swipe is never the only way: every action is also in a "More actions" menu at the end of the row, always shown with a fine pointer and visually hidden until it takes focus on a touch screen, so a keyboard and a screen reader reach it. The actions behind a closed row are hidden from both. The default slot is the row, typically a `ListRow`; `surfaceClass` is its background, which has to be opaque to cover the actions. The row settles on the kit's curve, and reduced motion turns the settle into a jump.
+
+## PullToRefresh
+
+`refreshing` (bindable), `onRefresh` (a function returning a promise), `threshold` (`64`), `max` (`120`), `height` (a CSS length), `label`, `pullLabel` (`Pull to refresh`), `releaseLabel` (`Release to refresh`), `refreshingLabel` (`Refreshing`), `doneLabel` (`Updated`), `disabled`, `class`. Event: `refresh`. Method: `refresh()`.
+
+A scrolling box whose top, pulled down with a finger past `threshold` and let go, refreshes the content. The pull follows the finger less and less and never passes `max`; a Spinner holds the place while `refreshing` is true, the box is `aria-busy`, and a polite live region says `refreshingLabel` and then `doneLabel`. The host answers `refresh` and sets `refreshing` back to false, or passes `onRefresh` and the box waits for its promise. Only touch pulls: a mouse or a trackpad scrolls as always, and the box sets `overscroll-behavior-y: contain` so the browser's own pull-to-refresh and bounce stay out of the way. A pull is a gesture, so give a person a button that calls `refresh()` as well. With `label` the box is a named, focusable region a keyboard can scroll.
+
+## CollapsingHeader
+
+`title`, `subtitle`, `back`, `backLabel` (`Back`), `scrollTarget` (an element, or `null` for the page), `collapsed` (bound out), `bordered` (`true`), `class` (on the bar). Event: `back`. Slots: default (the large title), `leading`, `actions`, `below`.
+
+The top of a phone screen: a compact bar that sticks to the top with the safe-area insets, over a large title that scrolls with the content. The bar's small title and its hairline appear only once the large title has scrolled under the bar, so the name is never shown twice. The large title is the screen's one heading (`h1`); the small one repeats it for the eye and is hidden from assistive tech. It has no wrapper, so the bar stays up for the whole of its scrolling parent; put it first in the page or in the box passed as `scrollTarget`. The `below` slot (a search field) sits under the large title and scrolls away with it. The small title fades on the kit's timing, and reduced motion turns the fade into a cut.
 
 ## BottomSheet
 
