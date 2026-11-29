@@ -150,6 +150,17 @@ describe('LineChart', () => {
     expect(container.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
   });
 
+  test('without a labels heading the table corner is a plain cell, not an empty header', () => {
+    render(LineChart, { label: 'Notes', labels: months, series });
+    const table = screen.getByRole('table', { name: 'Notes' });
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((cell) => cell.textContent),
+    ).toEqual(['Created', 'Edited']);
+    expect(table.querySelector('thead tr').firstElementChild.tagName).toBe('TD');
+  });
+
   test('two series get a legend with a marker shape each; one series does not', () => {
     const { container, component } = render(LineChart, { label: 'Notes', labels: months, series });
     const legend = container.querySelector('ul[aria-hidden="true"]');

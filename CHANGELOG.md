@@ -1,5 +1,41 @@
 # Changelog
 
+## 3.3.0
+
+Thirteen components and three helpers for websites as well as apps: a site's header, footer and banners, article pages, pricing and landing blocks, validated forms, and a brand's own theme held to the kit's contrast rules. Each was reviewed independently after it was built, and every defect found has a test.
+
+### Added
+
+- Site chrome:
+  - `NavigationMenu` is a site header's navigation with dropdowns and a mega-menu, built on the WAI-ARIA disclosure pattern with arrow keys, Escape and hover intent. Below a breakpoint it folds into a drawer with the same tree.
+  - `SiteFooter` holds link columns as named nav landmarks, with brand, newsletter and legal slots.
+  - `AnnouncementBar` is a slim announcement region. Its tones are said in words, and a dismissal is remembered per id.
+  - `CookieConsent` is a non-modal cookie banner where Reject all is as easy as Accept all. It has a dialog of per-category switches, stored decisions and `openSettings()`. It never takes focus on load, survives blocked storage, and hands focus back sensibly after a decision.
+- Articles:
+  - `TableOfContents` lists a page's sections in a named nav, from `items` or collected headings, with the section being read marked. A link scrolls, adds the hash and moves focus to the heading, and on a phone it folds into an "On this page" disclosure.
+  - `Figure` is a picture that keeps its proportions behind a skeleton or a blurred placeholder while it loads. It loads lazily, falls back to its alt text, and can zoom into a Lightbox. `alt` is required.
+  - `Footnotes` and `FootnoteRef` number notes in the order the text first mentions them, also when references come and go. A note is shared by `id` and has links back to every reference.
+  - `ArticleMeta` shows author, dates, reading time and tags. A date written as `YYYY-MM-DD` is a calendar day in every time zone.
+- Marketing:
+  - `PricingTable` sets plans side by side with a Monthly / Yearly switch that names the yearly saving in words and never overstates it. It has an optional comparison table with spoken marks, and with `name` it becomes a radio group for a form.
+  - `Testimonial` and `Testimonials` show customer quotes as `figure` / `blockquote` / `figcaption` with a spoken rating, in a grid or the kit's carousel.
+  - `--ui-text-display-sm/md/lg` and `text-display-sm/md/lg` are fluid display type for marketing headings.
+- Forms:
+  - `ErrorSummary` is the GOV.UK error summary. Errors are listed in page order as links that focus their field. It takes focus after a failed submit, including a summary that appears only then, and never steals focus later.
+  - `createForm` validates without a dependency, with the rules `required`, `minLength`, `maxLength`, `min`, `max`, `pattern`, `email` and `match`. A fixed mistake clears as it is typed. Server errors stay until the next valid submit and never lock the form. A double submit is ignored, and a valid form without a handler still posts.
+- Your own theme: `checkTheme`, `themeCss` and `fixTheme`.
+  - A brand's light and dark palette is held to every contrast rule the built-in themes pass, and written as `[data-theme]` CSS in all three modes.
+  - Its inks can be nudged to pass while keeping their hue. A fix never adds a failure.
+  - The theme tests and `checkTheme` read one list of rules, so they cannot drift.
+- The gallery has Site chrome, Articles, Landing blocks and Your theme sections, and a sign-up form in Forms.
+
+### Fixed
+
+- `HoverCard` no longer adds a space after its trigger, and its card is a `span`, so a hover card inside a paragraph keeps the paragraph whole in server-rendered HTML.
+- Field hints and errors keep their final full stop at the end in right-to-left text, and `aria-describedby` points only at the line that is shown.
+- A chart's hidden table no longer has an empty header cell when `labelsHeading` is not given.
+- A readable status colour for a custom palette tries the other direction when the page's fails, rather than settling on pure black or white. The built-in themes are unchanged.
+
 ## 3.2.1
 
 Dates and times follow a new `locale` straight away.
