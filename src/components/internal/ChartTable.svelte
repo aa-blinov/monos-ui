@@ -17,7 +17,9 @@
     {#if caption}<caption>{caption}</caption>{/if}
     <thead>
       <tr>
-        <th scope="col">{heading}</th>
+        <!-- An empty header cell is announced as a header with no name; without a
+             heading the corner is a plain cell. -->
+        {#if heading}<th scope="col">{heading}</th>{:else}<td></td>{/if}
         {#each columns as column, index (index)}
           <th scope="col">{column}</th>
         {/each}

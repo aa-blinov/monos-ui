@@ -99,4 +99,7 @@ new kit.ErrorSummary({ target: document.body, props: { errors: [{ id: 'email' }]
     return `${where} ${ts.flattenDiagnosticMessageText(item.messageText, '\n')}`;
   });
   assert.deepEqual(messages, []);
-});
+  // A full TypeScript program over every declaration takes about three seconds
+  // alone, and more beside the other suites on a busy machine; the default five
+  // seconds failed there, not the declarations.
+}, 60000);
