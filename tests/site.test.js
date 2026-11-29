@@ -220,6 +220,41 @@ describe('NavigationMenu', () => {
       expect(document.activeElement).toBe(link);
     });
 
+    test('focus left on a group button does not keep a hover-opened group from closing', async () => {
+      vi.useFakeTimers();
+      render(NavigationMenu, { items, hoverDelay: 100 });
+      const resources = button('Resources');
+      const item = resources.closest('li');
+      // Repro A: open and close with clicks, focus stays on the button, then hover and leave.
+      resources.focus();
+      await fireEvent.click(resources);
+      await settle();
+      await fireEvent.click(resources);
+      await settle();
+      await fireEvent.pointerEnter(item, { pointerType: 'mouse' });
+      vi.advanceTimersByTime(150);
+      await settle();
+      expect(resources.getAttribute('aria-expanded')).toBe('true');
+      await fireEvent.pointerLeave(item, { pointerType: 'mouse' });
+      vi.advanceTimersByTime(1000);
+      await settle();
+      expect(resources.getAttribute('aria-expanded')).toBe('false');
+      // Repro B: click open, hover another group, hover back, leave.
+      await fireEvent.click(resources);
+      await settle();
+      await fireEvent.pointerEnter(button('Product').closest('li'), { pointerType: 'mouse' });
+      vi.advanceTimersByTime(150);
+      await settle();
+      await fireEvent.pointerEnter(item, { pointerType: 'mouse' });
+      vi.advanceTimersByTime(150);
+      await settle();
+      expect(resources.getAttribute('aria-expanded')).toBe('true');
+      await fireEvent.pointerLeave(item, { pointerType: 'mouse' });
+      vi.advanceTimersByTime(1000);
+      await settle();
+      expect(resources.getAttribute('aria-expanded')).toBe('false');
+    });
+
     test('a touch does not open on hover', async () => {
       vi.useFakeTimers();
       render(NavigationMenu, { items, hoverDelay: 100 });
@@ -436,6 +471,46 @@ describe('CookieConsent', () => {
     await settle();
     expect(document.activeElement).toBe(main);
     main.remove();
+  });
+
+  test('an invalid returnFocus selector is skipped, not thrown', async () => {
+    const before = document.createElement('button');
+    before.textContent = 'Read more';
+    document.body.appendChild(before);
+    const unhandled = vi.fn();
+    process.on('unhandledRejection', unhandled);
+    try {
+      render(CookieConsent, { returnFocus: '##bad' });
+      await settle();
+      before.focus();
+      const accept = within(region()).getByRole('button', { name: 'Accept all' });
+      accept.focus();
+      await fireEvent.click(accept);
+      await vi.waitFor(() => expect(screen.queryByRole('region', { name: 'Cookies' })).toBeNull());
+      await settle();
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(unhandled).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(before);
+    } finally {
+      process.off('unhandledRejection', unhandled);
+      before.remove();
+    }
+  });
+
+  test('with no earlier focus and no main, focus goes to the first control on the page', async () => {
+    const first = document.createElement('a');
+    first.href = '#top';
+    first.textContent = 'Skip to content';
+    document.body.prepend(first);
+    render(CookieConsent, {});
+    await settle();
+    const reject = within(region()).getByRole('button', { name: 'Reject all' });
+    reject.focus();
+    await fireEvent.click(reject);
+    await vi.waitFor(() => expect(screen.queryByRole('region', { name: 'Cookies' })).toBeNull());
+    await settle();
+    expect(document.activeElement).toBe(first);
+    first.remove();
   });
 
   test('a stored decision keeps the banner away on the next visit', () => {

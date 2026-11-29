@@ -47,10 +47,11 @@
    * When a decision removes the control that had focus (a banner button, or
    * the Choose button a closing dialog returns to), focus goes to `returnFocus`
    * (an element or a selector), else to what had it before the banner, else to
-   * the page's `main`. The banner renders only once mounted in the browser, so
+   * the page's `main`, else to the page's first focusable control. The banner renders only once mounted in the browser, so
    * server-rendered pages never flash a banner the stored choice would hide.
    */
   import { createEventDispatcher, onMount, tick } from 'svelte';
+  import { TABBABLE } from '../floating.js';
   import { rise } from '../motion.js';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
@@ -134,13 +135,23 @@
 
   function target() {
     if (returnFocus) {
-      const element = typeof returnFocus === 'string' ? document.querySelector(returnFocus) : returnFocus;
+      let element = null;
+      try {
+        element = typeof returnFocus === 'string' ? document.querySelector(returnFocus) : returnFocus;
+      } catch {
+        // An invalid selector falls through to the next choice rather than throwing.
+      }
       if (element?.isConnected) return element;
     }
     if (before?.isConnected && !banner?.contains(before)) return before;
     const main = document.querySelector('main');
-    if (main && !main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
-    return main;
+    if (main) {
+      if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
+      return main;
+    }
+    // Last, the page's first focusable control, so the next Tab continues from the
+    // top rather than from nowhere.
+    return [...document.querySelectorAll(TABBABLE)].find((element) => !leaving?.contains(element)) || null;
   }
 
   // After the banner has left (and the dialog has returned focus into it), focus
@@ -151,8 +162,8 @@
     await tick();
     const active = document.activeElement;
     const lost = !active || active === document.body || !active.isConnected || Boolean(leaving?.contains(active));
-    leaving = null;
     if (lost) target()?.focus({ preventScroll: true });
+    leaving = null;
   }
 
   function save() {

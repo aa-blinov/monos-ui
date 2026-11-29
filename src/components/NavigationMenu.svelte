@@ -139,10 +139,13 @@
     if (event.pointerType && event.pointerType !== 'mouse') return;
     clearTimeout(hoverTimer);
     if (!openedByHover) return;
-    const item = event.currentTarget;
+    const index = openIndex;
     hoverTimer = setTimeout(() => {
-      // Keyboard focus inside the group keeps it open, or focus would fall to the page.
-      if (item?.contains(document.activeElement)) return;
+      // Keyboard focus inside the open panel keeps it open, or focus would fall to
+      // the page. Only the panel counts: focus resting on the group's own button
+      // (after a click) must not keep a hover-opened group from closing.
+      const panel = index === null ? null : root?.querySelector(`#${panelId(index)}`);
+      if (panel?.contains(document.activeElement)) return;
       closeGroup();
     }, hoverDelay + 180);
   }
