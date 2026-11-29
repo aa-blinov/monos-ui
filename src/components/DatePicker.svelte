@@ -46,7 +46,7 @@
   $: fieldId = id || fallbackId;
   $: hintId = `${fieldId}-hint`;
   $: errorId = `${fieldId}-error`;
-  $: describedBy = [hint ? hintId : '', error ? errorId : ''].filter(Boolean).join(' ') || undefined;
+  $: describedBy = error ? errorId : hint ? hintId : undefined;
 
   const pad = (number) => String(number).padStart(2, '0');
   const toIso = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
@@ -287,9 +287,9 @@
     </div>
   </Popover>
   {#if error}
-    <p id={errorId} class="mt-1.5 text-xs text-danger-text" role="alert">{error}</p>
+    <p id={errorId} class="mt-1.5 text-xs text-danger-text" role="alert"><bdi>{error}</bdi></p>
   {:else if hint}
-    <p id={hintId} class="mt-1.5 text-xs text-ink-faint">{hint}</p>
+    <p id={hintId} class="mt-1.5 text-xs text-ink-faint"><bdi>{hint}</bdi></p>
   {/if}
 </div>
 

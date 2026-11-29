@@ -22,6 +22,7 @@
   import FieldsSection from './sections/FieldsSection.svelte';
   import FormsSection from './sections/FormsSection.svelte';
   import GroupHeading from './GroupHeading.svelte';
+  import LandingSection from './sections/LandingSection.svelte';
   import LayoutSection from './sections/LayoutSection.svelte';
   import MarksSection from './sections/MarksSection.svelte';
   import MediaSection from './sections/MediaSection.svelte';
@@ -30,6 +31,7 @@
   import MindMapSection from './sections/MindMapSection.svelte';
   import SchedulingSection from './sections/SchedulingSection.svelte';
   import ShortcutsSection from './sections/ShortcutsSection.svelte';
+  import SiteSection from './sections/SiteSection.svelte';
   import WritingSection from './sections/WritingSection.svelte';
   import ProfilesSection from './sections/ProfilesSection.svelte';
   import NavigationSection from './sections/NavigationSection.svelte';
@@ -112,6 +114,7 @@
         ['fields', 'Fields'],
         ['forms', 'Forms'],
         ['commerce', 'Shop'],
+        ['landing', 'Landing blocks'],
         ['dates', 'Dates and times'],
         ['scheduling', 'Scheduling'],
         ['writing', 'Editing in place'],
@@ -148,6 +151,7 @@
         ['navigation', 'Navigation'],
         ['menubar', 'Menu bar and keys'],
         ['app-shell', 'App shell'],
+        ['site', 'Site chrome'],
         ['tree', 'Tree'],
         ['workspace', 'Workspace'],
         ['board', 'Ordering and board'],
@@ -489,6 +493,7 @@
       <FieldsSection />
       <FormsSection />
       <CommerceSection />
+      <LandingSection />
       <DatesSection />
       <SchedulingSection />
       <WritingSection />
@@ -513,6 +518,7 @@
       <LayoutSection />
       <StructureSection />
       <AppShellSection />
+      <SiteSection />
       <NavigationSection />
       <ShortcutsSection />
       <TreeSection />

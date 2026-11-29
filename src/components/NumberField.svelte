@@ -42,8 +42,7 @@
   const dispatch = createEventDispatcher();
   const fallbackId = `ui-number-${++counter}`;
   $: fieldId = id || fallbackId;
-  $: describedBy =
-    [hint ? `${fieldId}-hint` : '', error ? `${fieldId}-error` : ''].filter(Boolean).join(' ') || undefined;
+  $: describedBy = error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined;
 
   let editing = false;
   let draft = '';
@@ -289,9 +288,9 @@
     </button>
   </div>
   {#if error}
-    <p id="{fieldId}-error" class="mt-1.5 text-xs text-danger-text">{error}</p>
+    <p id="{fieldId}-error" class="mt-1.5 text-xs text-danger-text"><bdi>{error}</bdi></p>
   {:else if hint}
-    <p id="{fieldId}-hint" class="mt-1.5 text-xs text-ink-faint">{hint}</p>
+    <p id="{fieldId}-hint" class="mt-1.5 text-xs text-ink-faint"><bdi>{hint}</bdi></p>
   {/if}
   <!-- The form gets the plain value, not the localised text the field shows. -->
   {#if name}<input type="hidden" {name} value={value ?? ''} {disabled} />{/if}

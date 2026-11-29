@@ -177,7 +177,7 @@
         </span>
         <span class="mt-0.5 block text-whisper uppercase tracking-widest">
           {#if error}
-            <span class="normal-case tracking-normal text-danger-text">{error}</span>
+            <span class="normal-case tracking-normal text-danger-text"><bdi>{error}</bdi></span>
           {:else if uploading}
             <span class="text-ink-soft">{uploadingLabel} {percentText}</span>
           {:else}

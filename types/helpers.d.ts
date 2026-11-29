@@ -97,6 +97,48 @@ export interface ShortcutRegistry {
 export function createShortcuts(): ShortcutRegistry;
 export const shortcuts: Action<HTMLElement, ShortcutRegistry | { registry: ShortcutRegistry; global?: boolean }>;
 
+/** A validation rule: the message for a bad value, or '' when it passes. */
+export type Rule<V = any, T extends Record<string, any> = Record<string, any>> = (value: V, values: T) => string;
+type Message<A = never> = string | ((arg: A) => string);
+export function required(message?: Message): Rule;
+export function minLength(length: number, message?: Message<number>): Rule;
+export function maxLength(length: number, message?: Message<number>): Rule;
+export function min(limit: number, message?: Message<number>): Rule;
+export function max(limit: number, message?: Message<number>): Rule;
+export function pattern(expression: RegExp, message?: Message): Rule;
+export function email(message?: Message): Rule;
+export function match(other: string, message?: Message<string>): Rule;
+export function check(rules: Rule | Rule[] | undefined, value: unknown, values: Record<string, any>): string;
+export function focusField(id: string): boolean;
+
+export interface FormApi<T extends Record<string, any> = Record<string, any>> {
+  values: Writable<T>;
+  errors: Writable<Partial<Record<keyof T & string, string>>>;
+  touched: Writable<Partial<Record<keyof T & string, boolean>>>;
+  submitting: Writable<boolean>;
+  submitted: Writable<boolean>;
+  attempts: Readable<number>;
+  idFor: (name: string) => string;
+  validate(only?: string | string[]): boolean;
+  setValue(name: keyof T & string, value: unknown): void;
+  setErrors(errors: Partial<Record<keyof T & string, string>>): void;
+  blur(name: keyof T & string): void;
+  touch(name: keyof T & string): void;
+  reset(values?: T): void;
+  handleSubmit(
+    onSubmit?: (values: T, form: FormApi<T>) => unknown | Promise<unknown>,
+  ): (event?: Event) => Promise<void>;
+  enhance: Action<HTMLFormElement, ((values: T, form: FormApi<T>) => unknown | Promise<unknown>) | undefined>;
+  /** Used by ErrorSummary: takes the focus of a failed attempt nothing has handled yet. */
+  claim(attempt: number): boolean;
+}
+export function createForm<T extends Record<string, any> = Record<string, any>>(options?: {
+  initial?: T;
+  rules?: Partial<Record<keyof T & string, Rule | Rule[]>>;
+  validateOn?: 'blur' | 'input' | 'submit';
+  idFor?: (name: string) => string;
+}): FormApi<T>;
+
 // Typed as Tailwind's own config, so `presets: [tailwindPreset]` checks in a `tailwind.config.ts`.
 declare const preset: Partial<import('tailwindcss').Config>;
 export { preset as tailwindPreset };
