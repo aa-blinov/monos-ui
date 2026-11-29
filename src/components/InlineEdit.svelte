@@ -232,7 +232,7 @@
       </button>
     </div>
     {#if error}
-      <p id={errorId} role="alert" class="mt-1 text-xs text-danger-text">{error}</p>
+      <p id={errorId} role="alert" class="mt-1 text-xs text-danger-text"><bdi>{error}</bdi></p>
     {/if}
   {:else}
     <!-- The visible text leads the name, so a voice command that reads the screen still finds it. -->

@@ -19,6 +19,26 @@ import { parse } from 'svelte/compiler';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const componentsDir = path.join(root, 'src', 'components');
 
+// Types written by hand in types/helpers.d.ts that a component prop may name.
+const HELPER_TYPES = ['Palette', 'ThemeName', 'Mode', 'Toast', 'Shortcut', 'ShortcutRegistry', 'Rule', 'FormApi'];
+
+// The text inside `@type { ... }`, braces counted, so object types survive.
+function statedType(doc) {
+  const at = doc ? doc.indexOf('@type') : -1;
+  if (at < 0) return null;
+  const open = doc.indexOf('{', at);
+  if (open < 0) return null;
+  let depth = 0;
+  for (let index = open; index < doc.length; index += 1) {
+    if (doc[index] === '{') depth += 1;
+    else if (doc[index] === '}') {
+      depth -= 1;
+      if (depth === 0) return { type: doc.slice(open + 1, index).trim(), start: at, end: index + 1 };
+    }
+  }
+  return null;
+}
+
 function typeOfInit(node) {
   if (!node) return 'any';
   switch (node.type) {
@@ -158,9 +178,27 @@ export function describeComponent(file) {
       slots.set(slotName, fields);
     }
   });
-  // A component's doc comment lists its string choices as `variant: a | b | c`;
-  // those become literal unions instead of a bare string.
+  // A prop whose default says too little (an empty list, a null) can state its
+  // type in a JSDoc `@type {…}` above it. The kit's helper types named there
+  // point at the hand-written declarations.
   const header = source.match(/\/\*\*[\s\S]*?\*\//)?.[0] || '';
+  for (const prop of props) {
+    // The component's own header comment can sit right above its first prop; it
+    // never states that prop's type.
+    if (!prop.doc || prop.doc === header) continue;
+    const stated = statedType(prop.doc);
+    if (!stated) continue;
+    prop.type = stated.type.replace(new RegExp(`\\b(${HELPER_TYPES.join('|')})\\b`, 'g'), "import('../helpers').$1");
+    // Only the tag goes; any words beside it, on the same line or not, stay.
+    const rest = (prop.doc.slice(0, stated.start) + prop.doc.slice(stated.end))
+      .replace(/^\/\*\*|\*\/$/g, '')
+      .split('\n')
+      .map((line) => line.replace(/^\s*\*\s?/, '').trim())
+      .filter(Boolean)
+      .join(' ')
+      .trim();
+    prop.doc = rest ? `/** ${rest} */` : '';
+  }
   for (const match of header.matchAll(/^\s*\*\s+([A-Za-z]+):\s+([\w-]+(?:\s*\|\s*[\w-]+)+)\s*(?:\(|$)/gm)) {
     const prop = props.find((item) => item.name === match[1]);
     if (prop && prop.type === 'string') {
@@ -280,7 +318,7 @@ function renderIndex() {
     else helpers.push(...names);
   }
   lines.push(`export { ${helpers.sort().join(', ')} } from './helpers';`);
-  lines.push("export type { Palette, ThemeName, Mode, Toast, Shortcut, ShortcutRegistry } from './helpers';");
+  lines.push(`export type { ${HELPER_TYPES.join(', ')} } from './helpers';`);
   return `${lines.join('\n')}\n`;
 }
 

@@ -54,6 +54,15 @@ new CopyButton({ target: document.body }).$on('copy', (event) => event.detail);
 export const config = { content: [], presets: [preset] } satisfies Config;
 createShortcuts().register({ id: 'save', keys: ['mod+s', 'ctrl+s'], run: () => {} });
 void ChatPanel; void pop; void EASE_CSS.out; void preset.theme;
+// A form and its summary: the summary takes the form, or errors as a list or a map.
+const signup = kit.createForm({ initial: { email: '' }, rules: { email: [kit.required(), kit.email()] } });
+const submit: (event?: Event) => Promise<void> = signup.handleSubmit(async (values) => values.email);
+void submit;
+new kit.ErrorSummary({ target: document.body, props: { form: signup } });
+new kit.ErrorSummary({ target: document.body, props: { errors: [{ id: 'email', message: 'Enter your email.' }] } });
+new kit.ErrorSummary({ target: document.body, props: { errors: { email: 'Enter your email.' } } });
+// @ts-expect-error an error needs a message
+new kit.ErrorSummary({ target: document.body, props: { errors: [{ id: 'email' }] } });
 `;
   const options = {
     strict: true,
