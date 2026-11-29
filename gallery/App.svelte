@@ -21,6 +21,7 @@
   import FieldsSection from './sections/FieldsSection.svelte';
   import FormsSection from './sections/FormsSection.svelte';
   import GroupHeading from './GroupHeading.svelte';
+  import LandingSection from './sections/LandingSection.svelte';
   import LayoutSection from './sections/LayoutSection.svelte';
   import MarksSection from './sections/MarksSection.svelte';
   import MediaSection from './sections/MediaSection.svelte';
@@ -111,6 +112,7 @@
         ['fields', 'Fields'],
         ['forms', 'Forms'],
         ['commerce', 'Shop'],
+        ['landing', 'Landing blocks'],
         ['dates', 'Dates and times'],
         ['scheduling', 'Scheduling'],
         ['writing', 'Editing in place'],
@@ -487,6 +489,7 @@
       <FieldsSection />
       <FormsSection />
       <CommerceSection />
+      <LandingSection />
       <DatesSection />
       <SchedulingSection />
       <WritingSection />
