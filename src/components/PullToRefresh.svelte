@@ -152,8 +152,13 @@
     on:touchend={onTouchEnd}
     on:touchcancel={onTouchEnd}
   >
-    <div class={pulling ? '' : 'ui-pull-settle'} style={pull ? `transform: translateY(${pull}px)` : undefined}>
-      <slot />
+    <!-- A moved box still counts toward its scroller's overflow, so the pull alone
+         gave a list that just fits a scrollbar, which took width and shifted its
+         rows. The clip keeps the scroll height what the content needs. -->
+    <div class="ui-pull-clip">
+      <div class={pulling ? '' : 'ui-pull-settle'} style={pull ? `transform: translateY(${pull}px)` : undefined}>
+        <slot />
+      </div>
     </div>
   </div>
   <p class="sr-only" aria-live="polite" aria-atomic="true">{announcement}</p>
@@ -162,6 +167,10 @@
 <style>
   .ui-pull-box {
     overscroll-behavior-y: contain;
+  }
+  .ui-pull-clip {
+    overflow: hidden;
+    overflow: clip;
   }
   /* The content returns on the kit's curve; reduced motion makes it a jump. */
   .ui-pull-settle,

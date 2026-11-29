@@ -155,6 +155,18 @@ describe('PullToRefresh', () => {
     expect(region().getAttribute('aria-busy')).toBeNull();
   });
 
+  // A moved box counts toward its scroller's overflow: held open while refreshing,
+  // it gave a list that just fits a scrollbar, which took width and shifted every row.
+  test('the content held open while refreshing sits in a clip, not straight in the scroller', async () => {
+    const { component } = render(PullToRefresh, { label: 'Notes' });
+    component.refresh();
+    await tick();
+    const moved = region().querySelector('[style*="translateY"]');
+    expect(moved).toBeTruthy();
+    expect(moved.parentElement).not.toBe(region());
+    expect(moved.parentElement.classList.contains('ui-pull-clip')).toBe(true);
+  });
+
   test('a short pull springs back without refreshing', async () => {
     const { component } = render(PullToRefresh, { label: 'Notes' });
     const refresh = vi.fn();
