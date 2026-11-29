@@ -173,6 +173,28 @@ A selectable chip for a filter row: a real button with `aria-pressed`, the activ
 
 `tone`: `neutral | accent | danger | warning | success`; `dot`; `class`. Slot: the word.
 
+## PricingTable
+
+`plans` (`{ id, name, description?, price, currency?, cta?, highlighted?, badge?, features? }[]`), `features` (comparison rows, `{ label, group?, values: { [planId]: true | false | string } }[]`), `period` (`monthly | yearly`, bindable), `value` (bindable, the chosen plan with `name`), `name`, `label` (`Plans`), `locale`, `headingLevel` (`3`), `showPeriodSwitch` (`true`), `periodLabel`, `monthlyLabel`, `yearlyLabel`, `perMonthLabel` (`per month`), `perYearLabel` (`per year`), `saveLabel(percent)` (`Save N%`), `recommendedLabel` (`Recommended`), `compareLabel` (`Compare plans`), `featureHeading` (`Feature`), `includedLabel` (`Included`), `notIncludedLabel` (`Not included`), `selectedLabel` (`Selected`), `stickyOffset` (`0px`), `class`. Event: `select` with `{ plan, period }`.
+
+Plans side by side, as many columns as fit at a readable width. `price` is `{ monthly, yearly }`, one number for both periods, or a word such as "Custom"; numbers are drawn by `Price`, whole amounts without cents, and follow `locale`. The Monthly / Yearly switch appears when a plan has a yearly price. When a yearly price saves against twelve monthly ones, the switch names the best saving and each plan says its own in words. A `highlighted` plan gets a heavier frame and a word, `badge` or `recommendedLabel`, so the emphasis is not colour alone.
+
+Each plan is a list item with a heading at `headingLevel` and a call-to-action link (`cta`) that dispatches `select` and follows its `href`. With `name`, the plans become a radio group in a `fieldset`: the links give way to a native radio stretched over each card, named by the plan and described by its price, so a form sends the choice and `value` holds it.
+
+`features` adds a comparison table with a caption, row headers, `colgroup` headers for groups, and "Included" / "Not included" spoken for the marks; its header sticks under `stickyOffset` (the height of a sticky site header) while the page scrolls. On a phone the table gives way to a list in each plan, so nothing scrolls sideways. Word values are isolated, so "30 days" keeps its order in right-to-left text.
+
+## Testimonial
+
+`quote` (or the default slot), `name`, `role`, `company`, `avatar` (a picture URL; initials without one), `rating`, `ratingMax` (`5`), `ratingLabel(score, max)` (`Rated N out of M`), `variant` (`card | plain`), `size` (`md | lg`), `class`.
+
+A customer's words as a `figure`: a `blockquote`, then a `figcaption` with the name and "role, company". The avatar is hidden from assistive tech because the name is written beside it. A rating is read-only stars that speak `ratingLabel`.
+
+## Testimonials
+
+`items` (`{ id, quote, name?, role?, company?, avatar?, rating? }[]`), `layout` (`grid | carousel`), `label` (`What customers say`), `ratingMax`, `ratingLabel`, `previousLabel`, `nextLabel`, `slideLabel(n, total)`, `class`.
+
+Several `Testimonial`s. The grid is a named list that fits as many columns as hold a readable quote. The carousel is the kit's `Carousel`, one quote on a phone and two or three side by side on wider screens, with its keyboard, buttons and announcements.
+
 ## Card
 
 | Prop          | Type                     | Default |
