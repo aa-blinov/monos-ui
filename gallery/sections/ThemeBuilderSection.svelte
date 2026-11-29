@@ -68,6 +68,11 @@
   $: nameError = NAME_RULE.test(name) ? '' : 'Lowercase letters, digits and hyphens, starting with a letter.';
   $: previewCss = report.invalid.length ? '' : themeCss(PREVIEW, theme);
   $: exportCss = report.invalid.length || nameError ? '' : themeCss(name, theme);
+  // The fix is offered only when it would leave fewer failing checks.
+  $: fixed = report.invalid.length || report.pass ? null : fixTheme(theme);
+  $: fixedFailures = fixed ? checkTheme(fixed).failures : report.failures;
+  $: canFix = fixed !== null && fixedFailures < report.failures;
+  $: statusFails = report.results.some((result) => result.rule === 'status' && !result.pass);
 
   // The built-in themes' colour for this role, so a person can borrow one. A
   // colour of their own comes from the picker's panel, which adds its own radio,
@@ -109,7 +114,7 @@
   }
 
   function fix() {
-    theme = fixTheme(theme);
+    if (canFix) theme = fixed;
   }
 
   const chartLabels = ['Mon', 'Tue', 'Wed', 'Thu'];
@@ -170,46 +175,56 @@
     </div>
 
     <div class="min-w-0 space-y-6">
-      <div class="grid gap-4 xl:grid-cols-2">
-        {#each ['light', 'dark'] as mode (mode)}
-          <div
-            data-theme={PREVIEW}
-            data-mode={mode}
-            role="group"
-            aria-label={`${MODE_NAMES[mode]} preview`}
-            class="min-w-0 space-y-4 rounded-ui border border-line bg-canvas p-4 text-ink"
-          >
-            <p class="text-xs uppercase tracking-widest text-ink-soft">{MODE_NAMES[mode]}</p>
-            <div class="flex flex-wrap gap-2">
-              <Button size="sm">Save</Button>
-              <Button size="sm" variant="secondary">Cancel</Button>
-              <Button size="sm" variant="danger">Delete</Button>
+      {#if report.invalid.length}
+        <!-- Without valid colours there is no theme to draw, and a preview would only show the page's. -->
+        <div class="rounded-ui border border-dashed border-line p-6 text-sm text-ink-soft" role="status">
+          <p class="font-bold text-ink">Fix the invalid colours to see the preview</p>
+          <p class="mt-1 text-xs">
+            <bdi>{report.invalid.join(', ')}</bdi>
+          </p>
+        </div>
+      {:else}
+        <div class="grid gap-4 xl:grid-cols-2">
+          {#each ['light', 'dark'] as mode (mode)}
+            <div
+              data-theme={PREVIEW}
+              data-mode={mode}
+              role="group"
+              aria-label={`${MODE_NAMES[mode]} preview`}
+              class="min-w-0 space-y-4 rounded-ui border border-line bg-canvas p-4 text-ink"
+            >
+              <p class="text-xs uppercase tracking-widest text-ink-soft">{MODE_NAMES[mode]}</p>
+              <div class="flex flex-wrap gap-2">
+                <Button size="sm">Save</Button>
+                <Button size="sm" variant="secondary">Cancel</Button>
+                <Button size="sm" variant="danger">Delete</Button>
+              </div>
+              <TextField label="Title" value="Weekly notes" hint="Shown at the top of the note." size="sm" />
+              <Checkbox checked>Share with the team</Checkbox>
+              <div class="flex flex-wrap gap-2">
+                <Badge tone="accent">Accent</Badge>
+                <Badge tone="success">Done</Badge>
+                <Badge tone="warning">Due soon</Badge>
+                <Badge tone="danger">Overdue</Badge>
+              </div>
+              <Notice tone="info" title="Synced">Every change is saved as you type.</Notice>
+              <Card padding="sm">
+                <p class="text-sm">Trip to Porto</p>
+                <p class="text-xs text-ink-soft">Travel, March</p>
+                <p class="text-xs text-ink-faint">Edited yesterday</p>
+              </Card>
+              <BarChart
+                label={`${MODE_NAMES[mode]} preview chart`}
+                labelsHeading="Day"
+                labels={chartLabels}
+                series={chartSeries}
+                height={140}
+                locale={$locale}
+              />
             </div>
-            <TextField label="Title" value="Weekly notes" hint="Shown at the top of the note." size="sm" />
-            <Checkbox checked>Share with the team</Checkbox>
-            <div class="flex flex-wrap gap-2">
-              <Badge tone="accent">Accent</Badge>
-              <Badge tone="success">Done</Badge>
-              <Badge tone="warning">Due soon</Badge>
-              <Badge tone="danger">Overdue</Badge>
-            </div>
-            <Notice tone="info" title="Synced">Every change is saved as you type.</Notice>
-            <Card padding="sm">
-              <p class="text-sm">Trip to Porto</p>
-              <p class="text-xs text-ink-soft">Travel, March</p>
-              <p class="text-xs text-ink-faint">Edited yesterday</p>
-            </Card>
-            <BarChart
-              label={`${MODE_NAMES[mode]} preview chart`}
-              labelsHeading="Day"
-              labels={chartLabels}
-              series={chartSeries}
-              height={140}
-              locale={$locale}
-            />
-          </div>
-        {/each}
-      </div>
+          {/each}
+        </div>
+      {/if}
 
       <div>
         <div class="flex flex-wrap items-baseline justify-between gap-3">
@@ -316,18 +331,29 @@
             <TextField label="Theme name" bind:value={name} error={nameError} size="sm" />
           </div>
           <Button size="sm" on:click={copyCss} disabled={!exportCss}>Copy CSS</Button>
-          <Button size="sm" variant="secondary" on:click={fix} disabled={report.pass || report.invalid.length > 0}>
-            Fix contrast
-          </Button>
+          <Button size="sm" variant="secondary" on:click={fix} disabled={!canFix}>Fix contrast</Button>
           <Button size="sm" variant="quiet" on:click={() => load(base)}>Reset</Button>
           <Button size="sm" variant="quiet" aria-expanded={showCss} on:click={() => (showCss = !showCss)}>
             {showCss ? 'Hide CSS' : 'Show CSS'}
           </Button>
         </div>
-        <p class="text-xs text-ink-faint">
-          Fix contrast moves the ink ramp, keeping its hue, until the text rules pass. Two signals of the same colour
-          are left for you.
+        <p class="text-xs text-ink-faint" aria-live="polite">
+          {#if report.pass || report.invalid.length}
+            Fix contrast moves the ink ramp, keeping its hue, until the text rules pass. Two signals of the same colour
+            are left for you.
+          {:else if canFix}
+            {`Fix contrast would leave ${fixedFailures} failing ${fixedFailures === 1 ? 'check' : 'checks'} instead of ${report.failures}.`}
+          {:else}
+            Fix contrast cannot improve these colours: no shade of the inks clears the page, the card and the pressed
+            surface together. Bring those surfaces closer in lightness, or change the signals.
+          {/if}
         </p>
+        {#if statusFails}
+          <Notice tone="warning" title="Status words fail">
+            No shade of one or more signals reads at 4.5:1 on the page, the card and the pressed surface together, so
+            the CSS writes the closest it can. Bring the surfaces closer in lightness.
+          </Notice>
+        {/if}
         {#if showCss && exportCss}
           <CodeBlock code={exportCss} language="css" filename={`${name}.css`} maxHeight="20rem" />
         {/if}

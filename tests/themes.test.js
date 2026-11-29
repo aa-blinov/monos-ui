@@ -92,6 +92,61 @@ test('the shared rules cover every pair at its required ratio', () => {
   assert.ok(words.includes(readableStatus(p.danger, p)));
 });
 
+// --ui-line-control's colour on a surface, worked out here rather than taken from the module.
+function blend(fg, weight, bg) {
+  const a = rgb(fg);
+  const b = rgb(bg);
+  return `#${a
+    .map((value, index) =>
+      Math.round(value * weight + b[index] * (1 - weight))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
+}
+
+// The counts and ratios above would still pass with a rule pointed at the wrong
+// surface, so the colours of every check are written out here, from the roles.
+test('each rule compares the colours it names', () => {
+  const p = themes.gruvbox.light;
+  const where = { bg: 'page', surface: 'card', surface2: 'pressed surface' };
+  const word = (role) => readableStatus(p[role], p);
+  const signals = ['accent', 'danger', 'warning', 'success', 'info'];
+  const expected = {};
+  for (const surface of ['bg', 'surface']) {
+    for (const role of ['ink', 'inkSoft', 'inkFaint'])
+      expected[`${role} on the ${where[surface]}`] = [p[role], p[surface]];
+  }
+  for (const role of signals) {
+    for (const surface of ['bg', 'surface', 'surface2']) {
+      expected[`${role} word on the ${where[surface]}`] = [word(role), p[surface]];
+    }
+  }
+  for (const surface of ['bg', 'surface']) {
+    expected[`control edge on the ${where[surface]}`] = [blend(p.inkSoft, 0.78, p[surface]), p[surface]];
+  }
+  expected['ink on the pressed surface'] = [p.ink, p.surface2];
+  for (const surface of ['bg', 'surface', 'surface2']) {
+    expected[`inkSoft icon on the ${where[surface]}`] = [p.inkSoft, p[surface]];
+  }
+  expected['primary button text'] = [p.bg, p.ink];
+  expected['danger button text'] = [p.bg, word('danger')];
+  ['accent', 'warning', 'success', 'info', 'danger', 'inkSoft'].forEach((role, index) => {
+    const color = role === 'inkSoft' ? p.inkSoft : word(role);
+    for (const surface of ['bg', 'surface']) {
+      expected[`chart series ${index + 1} (${role}) on the ${where[surface]}`] = [color, p[surface]];
+    }
+  });
+  for (let i = 0; i < signals.length; i += 1) {
+    for (let j = i + 1; j < signals.length; j += 1) {
+      expected[`${signals[i]} differs from ${signals[j]}`] = [p[signals[i]], p[signals[j]]];
+    }
+  }
+  const checks = themeRules(p);
+  assert.equal(checks.length, Object.keys(expected).length, 'every label is unique');
+  assert.deepEqual(Object.fromEntries(checks.map((check) => [check.label, [check.fg, check.bg]])), expected);
+});
+
 test('readable text clears AA on the page and on a card', () => {
   assert.deepEqual(offenders('text'), []);
 });

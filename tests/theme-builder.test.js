@@ -1,9 +1,39 @@
 import { describe, expect, test } from 'vitest';
 import * as kit from '../src/index.js';
 import { themes, modes, themeNames } from '../src/themes.js';
-import { checkTheme, fixTheme, renderThemesCss, themeCss, themeRules } from '../src/theme-css.js';
+import {
+  THEME_VAR,
+  checkTheme,
+  contrast,
+  fixTheme,
+  readableStatus,
+  renderThemesCss,
+  themeCss,
+  themeRules,
+} from '../src/theme-css.js';
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
+
+// A mid-tone page under light cards: the page alone points the wrong way. The
+// old fix sent the inks to white and made each of these fail more checks.
+const DISAGREEING_PAGES = ['#6997d6', '#8a9bb0', '#7aa2c8', '#4a7fc0'];
+const withPage = (bg) => {
+  const theme = clone(themes.github);
+  theme.light.bg = bg;
+  return theme;
+};
+
+// A small seeded generator, so the property test is the same on every run.
+function random(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 describe('checkTheme', () => {
   test('every built-in theme passes every rule', () => {
@@ -45,6 +75,33 @@ describe('checkTheme', () => {
     expect(report.invalid).toEqual(['light.accent', 'dark.line']);
     expect(report.results.every((result) => result.rule === 'format')).toBe(true);
     expect(checkTheme(null).invalid).toHaveLength(26);
+  });
+});
+
+describe('readableStatus', () => {
+  // The page's way (toward white on a mid-blue page) gave pure white words that
+  // vanished on the white card, and themeCss wrote them without a word.
+  test('takes the other direction when the page direction cannot clear the cards', () => {
+    for (const bg of DISAGREEING_PAGES) {
+      const p = withPage(bg).light;
+      for (const role of ['accent', 'danger', 'warning', 'success', 'info']) {
+        const word = readableStatus(p[role], p);
+        const lowest = Math.min(...[p.bg, p.surface, p.surface2].map((surface) => contrast(word, surface)));
+        expect(lowest, `${bg} ${role}`).toBeGreaterThanOrEqual(4.5);
+        expect(themeCss('brand', withPage(bg))).toContain(word);
+      }
+    }
+  });
+
+  test('keeps the best worst ratio when no shade clears every surface', () => {
+    // A black page under grey cards: no colour reads on both at 4.5:1. The page's
+    // way ends at pure white, 2.6:1 on the card; a darker blue does better on both.
+    const p = { ...themes.github.light, bg: '#000000', surface: '#a0a0a0', surface2: '#a0a0a0' };
+    const word = readableStatus(p.accent, p);
+    const lowest = (color) => Math.min(contrast(color, '#000000'), contrast(color, '#a0a0a0'));
+    expect(lowest(word)).toBeLessThan(4.5);
+    expect(lowest(word)).toBeGreaterThan(lowest('#ffffff'));
+    expect(lowest(word)).toBeGreaterThan(lowest('#000000'));
   });
 });
 
@@ -99,6 +156,41 @@ describe('fixTheme', () => {
     // The input is not changed.
     expect(theme.dark.inkSoft).toBe('#565a6e');
   });
+
+  test('chooses each colour its own direction when the page and the cards disagree', () => {
+    for (const bg of DISAGREEING_PAGES) {
+      const theme = withPage(bg);
+      const before = checkTheme(theme).failures;
+      const fixed = fixTheme(theme);
+      expect(checkTheme(fixed).failures, bg).toBeLessThanOrEqual(before);
+      // Not white on a white card: the soft ink still reads there.
+      expect(contrast(fixed.light.inkSoft, fixed.light.surface), bg).toBeGreaterThanOrEqual(4.5);
+      expect(checkTheme(fixed).pass, bg).toBe(true);
+    }
+  });
+
+  test('never leaves a theme failing more checks than before', () => {
+    const next = random(20261129);
+    const roles = Object.keys(THEME_VAR);
+    const hex = () =>
+      `#${Math.floor(next() * 0xffffff)
+        .toString(16)
+        .padStart(6, '0')}`;
+    const worse = [];
+    // 600 altered palettes: the old page-direction fix made about one in twelve worse.
+    for (let run = 0; run < 600; run += 1) {
+      const theme = clone(themes[themeNames[Math.floor(next() * themeNames.length)]]);
+      const changes = 1 + Math.floor(next() * 3);
+      for (let i = 0; i < changes; i += 1) {
+        const mode = next() < 0.5 ? 'light' : 'dark';
+        theme[mode][roles[Math.floor(next() * roles.length)]] = hex();
+      }
+      const before = checkTheme(theme).failures;
+      const after = checkTheme(fixTheme(theme)).failures;
+      if (after > before) worse.push(`${JSON.stringify(theme)}: ${before} -> ${after}`);
+    }
+    expect(worse).toEqual([]);
+  }, 60000);
 
   test('leaves a passing theme exactly as it was', () => {
     for (const name of themeNames) expect(fixTheme(themes[name])).toEqual(themes[name]);

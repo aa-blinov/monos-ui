@@ -49,14 +49,26 @@ export function over(fg, weight, bg) {
  */
 export function readableStatus(signal, palette) {
   const surfaces = [palette.bg, palette.surface, palette.surface2];
-  const passes = (color) => surfaces.every((surface) => contrast(color, surface) >= 4.5);
-  if (passes(signal)) return signal;
-  const target = luminance(palette.bg) > 0.5 ? '#000000' : '#ffffff';
-  for (let step = 1; step <= 100; step += 1) {
-    const candidate = mix(signal, target, step / 100);
-    if (passes(candidate)) return candidate;
+  const lowest = (color) => Math.min(...surfaces.map((surface) => contrast(color, surface)));
+  if (lowest(signal) >= 4.5) return signal;
+  // The page's own direction goes first, toward black on a light page and white
+  // on a dark one: it is what the built-in themes were made with, so their CSS
+  // stays byte for byte. A host's page can disagree with its cards (a mid-blue
+  // page under white cards), so the other direction is tried next, and when
+  // neither clears every surface the word with the best worst ratio is kept,
+  // never a pure white that vanishes on the card.
+  const first = luminance(palette.bg) > 0.5 ? '#000000' : '#ffffff';
+  let best = signal;
+  let bestRatio = lowest(signal);
+  for (const target of [first, first === '#000000' ? '#ffffff' : '#000000']) {
+    for (let step = 1; step <= 100; step += 1) {
+      const candidate = mix(signal, target, step / 100);
+      const ratio = lowest(candidate);
+      if (ratio >= 4.5) return candidate;
+      if (ratio > bestRatio) [best, bestRatio] = [candidate, ratio];
+    }
   }
-  return target;
+  return best;
 }
 
 export const THEME_VAR = {
@@ -255,37 +267,49 @@ export function themeCss(name, theme) {
   ].join('\n');
 }
 
-function nudge(color, palette, passes) {
+// Each colour picks its own direction: the page alone does not say which way
+// helps when the page and the cards disagree. Both are walked, the passing
+// colour nearest the original wins, and with no passing colour the original
+// stays, so a fix can never make a colour fail more rules than it did.
+function nudge(color, passes) {
   if (passes(color)) return color;
-  const target = luminance(palette.bg) > 0.5 ? '#000000' : '#ffffff';
-  for (let step = 1; step <= 100; step += 1) {
-    const candidate = mix(color, target, step / 100);
-    if (passes(candidate)) return candidate;
+  let best = null;
+  for (const target of ['#000000', '#ffffff']) {
+    for (let step = 1; step <= 100; step += 1) {
+      const candidate = mix(color, target, step / 100);
+      if (passes(candidate)) {
+        if (!best || step < best.step) best = { color: candidate, step };
+        break;
+      }
+    }
   }
-  return target;
+  return best ? best.color : color;
 }
 
 function fixMode(p) {
   const next = { ...p };
   const on = (color, surfaces, ratio) => surfaces.every((surface) => contrast(color, next[surface]) >= ratio);
-  next.ink = nudge(next.ink, next, (color) => on(color, ['bg', 'surface', 'surface2'], 4.5));
+  // Each predicate is every rule its colour takes part in, so a colour only
+  // changes when all of them pass afterwards.
+  next.ink = nudge(next.ink, (color) => on(color, ['bg', 'surface', 'surface2'], 4.5));
   next.inkSoft = nudge(
     next.inkSoft,
-    next,
     (color) =>
       on(color, ['bg', 'surface'], 4.5) &&
       on(color, ['surface2'], 3) &&
       ['bg', 'surface'].every((surface) => contrast(over(color, 0.78, next[surface]), next[surface]) >= 3),
   );
-  next.inkFaint = nudge(next.inkFaint, next, (color) => on(color, ['bg', 'surface'], 4.5));
+  next.inkFaint = nudge(next.inkFaint, (color) => on(color, ['bg', 'surface'], 4.5));
   return next;
 }
 
 /**
- * The theme with its ink ramp moved, darker on a light page and lighter on a
- * dark one, hue kept, until the text rules pass. The status words need no help:
- * they are derived readable already. Two signals of one colour, or a page too
- * mid-grey for any ink, are left to the author, and `checkTheme` still says so.
+ * The theme with its ink ramp moved toward black or white, hue kept, until the
+ * text rules pass; each colour takes whichever way passes nearest to where it
+ * was. A colour no shade can make pass is left as it was, so the theme never
+ * fails more checks after a fix. The status words need no help: they are
+ * derived readable already. Two signals of one colour, or surfaces no ink can
+ * clear at once, are left to the author, and `checkTheme` still says so.
  */
 export function fixTheme(theme) {
   const invalid = invalidColours(theme);
