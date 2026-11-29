@@ -3,6 +3,7 @@
   import pkg from '../package.json';
   import { IconButton, Select, SegmentedControl, Toaster, fontNames, fonts, themes, themeNames } from '../src/index.js';
   import AppShellSection from './sections/AppShellSection.svelte';
+  import ArticleSection from './sections/ArticleSection.svelte';
   import AttachmentsSection from './sections/AttachmentsSection.svelte';
   import BoardSection from './sections/BoardSection.svelte';
   import ButtonsSection from './sections/ButtonsSection.svelte';
@@ -120,6 +121,7 @@
         ['scheduling', 'Scheduling'],
         ['writing', 'Editing in place'],
         ['editors', 'Editors'],
+        ['article', 'Articles'],
       ],
     },
     {
@@ -499,6 +501,7 @@
       <SchedulingSection />
       <WritingSection />
       <EditorsSection />
+      <ArticleSection />
 
       <GroupHeading index={4} id="display" name={groups[3].name} hint={groups[3].hint} />
       <ChatSection />
