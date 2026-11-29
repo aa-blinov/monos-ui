@@ -8,6 +8,7 @@
   import ButtonsSection from './sections/ButtonsSection.svelte';
   import ChatSection from './sections/ChatSection.svelte';
   import ChartsSection from './sections/ChartsSection.svelte';
+  import CollabSection from './sections/CollabSection.svelte';
   import CommandSection from './sections/CommandSection.svelte';
   import DataSection from './sections/DataSection.svelte';
   import DatesSection from './sections/DatesSection.svelte';
@@ -148,6 +149,7 @@
         ['command', 'Command'],
         ['feedback', 'Feedback'],
         ['notices', 'Notices'],
+        ['collab', 'Sign-in and people'],
       ],
     },
     {
@@ -493,6 +495,7 @@
       <CommandSection />
       <FeedbackSection />
       <NoticesSection />
+      <CollabSection />
 
       <GroupHeading index={7} id="utility-group" name={groups[6].name} hint={groups[6].hint} />
       <UtilitiesSection />
