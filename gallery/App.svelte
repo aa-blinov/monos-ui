@@ -47,12 +47,12 @@
       const saved = JSON.parse(localStorage.getItem(STORE) || '{}');
       return {
         theme: themeNames.includes(saved.theme) ? saved.theme : 'gruvbox',
-        mode: ['dark', 'system'].includes(saved.mode) ? saved.mode : 'light',
+        mode: ['light', 'dark'].includes(saved.mode) ? saved.mode : 'system',
         font: fontNames.includes(saved.font) ? saved.font : 'mono',
         dir: saved.dir === 'rtl' ? 'rtl' : 'ltr',
       };
     } catch {
-      return { theme: 'gruvbox', mode: 'light', font: 'mono', dir: 'ltr' };
+      return { theme: 'gruvbox', mode: 'system', font: 'mono', dir: 'ltr' };
     }
   }
 
@@ -355,9 +355,9 @@
           full
           bind:value={mode}
           options={[
+            { value: 'system', label: 'System' },
             { value: 'light', label: 'Light' },
             { value: 'dark', label: 'Dark' },
-            { value: 'system', label: 'System' },
           ]}
           size="sm"
         />
