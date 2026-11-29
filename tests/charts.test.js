@@ -139,7 +139,7 @@ describe('LineChart', () => {
       locale: 'en-US',
     });
     const table = screen.getByRole('table', { name: 'Notes' });
-    expect(table.classList.contains('sr-only')).toBe(true);
+    expect(table.parentElement.classList.contains('sr-only')).toBe(true);
     expect(
       within(table)
         .getAllByRole('columnheader')

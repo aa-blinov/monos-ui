@@ -10,24 +10,28 @@
   export let rows = [];
 </script>
 
-<table class="sr-only">
-  {#if caption}<caption>{caption}</caption>{/if}
-  <thead>
-    <tr>
-      <th scope="col">{heading}</th>
-      {#each columns as column, index (index)}
-        <th scope="col">{column}</th>
-      {/each}
-    </tr>
-  </thead>
-  <tbody>
-    {#each rows as row, index (index)}
+<!-- A table sizes itself to its content and ignores a 1px width, so the hiding
+     sits on a wrapper. -->
+<div class="sr-only">
+  <table>
+    {#if caption}<caption>{caption}</caption>{/if}
+    <thead>
       <tr>
-        <th scope="row">{row.label}</th>
-        {#each row.cells as cell, cellIndex (cellIndex)}
-          <td>{cell}</td>
+        <th scope="col">{heading}</th>
+        {#each columns as column, index (index)}
+          <th scope="col">{column}</th>
         {/each}
       </tr>
-    {/each}
-  </tbody>
-</table>
+    </thead>
+    <tbody>
+      {#each rows as row, index (index)}
+        <tr>
+          <th scope="row">{row.label}</th>
+          {#each row.cells as cell, cellIndex (cellIndex)}
+            <td>{cell}</td>
+          {/each}
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+</div>
