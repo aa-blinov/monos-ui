@@ -180,7 +180,7 @@
           aria-describedby={$signupErrors.terms ? 'signup-terms-error' : undefined}>I agree to the terms</Checkbox
         >
         {#if $signupErrors.terms}
-          <p id="signup-terms-error" class="mt-1.5 text-xs text-danger-text">{$signupErrors.terms}</p>
+          <p id="signup-terms-error" class="mt-1.5 text-xs text-danger-text"><bdi>{$signupErrors.terms}</bdi></p>
         {/if}
       </div>
       <div class="flex flex-wrap items-center gap-3">

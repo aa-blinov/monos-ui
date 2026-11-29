@@ -22,9 +22,12 @@
    * line under it, and `headingLevel` its rank.
    */
   import { onDestroy, tick } from 'svelte';
+  import { get } from 'svelte/store';
   import { focusField } from '../form.js';
 
+  /** @type {{ id: string; message: string }[] | Record<string, string>} */
   export let errors = [];
+  /** @type {FormApi | null} */
   export let form = null;
   export let idFor = (name) => name;
   export let title = 'There is a problem';
@@ -82,7 +85,10 @@
   }
   onDestroy(() => unregister?.());
 
-  let lastKey = key;
+  // The key the summary started with, read directly: `key` above is reactive
+  // and still undefined here, which made the first check look like a submit,
+  // so a summary that mounted on a blur error took focus.
+  let lastKey = form ? get(form.attempts) : focusKey;
   let mounted = false;
   $: maybeFocus(key, list.length);
 
@@ -108,6 +114,7 @@
 {#if ordered.length}
   <div
     bind:this={box}
+    role="region"
     tabindex="-1"
     aria-labelledby={titleId}
     class="rounded-ui border-2 border-danger-text bg-canvas p-4 text-ink outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-focus)] sm:p-5 {className}"

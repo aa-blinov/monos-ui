@@ -159,13 +159,29 @@ describe('createForm', () => {
     expect(get(form.errors).coupon).toBeUndefined();
   });
 
-  test('a refused field blocks the next submit until it is edited', async () => {
-    const save = vi.fn();
-    const form = make({ initial: { email: 'taken@example.com', password: '', confirm: '' } });
-    form.setErrors({ email: 'Taken' });
+  test('each submit clears the server’s errors and asks again, so none locks the form', async () => {
+    const save = vi.fn().mockResolvedValueOnce({ errors: { _form: 'Try again later.', email: 'Busy' } });
+    const form = make({ initial: { email: 'ada@example.com', password: '', confirm: '' } });
     await form.handleSubmit(save)();
-    expect(save).not.toHaveBeenCalled();
-    expect(get(form.errors).email).toBe('Taken');
+    expect(get(form.errors)).toEqual({ _form: 'Try again later.', email: 'Busy' });
+    // Nothing edited: a form-wide error and a transient one must not block the retry.
+    await form.handleSubmit(save)();
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(get(form.errors)).toEqual({});
+  });
+
+  test('a change deep inside a value is seen, so its error clears', () => {
+    const form = createForm({
+      initial: { address: { city: '' } },
+      rules: { address: (value) => (value.city ? '' : 'Enter a city.') },
+    });
+    form.validate();
+    expect(get(form.errors).address).toBe('Enter a city.');
+    // What `bind:value={$values.address.city}` does: change in place, then set the same object.
+    const current = get(form.values);
+    current.address.city = 'Porto';
+    form.values.set(current);
+    expect(get(form.errors).address).toBeUndefined();
   });
 
   test('without a handler a valid form is left to the browser to post', async () => {
@@ -231,6 +247,7 @@ describe('ErrorSummary', () => {
       'Enter your name.',
       'Enter your email.',
       'Choose a plan.',
+      'Choose a topic.',
     ]);
   });
 
@@ -278,10 +295,11 @@ describe('ErrorSummary', () => {
     await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Ada' } });
     await fireEvent.input(screen.getByLabelText('Email'), { target: { value: 'ada@example.com' } });
     await fireEvent.click(screen.getByRole('radio', { name: 'Pro' }));
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'Tips' }));
     await fireEvent.submit(screen.getByRole('button', { name: 'Create account' }).closest('form'));
     await settle();
     expect(save).toHaveBeenCalledTimes(1);
-    expect(save.mock.calls[0][0]).toEqual({ name: 'Ada', email: 'ada@example.com', plan: 'pro' });
+    expect(save.mock.calls[0][0]).toEqual({ name: 'Ada', email: 'ada@example.com', plan: 'pro', topics: ['tips'] });
   });
 
   test('focusOnMount takes focus when the page arrives with errors', async () => {
@@ -294,6 +312,57 @@ describe('ErrorSummary', () => {
     render(ErrorSummary, { errors: [{ id: 'x', message: 'Enter your name.' }] });
     await tick();
     expect(screen.getByRole('link', { name: 'Enter your name.' }).getAttribute('dir')).toBe('auto');
+  });
+
+  test('a summary that mounts on a blur error does not take focus', async () => {
+    render(ValidationHarness, { conditional: true });
+    const field = screen.getByLabelText('Email');
+    field.focus();
+    await fireEvent.input(field, { target: { value: 'ada' } });
+    const name = screen.getByLabelText('Name');
+    name.focus();
+    await fireEvent.focusOut(field, { relatedTarget: name });
+    await settle();
+    expect(screen.getByRole('region', { name: 'There is a problem' })).toBeTruthy();
+    expect(document.activeElement).toBe(name);
+  });
+
+  test('moving between the checkboxes of one group is not leaving it', async () => {
+    const { component } = render(ValidationHarness, { summary: false });
+    const news = screen.getByRole('checkbox', { name: 'News' });
+    const tips = screen.getByRole('checkbox', { name: 'Tips' });
+    news.focus();
+    await fireEvent.focusOut(news, { relatedTarget: tips });
+    await tick();
+    expect(component.form && get(component.form.errors).topics).toBeUndefined();
+    // Leaving the group for another field is leaving it.
+    const name = screen.getByLabelText('Name');
+    await fireEvent.focusOut(tips, { relatedTarget: name });
+    await tick();
+    expect(get(component.form.errors).topics).toBe('Choose a topic.');
+  });
+
+  test('a save that throws through the action is caught, reported and ends submitting', async () => {
+    const failure = new Error('offline');
+    const { component } = render(ValidationHarness, {
+      onSubmit: () => {
+        throw failure;
+      },
+    });
+    const form = component.form;
+    form.values.set({ name: 'Ada', email: 'ada@example.com', plan: 'pro', topics: ['news'] });
+    const reported = vi.fn((event) => event.preventDefault());
+    const element = document.querySelector('form');
+    element.addEventListener('formerror', reported);
+    const unhandled = vi.fn();
+    process.on('unhandledRejection', unhandled);
+    await fireEvent.submit(element);
+    await settle();
+    process.off('unhandledRejection', unhandled);
+    expect(reported).toHaveBeenCalledTimes(1);
+    expect(reported.mock.calls[0][0].detail.error).toBe(failure);
+    expect(unhandled).not.toHaveBeenCalled();
+    expect(get(form.submitting)).toBe(false);
   });
 
   test('focusField reports a missing field', () => {

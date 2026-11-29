@@ -19,6 +19,26 @@ import { parse } from 'svelte/compiler';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const componentsDir = path.join(root, 'src', 'components');
 
+// Types written by hand in types/helpers.d.ts that a component prop may name.
+const HELPER_TYPES = ['Palette', 'ThemeName', 'Mode', 'Toast', 'Shortcut', 'ShortcutRegistry', 'Rule', 'FormApi'];
+
+// The text inside `@type { ... }`, braces counted, so object types survive.
+function statedType(doc) {
+  const at = doc ? doc.indexOf('@type') : -1;
+  if (at < 0) return '';
+  const open = doc.indexOf('{', at);
+  if (open < 0) return '';
+  let depth = 0;
+  for (let index = open; index < doc.length; index += 1) {
+    if (doc[index] === '{') depth += 1;
+    else if (doc[index] === '}') {
+      depth -= 1;
+      if (depth === 0) return doc.slice(open + 1, index).trim();
+    }
+  }
+  return '';
+}
+
 function typeOfInit(node) {
   if (!node) return 'any';
   switch (node.type) {
@@ -158,6 +178,22 @@ export function describeComponent(file) {
       slots.set(slotName, fields);
     }
   });
+  // A prop whose default says too little (an empty list, a null) can state its
+  // type in a JSDoc `@type {…}` above it. The kit's helper types named there
+  // point at the hand-written declarations.
+  for (const prop of props) {
+    const stated = statedType(prop.doc);
+    if (!stated) continue;
+    prop.type = stated.replace(new RegExp(`\\b(${HELPER_TYPES.join('|')})\\b`, 'g'), "import('../helpers').$1");
+    const rest = prop.doc
+      .replace(/^\/\*\*|\*\/$/g, '')
+      .split('\n')
+      .map((line) => line.replace(/^\s*\*\s?/, ''))
+      .filter((line) => !line.includes('@type'))
+      .join(' ')
+      .trim();
+    prop.doc = rest ? `/** ${rest} */` : '';
+  }
   // A component's doc comment lists its string choices as `variant: a | b | c`;
   // those become literal unions instead of a bare string.
   const header = source.match(/\/\*\*[\s\S]*?\*\//)?.[0] || '';
@@ -280,7 +316,7 @@ function renderIndex() {
     else helpers.push(...names);
   }
   lines.push(`export { ${helpers.sort().join(', ')} } from './helpers';`);
-  lines.push("export type { Palette, ThemeName, Mode, Toast, Shortcut, ShortcutRegistry, Rule, FormApi } from './helpers';");
+  lines.push(`export type { ${HELPER_TYPES.join(', ')} } from './helpers';`);
   return `${lines.join('\n')}\n`;
 }
 

@@ -394,7 +394,7 @@
                 on:keydown={onLinkKeydown}
               />
               {#if linkError}
-                <p id="{fieldId}-link-error" class="mt-1.5 text-xs text-danger-text">{linkError}</p>
+                <p id="{fieldId}-link-error" class="mt-1.5 text-xs text-danger-text"><bdi>{linkError}</bdi></p>
               {/if}
             </div>
             <div class="flex flex-wrap justify-end gap-2">
@@ -460,9 +460,9 @@
     <input type="hidden" {name} {value} />
   {/if}
   {#if error}
-    <p id="{fieldId}-error" class="mt-1.5 text-xs text-danger-text">{error}</p>
+    <p id="{fieldId}-error" class="mt-1.5 text-xs text-danger-text"><bdi>{error}</bdi></p>
   {:else if hint}
-    <p id="{fieldId}-hint" class="mt-1.5 text-xs text-ink-faint">{hint}</p>
+    <p id="{fieldId}-hint" class="mt-1.5 text-xs text-ink-faint"><bdi>{hint}</bdi></p>
   {/if}
 </div>
 

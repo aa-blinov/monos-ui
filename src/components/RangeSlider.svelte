@@ -111,7 +111,7 @@
     />
   </div>
   {#if hint}
-    <p id="{fieldId}-hint" class="mt-1 text-xs text-ink-faint">{hint}</p>
+    <p id="{fieldId}-hint" class="mt-1 text-xs text-ink-faint"><bdi>{hint}</bdi></p>
   {/if}
 </div>
 

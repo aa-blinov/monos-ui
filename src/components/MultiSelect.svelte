@@ -294,9 +294,9 @@
     {/if}
   </div>
   {#if error}
-    <p id={errorId} class="mt-1.5 text-xs text-danger-text">{error}</p>
+    <p id={errorId} class="mt-1.5 text-xs text-danger-text"><bdi>{error}</bdi></p>
   {:else if hint}
-    <p id={hintId} class="mt-1.5 text-xs text-ink-faint">{hint}</p>
+    <p id={hintId} class="mt-1.5 text-xs text-ink-faint"><bdi>{hint}</bdi></p>
   {/if}
 </div>
 

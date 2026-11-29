@@ -156,7 +156,7 @@
     />
   </div>
   {#if hint}
-    <p id={hintId} class="mt-1.5 text-xs text-ink-faint">{hint}</p>
+    <p id={hintId} class="mt-1.5 text-xs text-ink-faint"><bdi>{hint}</bdi></p>
   {/if}
   {#if showSuggestions}
     <div

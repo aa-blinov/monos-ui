@@ -2,8 +2,8 @@
 import { SvelteComponent } from 'svelte';
 
 export interface ErrorSummaryProps {
-    errors?: any[];
-    form?: any;
+    errors?: { id: string; message: string }[] | Record<string, string>;
+    form?: import('../helpers').FormApi | null;
     idFor?: (arg0: any) => any;
     title?: string;
     description?: string;

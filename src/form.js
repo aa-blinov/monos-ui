@@ -16,6 +16,30 @@ const empty = (value) =>
   (Array.isArray(value) && value.length === 0) ||
   value === false;
 
+// A deep copy of plain objects, lists and dates; anything else (a File, a
+// class instance) is kept by reference, which is how it is compared too.
+function snapshot(value) {
+  if (Array.isArray(value)) return value.map(snapshot);
+  if (value instanceof Date) return new Date(value.getTime());
+  if (value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
+    return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, snapshot(inner)]));
+  }
+  return value;
+}
+
+function same(a, b) {
+  if (Object.is(a, b)) return true;
+  if (a instanceof Date && b instanceof Date) return a.getTime() === b.getTime();
+  if (Array.isArray(a) && Array.isArray(b))
+    return a.length === b.length && a.every((item, index) => same(item, b[index]));
+  const plain = (value) => value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
+  if (plain(a) && plain(b)) {
+    const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+    return [...keys].every((key) => same(a[key], b[key]));
+  }
+  return false;
+}
+
 const say = (message, ...args) => (typeof message === 'function' ? message(...args) : message);
 
 /** The value is there: not blank, not an empty list, not an unticked box. */
@@ -139,12 +163,13 @@ export function createForm({ initial = {}, rules = {}, validateOn = 'blur', idFo
   // Re-check after each change: fields that show an error (so a fix clears it,
   // and a repeated password follows its original), and every touched field when
   // validating on input.
-  // A snapshot, not the object: `bind:value={$values.name}` changes the store's
-  // object in place and sets it again, so the same reference has new values.
-  let previous = { ...get(values) };
+  // A deep snapshot, not the object: `bind:value={$values.name}` (or
+  // `$values.address.city`) changes the store's object in place and sets it
+  // again, so the same reference holds new values at any depth.
+  let previous = snapshot(get(values));
   values.subscribe((current) => {
-    const changed = Object.keys({ ...previous, ...current }).filter((name) => previous[name] !== current[name]);
-    previous = { ...current };
+    const changed = Object.keys({ ...previous, ...current }).filter((name) => !same(previous[name], current[name]));
+    previous = snapshot(current);
     if (!changed.length) return;
     const shown = get(errors);
     const seen = get(touched);
@@ -225,8 +250,8 @@ export function createForm({ initial = {}, rules = {}, validateOn = 'blur', idFo
    * over; `save(values, form)` runs only when all pass. Without `save` a valid
    * form posts to its action as usual. `save` may be async; a returned
    * `{ errors }` (or a call to `form.setErrors`) shows a server's answer, which
-   * holds until its field is edited. A second submit while one is in flight is
-   * ignored.
+   * holds until its field is edited or the next submit asks again. A second
+   * submit while one is in flight is ignored; a `save` that throws rejects.
    */
   function handleSubmit(onSubmit) {
     return async (event) => {
@@ -236,8 +261,12 @@ export function createForm({ initial = {}, rules = {}, validateOn = 'blur', idFo
       }
       submitted.set(true);
       touched.update((all) => ({ ...all, ...Object.fromEntries(Object.keys(rules).map((name) => [name, true])) }));
-      // A field a server refused stays refused until it is edited.
-      const valid = validate(Object.keys(rules).filter((name) => !external.has(name))) && !external.size;
+      // A server's errors belong to its last answer: each submit clears them and
+      // lets the server answer again, so one the person cannot fix by editing
+      // (a form-wide `_form`, a "try again later") never locks the form.
+      for (const name of external) setFieldError(name, '');
+      external.clear();
+      const valid = validate();
       if (!valid) {
         event?.preventDefault?.();
         announceErrors();
@@ -264,7 +293,7 @@ export function createForm({ initial = {}, rules = {}, validateOn = 'blur', idFo
     generation += 1;
     const base = next ? { ...next } : { ...start };
     values.set(base);
-    previous = { ...get(values) };
+    previous = snapshot(get(values));
     errors.set({});
     external.clear();
     touched.set({});
@@ -286,10 +315,24 @@ export function createForm({ initial = {}, rules = {}, validateOn = 'blur', idFo
       // Leaving one radio for the next in the same group is not leaving the field.
       const name = (target.name && names().includes(target.name) && target.name) || byId()[target.id];
       if (!name) return;
-      if (event.relatedTarget && event.relatedTarget.name === target.name && target.type === 'radio') return;
+      // Moving between the radios or checkboxes of one group, or within the
+      // field's own container, is not leaving the field.
+      const next = event.relatedTarget;
+      if (next && target.name && next.name === target.name) return;
+      const container = typeof document !== 'undefined' ? document.getElementById(idFor(name)) : null;
+      if (next && container && container !== target && container.contains(target) && container.contains(next)) return;
       blur(name);
     };
-    const onSubmitEvent = (event) => submit(event);
+    // A save that throws would be an unhandled rejection from an event listener.
+    // It is offered to the page as a `formerror` event on the form; when nothing
+    // cancels that event, it goes to the console. `submitting` is already reset.
+    const onSubmitEvent = (event) =>
+      submit(event).catch((error) => {
+        const unhandled = node.dispatchEvent(
+          new CustomEvent('formerror', { detail: { error }, bubbles: true, cancelable: true }),
+        );
+        if (unhandled) console.error(error);
+      });
     node.addEventListener('focusout', onFocusOut);
     node.addEventListener('submit', onSubmitEvent);
     node.setAttribute('novalidate', '');
