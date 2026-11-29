@@ -90,6 +90,82 @@ describe('PricingTable', () => {
     expect(card('m').textContent).not.toContain('per year');
   });
 
+  // Review fixes: each of these failed before its fix.
+  test('ids come from the position, so ids that differ only in other scripts or punctuation never collide', () => {
+    const tricky = [
+      { id: 'базовый', name: 'Basic', price: 5, currency: 'USD' },
+      { id: 'про', name: 'Pro', price: 9, currency: 'USD' },
+      { id: 'pro', name: 'Team', price: 12, currency: 'USD' },
+      { id: 'pro!', name: 'Team plus', price: 15, currency: 'USD' },
+    ];
+    const { container } = render(PricingTable, { props: { plans: tricky, name: 'plan', locale: 'en-US' } });
+    const ids = [...container.querySelectorAll('[id]')].map((node) => node.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const name of ['Basic', 'Pro', 'Team', 'Team plus']) {
+      expect(screen.getByRole('radio', { name })).toBeTruthy();
+    }
+  });
+
+  test('an empty or false yearly value is no yearly price and saves nothing', async () => {
+    const odd = [
+      { id: 'a', name: 'Blank', price: { monthly: 10, yearly: '' }, currency: 'USD' },
+      { id: 'b', name: 'Off', price: { monthly: 10, yearly: false }, currency: 'USD' },
+    ];
+    expect(yearlySaving(odd[0].price)).toBe(0);
+    expect(yearlySaving(odd[1].price)).toBe(0);
+    const { container } = render(PricingTable, { props: { plans: odd, period: 'yearly', locale: 'en-US' } });
+    await tick();
+    expect(screen.queryByRole('group', { name: 'Billing period' })).toBeNull();
+    expect(container.textContent).not.toContain('Save');
+    expect(card('a').textContent).toContain('$10');
+    expect(card('a').textContent).toContain('per month');
+  });
+
+  test('a saving is never overstated: rounded down, and none for a free year or a whole saving', () => {
+    expect(yearlySaving({ monthly: 10, yearly: 100 })).toBe(16);
+    expect(yearlySaving({ monthly: 100, yearly: 5 })).toBe(99);
+    expect(yearlySaving({ monthly: 10, yearly: 0 })).toBe(0);
+    // Close to everything is still said as it is, never as a whole saving.
+    expect(yearlySaving({ monthly: 1000, yearly: 0.01 })).toBe(99);
+  });
+
+  test('numeric strings are amounts everywhere: formatted, with the period word', async () => {
+    const strings = [
+      { id: 's', name: 'Strings', price: { monthly: '10', yearly: '96' }, currency: 'USD' },
+      { id: 't', name: 'Flat', price: '8', currency: 'USD' },
+      { id: 'w', name: 'Word', price: 'Custom' },
+    ];
+    expect(yearlySaving(strings[0].price)).toBe(20);
+    render(PricingTable, { props: { plans: strings, period: 'yearly', locale: 'en-US' } });
+    await tick();
+    expect(card('s').textContent).toContain('$96');
+    expect(card('s').textContent).toContain('per year');
+    expect(card('t').textContent).toContain('$8');
+    expect(card('t').textContent).toContain('per month');
+    expect(card('w').textContent).toContain('Custom');
+    expect(card('w').textContent).not.toContain('per');
+  });
+
+  test('a group heading inside the body heads its rows', () => {
+    render(PricingTable, { props: { plans: plans.slice(0, 3), features } });
+    const group = screen.getByRole('table').querySelector('tbody th[colspan]');
+    expect(group.textContent).toBe('Writing');
+    expect(group.getAttribute('scope')).toBe('rowgroup');
+  });
+
+  test('on a phone, rows with the same label in different groups stay apart under their group names', () => {
+    const twice = [
+      { group: 'Writing', label: 'History', values: { free: false, pro: '30 days' } },
+      { group: 'Sharing', label: 'History', values: { free: true, pro: '1 year' } },
+    ];
+    render(PricingTable, { props: { plans: plans.slice(0, 2), features: twice } });
+    const phone = card('pro').querySelector('.sm\\:hidden');
+    const text = phone.textContent.replace(/\s+/g, ' ');
+    expect(text.indexOf('Writing')).toBeGreaterThan(-1);
+    expect(text.indexOf('Sharing')).toBeGreaterThan(text.indexOf('30 days'));
+    expect(text.indexOf('1 year')).toBeGreaterThan(text.indexOf('Sharing'));
+  });
+
   test('no switch when no plan has a yearly price', () => {
     render(PricingTable, { props: { plans: [plans[0], plans[3]] } });
     expect(screen.queryByRole('group', { name: 'Billing period' })).toBeNull();
@@ -147,12 +223,12 @@ describe('PricingTable', () => {
     expect(cells[1].textContent).toContain('Included');
     const history = within(table).getByRole('rowheader', { name: 'History' }).closest('tr');
     expect(within(history).getAllByRole('cell')[1].querySelector('bdi').textContent).toBe('30 days');
-    expect(within(table).getByRole('columnheader', { name: 'Sharing' }).getAttribute('scope')).toBe('colgroup');
+    expect(within(table).getByRole('rowheader', { name: 'Sharing' }).getAttribute('scope')).toBe('rowgroup');
   });
 
   test('on a phone each plan lists the comparison instead of the table', () => {
     render(PricingTable, { props: { plans: plans.slice(0, 3), features } });
-    const phoneList = card('team').querySelector('dl');
+    const phoneList = card('team').querySelector('.sm\\:hidden');
     expect(phoneList.className).toContain('sm:hidden');
     expect(phoneList.textContent).toContain('1 year');
     // The marks are words there too, not only a tick and a dash.
@@ -212,6 +288,11 @@ describe('Testimonial', () => {
     render(Testimonial, { props: { quote: 'Good.', name: 'Grace', rating: 4, ratingLabel: (s, m) => `${s} of ${m}` } });
     expect(screen.getByRole('img', { name: '4 of 5' })).toBeTruthy();
     expect(screen.queryByRole('radio')).toBeNull();
+  });
+
+  test('a half-star rating is drawn and spoken as it is, not rounded up', () => {
+    render(Testimonial, { props: { quote: 'Fine.', name: 'Alan', rating: 4.5 } });
+    expect(screen.getByRole('img', { name: 'Rated 4.5 out of 5' })).toBeTruthy();
   });
 
   test('without a name or source there is no caption', () => {

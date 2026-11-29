@@ -1,18 +1,29 @@
 <script context="module">
   let counter = 0;
 
-  // A plan has a yearly amount only when the number is there; null means "monthly only".
-  function hasYearlyAmount(price) {
-    return typeof price === 'object' && price !== null && price.yearly !== undefined && price.yearly !== null;
+  // An amount is a finite number or a string that reads as one; '' and booleans
+  // are not, though Number() would turn them into 0 and 1.
+  function toAmount(value) {
+    if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+    if (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value))) return Number(value);
+    return null;
   }
 
-  // The share a yearly price saves against twelve monthly ones, as a whole percent, or 0.
+  // A plan has a yearly amount only when the number is there; null means "monthly only".
+  function hasYearlyAmount(price) {
+    return typeof price === 'object' && price !== null && toAmount(price.yearly) !== null;
+  }
+
+  // The share a yearly price saves against twelve monthly ones, rounded down so it
+  // is never overstated. A free year or a whole saving is no offer to announce.
   export function yearlySaving(price) {
-    const monthly = Number(price?.monthly);
-    const yearly = Number(price?.yearly);
-    if (!hasYearlyAmount(price) || !(monthly > 0) || !(yearly >= 0)) return 0;
-    const saving = Math.round((1 - yearly / (monthly * 12)) * 100);
-    return saving > 0 ? saving : 0;
+    if (!hasYearlyAmount(price)) return 0;
+    const monthly = toAmount(price.monthly);
+    const yearly = toAmount(price.yearly);
+    if (!(monthly > 0) || !(yearly > 0)) return 0;
+    // A hair above zero before rounding down: 1 - 96 / 120 is 0.19999… in floats.
+    const saving = Math.floor((1 - yearly / (monthly * 12)) * 100 + 1e-9);
+    return saving > 0 && saving < 100 ? saving : 0;
   }
 </script>
 
@@ -88,12 +99,14 @@
 
   // Reactive, so a new period, locale or label redraws every price: the markup
   // calls these, and a plain function would hide what they read.
+  // A number for an amount, a word ("Custom") as it is, or null.
   $: amountOf = (plan) => {
     const price = plan.price;
-    if (typeof price === 'number') return price;
-    if (typeof price === 'string') return price;
-    if (!price) return null;
-    return period === 'yearly' && hasYearlyAmount(price) ? price.yearly : price.monthly;
+    if (price === null || price === undefined) return null;
+    if (typeof price !== 'object') return toAmount(price) ?? (typeof price === 'string' && price.trim() ? price : null);
+    if (period === 'yearly' && hasYearlyAmount(price)) return toAmount(price.yearly);
+    const monthly = price.monthly;
+    return toAmount(monthly) ?? (typeof monthly === 'string' && monthly.trim() ? monthly : null);
   };
   $: suffixOf = (plan) => {
     const amount = amountOf(plan);
@@ -116,7 +129,9 @@
     return out;
   })();
 
-  const planId = (plan) => `ui-pricing-${uid}-${String(plan.id).replace(/[^\w-]/g, '')}`;
+  // Ids come from the position: plan ids may be in any script or differ only in
+  // punctuation, and two cards must never share an id.
+  const planId = (index) => `ui-pricing-${uid}-${index}`;
 
   function choose(plan) {
     value = plan.id;
@@ -145,7 +160,7 @@
     aria-label={name ? undefined : label}
   >
     {#if name}<legend class="sr-only">{label}</legend>{/if}
-    {#each plans as plan (plan.id)}
+    {#each plans as plan, index (plan.id)}
       <div
         role={name ? undefined : 'listitem'}
         class="ui-pricing-card relative flex min-w-0 flex-col rounded-ui bg-canvas p-6 {plan.highlighted
@@ -164,8 +179,8 @@
             {name}
             value={plan.id}
             checked={value === plan.id}
-            aria-labelledby="{planId(plan)}-name"
-            aria-describedby="{planId(plan)}-price"
+            aria-labelledby="{planId(index)}-name"
+            aria-describedby="{planId(index)}-price"
             on:change={() => choose(plan)}
           />
         {/if}
@@ -179,7 +194,7 @@
              heights and every price, button and list starts on one line. -->
         <div>
           <div class="flex items-start justify-between gap-3">
-            <svelte:element this={tag} id="{planId(plan)}-name" class="text-base font-bold tracking-tight text-ink"
+            <svelte:element this={tag} id="{planId(index)}-name" class="text-base font-bold tracking-tight text-ink"
               >{plan.name}</svelte:element
             >
             {#if name && value === plan.id}
@@ -192,7 +207,7 @@
         </div>
 
         <div>
-          <div id="{planId(plan)}-price" class="mt-5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <div id="{planId(index)}-price" class="mt-5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
             {#if typeof amountOf(plan) === 'number'}
               <Price
                 amount={amountOf(plan)}
@@ -249,32 +264,46 @@
         <div>
           {#if groups.length}
             <!-- On a phone the comparison is a list in each plan, not a sideways table. -->
-            <dl class="mt-6 space-y-2 border-t border-line pt-5 text-xs sm:hidden">
-              {#each features as row, index (index)}
-                <div class="flex items-start justify-between gap-3">
-                  <dt class="min-w-0 text-ink-soft">{row.label}</dt>
-                  <dd class="m-0 shrink-0 text-end text-ink">
-                    {#if row.values?.[plan.id] === true}
-                      <svg class="inline h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path
-                          d="m5 12.5 4.5 4.5L19 7.5"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        />
-                      </svg><span class="sr-only">{includedLabel}</span>
-                    {:else if !row.values?.[plan.id]}
-                      <svg class="inline h-4 w-4 text-ink-faint" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path d="M7 12h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                      </svg><span class="sr-only">{notIncludedLabel}</span>
-                    {:else}
-                      <bdi>{row.values[plan.id]}</bdi>
-                    {/if}
-                  </dd>
+            <div class="mt-6 space-y-4 border-t border-line pt-5 text-xs sm:hidden">
+              {#each groups as group, g (g)}
+                <div>
+                  {#if group.name}
+                    <p class="mb-2 font-bold uppercase tracking-widest text-ink">{group.name}</p>
+                  {/if}
+                  <dl class="space-y-2">
+                    {#each group.rows as row, r (r)}
+                      <div class="flex items-start justify-between gap-3">
+                        <dt class="min-w-0 text-ink-soft">{row.label}</dt>
+                        <dd class="m-0 shrink-0 text-end text-ink">
+                          {#if row.values?.[plan.id] === true}
+                            <svg class="inline h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                              <path
+                                d="m5 12.5 4.5 4.5L19 7.5"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                              />
+                            </svg><span class="sr-only">{includedLabel}</span>
+                          {:else if !row.values?.[plan.id]}
+                            <svg
+                              class="inline h-4 w-4 text-ink-faint"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              aria-hidden="true"
+                            >
+                              <path d="M7 12h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                            </svg><span class="sr-only">{notIncludedLabel}</span>
+                          {:else}
+                            <bdi>{row.values[plan.id]}</bdi>
+                          {/if}
+                        </dd>
+                      </div>
+                    {/each}
+                  </dl>
                 </div>
               {/each}
-            </dl>
+            </div>
           {/if}
         </div>
       </div>
@@ -308,7 +337,7 @@
             {#if group.name}
               <tr>
                 <th
-                  scope="colgroup"
+                  scope="rowgroup"
                   colspan={plans.length + 1}
                   class="pb-2 pt-6 text-start text-xs font-bold uppercase tracking-widest text-ink">{group.name}</th
                 >

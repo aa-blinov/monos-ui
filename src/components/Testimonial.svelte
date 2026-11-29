@@ -39,7 +39,8 @@
     : 'rounded-ui border border-line bg-canvas p-6'} {className}"
 >
   {#if rating !== null && rating !== undefined}
-    <Rating value={Number(rating)} max={ratingMax} readonly size="sm" valueText={ratingLabel} class="mb-4" />
+    <!-- Half stars, so a 4.5 is drawn and spoken as 4.5 rather than rounded up to 5. -->
+    <Rating value={Number(rating)} max={ratingMax} readonly allowHalf size="sm" valueText={ratingLabel} class="mb-4" />
   {/if}
   <blockquote
     class="m-0 flex-1 text-ink {size === 'lg'
