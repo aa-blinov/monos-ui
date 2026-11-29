@@ -70,11 +70,13 @@
     return keys.map((day) => ({ day, entries: byDay.get(day) || [] }));
   })();
 
-  function timeText(entry) {
+  // Reactive, not a plain function: the markup calls it, and a plain function
+  // hides what it reads, so a new locale or label would leave the old text.
+  $: timeText = (entry) => {
     if (entry.event.allDay) return allDayLabel;
     const start = timeName.format(entry.start);
     return entry.end && entry.end > entry.start ? `${start} – ${timeName.format(entry.end)}` : start;
-  }
+  };
 </script>
 
 <section class="min-w-0 {className}" aria-label={label}>

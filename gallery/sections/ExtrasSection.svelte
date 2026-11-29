@@ -1,4 +1,5 @@
 <script>
+  import { locale } from '../locale.js';
   import { Archive, FilePlus, Pencil, Pin, Share2, Tag } from 'lucide-svelte';
   import {
     Button,
@@ -233,6 +234,7 @@
         <p class="text-xs uppercase tracking-widest text-ink-soft">All notes, 10,000 rows</p>
         <div class="flex items-end gap-2">
           <NumberField
+            locale={$locale}
             variant="boxed"
             label="Go to note"
             bind:value={jumpTo}

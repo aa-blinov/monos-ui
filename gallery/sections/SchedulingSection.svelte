@@ -1,4 +1,5 @@
 <script>
+  import { locale } from '../locale.js';
   import { Agenda, Gantt, SegmentedControl, SlotPicker, WeekView } from '../../src/index.js';
 
   const pad = (number) => String(number).padStart(2, '0');
@@ -134,6 +135,7 @@
       is read-only.
     </p>
     <WeekView
+      locale={$locale}
       class="mt-3"
       label="This week"
       {events}
@@ -151,12 +153,26 @@
   <div class="mt-10 grid gap-x-10 gap-y-10 lg:grid-cols-2">
     <div class="min-w-0">
       <h3 class="text-sm font-bold">Agenda</h3>
-      <Agenda class="mt-3" label="Coming up" events={agenda} on:select={(event) => (picked = event.detail.title)} />
+      <Agenda
+        locale={$locale}
+        class="mt-3"
+        label="Coming up"
+        events={agenda}
+        on:select={(event) => (picked = event.detail.title)}
+      />
     </div>
     <div class="min-w-0">
       <h3 class="text-sm font-bold">Slot picker</h3>
       <p class="mt-1 text-xs text-ink-soft">One stop; arrows move through the free times and choose as they go.</p>
-      <SlotPicker class="mt-3" label="Book a call" {slots} days={slotDays} name="call" bind:value={slot} />
+      <SlotPicker
+        locale={$locale}
+        class="mt-3"
+        label="Book a call"
+        {slots}
+        days={slotDays}
+        name="call"
+        bind:value={slot}
+      />
       <p class="mt-3 text-xs text-ink-faint" aria-live="polite">{slot ? `Chosen: ${slot}` : 'Nothing chosen yet.'}</p>
     </div>
   </div>
@@ -167,6 +183,7 @@
       Drag a bar or its end; the arrows move between tasks, Left and Right move a task.
     </p>
     <Gantt
+      locale={$locale}
       class="mt-3"
       label="Release plan"
       {tasks}

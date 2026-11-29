@@ -1,4 +1,5 @@
 <script>
+  import { locale } from '../locale.js';
   import { Calendar, DatePicker, DateRangePicker, TimePicker } from '../../src/index.js';
 
   const pad = (number) => String(number).padStart(2, '0');
@@ -25,7 +26,7 @@
     { label: 'Next week', start: shift(7), end: shift(13) },
   ];
 
-  $: dayLabel = new Intl.DateTimeFormat(undefined, { dateStyle: 'full' }).format(new Date(`${day}T00:00`));
+  $: dayLabel = new Intl.DateTimeFormat($locale, { dateStyle: 'full' }).format(new Date(`${day}T00:00`));
 </script>
 
 <section id="dates" class="mt-12 scroll-mt-20">
@@ -37,21 +38,23 @@
   </p>
   <div class="mt-4 grid gap-8 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
     <div class="rounded-ui border border-line p-4">
-      <Calendar bind:value={day} {marks} markLabel="has notes" label="Notes by day" />
+      <Calendar locale={$locale} bind:value={day} {marks} markLabel="has notes" label="Notes by day" />
       <p class="mt-3 border-t border-line pt-3 text-xs text-ink-soft">{dayLabel}</p>
     </div>
     <div class="grid content-start gap-6 sm:grid-cols-2">
-      <DatePicker label="Due" bind:value={day} />
+      <DatePicker locale={$locale} label="Due" bind:value={day} />
       <DateRangePicker
+        locale={$locale}
         label="Trip"
         bind:value={trip}
         {marks}
         markLabel="has notes"
         hint="Two months on a wide screen, one on a phone"
       />
-      <DateRangePicker label="Report period" bind:value={period} {presets} />
-      <TimePicker label="Meeting" bind:value={meeting} step={15} min="08:00" max="20:00" />
+      <DateRangePicker locale={$locale} label="Report period" bind:value={period} {presets} />
+      <TimePicker locale={$locale} label="Meeting" bind:value={meeting} step={15} min="08:00" max="20:00" />
       <TimePicker
+        locale={$locale}
         label="Reminder"
         bind:value={reminder}
         variant="boxed"

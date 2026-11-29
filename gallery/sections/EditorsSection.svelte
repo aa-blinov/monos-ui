@@ -1,4 +1,5 @@
 <script>
+  import { locale } from '../locale.js';
   import { CommentThread, DiffView, MarkdownEditor, RichTextEditor, SegmentedControl } from '../../src/index.js';
 
   let markdown = `## Trip to Porto
@@ -168,6 +169,7 @@ export function archive(id) {
     <div class="min-w-0">
       <h3 class="text-sm font-bold">Comments</h3>
       <CommentThread
+        locale={$locale}
         class="mt-3"
         label="Comments on the trip note"
         {comments}

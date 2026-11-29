@@ -113,11 +113,13 @@
     return editable && !task.readonly;
   }
 
-  function nameOf(row) {
+  // Reactive, not a plain function: the markup calls it, and a plain function
+  // hides what it reads, so a new locale or label would leave the old text.
+  $: nameOf = (row) => {
     const range = `${longDate.format(row.start)} – ${longDate.format(row.end)}`;
     const progress = Number.isFinite(row.task.progress) ? `, ${progressLabel(row.task.progress)}` : '';
     return `${row.task.name}, ${range}${progress}`;
-  }
+  };
 
   function say(task, start, end) {
     announcement = describe

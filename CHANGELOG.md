@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.2.1
+
+Dates and times follow a new `locale` straight away.
+
+### Fixed
+
+- `WeekView`, `Agenda` and `Gantt` kept writing times and dates in the first language they were given after `locale` changed. Each formatted inside a plain function called from its markup, which hides the locale from Svelte, so nothing redrew. A new test switches the locale of every component that takes one and compares the result with a fresh render.
+
+### Changed
+
+- The gallery has a Locale switch (English, Deutsch, Русский, 日本語, العربية), and every demo that writes dates, times or numbers follows it. It used to take the browser's language, which put Russian dates into English copy.
+
 ## 3.2.0
 
 Twenty components for the kinds of apps the kit could not yet build: scheduling, documents, shops, sign-in and teams, and phones. Two existing parts gain features, and two small direction fixes come along.

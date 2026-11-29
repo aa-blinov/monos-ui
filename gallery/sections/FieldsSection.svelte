@@ -1,4 +1,5 @@
 <script>
+  import { locale } from '../locale.js';
   import {
     Checkbox,
     FieldControl,
@@ -74,6 +75,7 @@
   <p class="mt-8 text-whisper uppercase tracking-widest text-ink-faint">Numbers</p>
   <div class="mt-2 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
     <NumberField
+      locale={$locale}
       label="Font size"
       variant="boxed"
       bind:value={fontSize}
@@ -82,9 +84,10 @@
       unit="px"
       hint="Hold a button to repeat"
     />
-    <NumberField label="Opacity" variant="boxed" bind:value={opacity} min={0} max={1} step={0.05} />
-    <NumberField label="Copies" bind:value={copies} min={1} max={10} />
+    <NumberField locale={$locale} label="Opacity" variant="boxed" bind:value={opacity} min={0} max={1} step={0.05} />
+    <NumberField locale={$locale} label="Copies" bind:value={copies} min={1} max={10} />
     <NumberField
+      locale={$locale}
       variant="boxed"
       label="Budget"
       bind:value={budget}
