@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.1.0
+
+Charts: four components for dashboards and reports, drawn in SVG with no new dependency.
+
+### Added
+
+- `LineChart`: a few series over shared labels, with gaps for missing values and an optional `area`. Each series has a marker shape as well as a colour.
+- `BarChart`: bars side by side or `stacked`, vertical or horizontal, positive and negative.
+- `DonutChart`: parts of a whole, with the total in the middle and the part in focus in its place.
+- `Heatmap`: values over two labelled axes as shades of one colour.
+- Each chart is one keyboard stop. `LineChart`, `BarChart` and `DonutChart` speak like a slider: the arrows step through the points and the values there are read out and shown in a tooltip. `Heatmap` is a WAI-ARIA grid. A visually hidden table holds every number, and Enter or a click dispatches `select`.
+- `--ui-chart-1` to `--ui-chart-6`: the series colours, in every theme, taken from the readable status colours so each clears 4.5:1 on the page and on a card. The preset names them `chart-1` to `chart-6`.
+- The gallery has a Charts section.
+
 ## 3.0.3
 
 The page also stays still when an overlay closes.

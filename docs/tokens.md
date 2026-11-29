@@ -34,10 +34,13 @@ Every theme/mode pair sets all of them. Components never name a palette colour.
 | `--ui-warning-text` | `text-warning-text`   | the attention word, AA on bg and surface              |
 | `--ui-success-text` | `text-success-text`   | the done word, AA on bg and surface                   |
 | `--ui-info-text`    | `text-info-text`      | the information word, AA on bg, surface and surface-2 |
+| `--ui-chart-1`…`6`  | `bg-chart-1`…`6`      | chart series in order (derived)                       |
 | `--ui-focus`        | —                     | 2px focus line (derived)                              |
 | `--ui-selection`    | —                     | text selection (derived)                              |
 
 Derived tokens are `color-mix()` over `--ui-ink` / `--ui-ink-soft` / `--ui-accent`; a theme does not set them. The `*-text` status roles are generated from the signal by darkening it on a light theme (or lightening it on a dark one) until the word clears AA on `--ui-bg`, `--ui-surface` and `--ui-surface-2`; the hue stays.
+
+The six chart tokens name the series colours in order: the readable accent, warning, success, info and danger, then `--ui-ink-soft`. Each clears 4.5:1 on the page and on a card, past the 3:1 a line or a bar needs (WCAG 1.4.11). A seventh series repeats the first colour; a line chart also gives each series its own marker shape.
 
 ## Typography
 

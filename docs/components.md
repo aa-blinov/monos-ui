@@ -948,6 +948,30 @@ Also `toneLabels` (`{ success: 'Done', warning: 'Warning', danger: 'Problem' }`)
 
 `label`, `value`, `unit`, `delta`, `deltaUnit`, `deltaLabel`, `trend` (inferred from `delta`), `positive` (`up | down`), `spark` (numbers for a sparkline), `upWord`, `downWord`, `flatWord`, `formatDelta`. The change is spoken in words.
 
+## LineChart
+
+`labels` (the x axis), `series` (`{ name, values }[]`, one value per label, `null` for a gap), `label`, `labelsHeading`, `description`, `height` (`240`), `area`, `markers` (`auto | always | never`; auto draws them up to 30 labels), `min`, `max`, `format(value)`, `locale`, `legend` (`true`, shown from two series), `emptyLabel` (`No data`), `missingLabel` (`no value`), `class`. Event: `select` with `{ index, label }`.
+
+A few series over the same labels, drawn in SVG. The chart is one keyboard stop with the slider role: arrows, Home, End and PageUp/PageDown step through the labels, starting from the latest, and `aria-valuetext` reads the label and every series' value there ("Mar: Created 48, Edited 128"); a missing value is said with `missingLabel`, never skipped. The same values show in a tooltip on hover and focus, and Enter or a click dispatches `select`. A visually hidden table, captioned by `label` and headed by `labelsHeading`, holds every number; the picture itself is hidden from assistive tech. Each series has a marker shape as well as a colour (WCAG 1.4.1), from the `--ui-chart-1` to `--ui-chart-6` tokens. `area` fills under each line and starts the value axis at zero; a plain line fits the axis to the data. The plot reads left to right in either direction; the legend follows the page.
+
+## BarChart
+
+The props of `LineChart` without `area` and `markers`, plus `orientation` (`vertical | horizontal`) and `stacked`. `height` defaults to `240`, or for a horizontal chart to the number of labels times 28px. Event: `select` with `{ index, label }`.
+
+Several series stand side by side, or `stacked` into one bar per label, positives up from zero and negatives down. Bars always start at zero. Horizontal bars put the labels down the side and cut a long one with an ellipsis (the hidden table keeps it whole); there Up and Down step through the labels. The keyboard, tooltip, `select` and table work as in `LineChart`.
+
+## DonutChart
+
+`items` (`{ label, value }[]`), `label`, `labelsHeading`, `valueHeading` (`Value`), `shareHeading` (`Share`), `description`, `size` (`200`), `thickness` (`0.28`, of the radius), `centerLabel` (`Total`), `format(value)`, `locale`, `legend` (`true`), `emptyLabel`, `class`. Event: `select` with `{ index, item }`.
+
+Parts of a whole as a ring with the total in the middle. A part under the pointer or the keyboard grows a little, its name, value and share replace the total in the middle, and its legend row stands out. One keyboard stop with the slider role, as in `LineChart`; `aria-valuetext` is "Reading: 9, 22.4%". Shares use the locale's percent format. Past six parts the colours repeat, so fold the tail into an "Other" item. A whole of zero shows `emptyLabel`.
+
+## Heatmap
+
+`rows` and `columns` (labels), `values` (`values[row][column]`, `null` for an empty cell), `label`, `description`, `min`, `max`, `format(value)`, `locale`, `cellSize` (`28`), `columnStep` (`1`), `lowLabel` (`Less`), `highLabel` (`More`), `missingLabel`, `emptyLabel`, `class`. Event: `select` with `{ row, column, value }`.
+
+Values over two axes as shades of `--ui-chart-1`, mixed with transparency so the grid sits on any surface; the faintest value still reads as a filled cell, and an empty one is outlined. It is a table with the WAI-ARIA grid pattern: one keyboard stop, arrows between cells (Left and Right follow the reading direction), Home and End along the row, Ctrl+Home and Ctrl+End to the corners; Enter or a click dispatches `select`. Every cell holds its value as text, so a screen reader hears the row, the column and the value; a tooltip shows the same on hover and focus. `columnStep` draws every n-th column heading for a long run such as weeks; the others stay in the table for a screen reader. A wide grid scrolls sideways inside its box.
+
 ## Rating
 
 `value` (bindable), `max` (5), `readonly`, `allowHalf` (display only), `clearable`, `disabled`, `label`, `size`, `name`, `id`, `starLabel(n, max)`, `valueText(score, max)`. Event: `change`. With `name`, a hidden input sends the score with a form. A radiogroup when interactive, an image with a spoken score when read-only; the hover preview is for a mouse only.
