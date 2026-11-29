@@ -25,6 +25,7 @@
   import MobileSection from './sections/MobileSection.svelte';
   import MotionSection from './sections/MotionSection.svelte';
   import MindMapSection from './sections/MindMapSection.svelte';
+  import SchedulingSection from './sections/SchedulingSection.svelte';
   import ShortcutsSection from './sections/ShortcutsSection.svelte';
   import WritingSection from './sections/WritingSection.svelte';
   import ProfilesSection from './sections/ProfilesSection.svelte';
@@ -103,6 +104,7 @@
         ['fields', 'Fields'],
         ['forms', 'Forms'],
         ['dates', 'Dates and times'],
+        ['scheduling', 'Scheduling'],
         ['writing', 'Editing in place'],
       ],
     },
@@ -464,6 +466,7 @@
       <FieldsSection />
       <FormsSection />
       <DatesSection />
+      <SchedulingSection />
       <WritingSection />
 
       <GroupHeading index={4} id="display" name={groups[3].name} hint={groups[3].hint} />

@@ -908,6 +908,30 @@ The WAI-ARIA date grid, with exactly one tab stop that follows the month on scre
 
 Also `startLabel`, `endLabel` and `inRangeLabel`, said after a day's name in a range. A day button carries `aria-pressed` for the real selection; the preview while a range is being picked is drawn but never reported as chosen. The tab stop always sits in a month on screen, also when the host sets `month`.
 
+## Agenda
+
+`events` (`{ id, title, start, end?, allDay?, tone?, description? }[]`), `from`, `to`, `showEmptyDays`, `today` (ISO date; the clock by default), `locale`, `label` (`Agenda`), `headingLevel` (`3`), `todayLabel` (`Today`), `allDayLabel` (`All day`), `emptyLabel`, `emptyDayLabel` (`Nothing scheduled`), `toneLabels`, `class`. Slot: `event` with `event`, `time` and `day`. Event: `select` with the event.
+
+What is on, as a list grouped by day. `start` and `end` are ISO dates or local date-times, and an event is listed under the day it starts: all-day events first, then by time. Day headings come from `Intl` in `locale` and sit at `headingLevel`; today's heading carries `todayLabel` as a word. With `showEmptyDays` and both `from` and `to`, every day in the range is listed and an empty one says `emptyDayLabel`. `tone` (`neutral | accent | success | warning | danger`) colours a bar beside the event, and a toned event says its `toneLabels` word, as `Timeline` does. Each event is a button.
+
+## SlotPicker
+
+`slots` (`{ start, end?, available }[]`), `days` (ISO dates to show; from the slots by default), `value` (the chosen `start`, bindable), `label`, `name`, `locale`, `disabled`, `takenLabel` (`taken`), `emptyDayLabel` (`No times`), `class`. Event: `change` with the slot.
+
+Choose a free time. Days stand side by side and wrap onto new rows on a narrow screen; each day is a named group of slot buttons. It is a WAI-ARIA radio group with one keyboard stop: Up and Down move within a day, Left and Right to the nearest free slot of the next day in the reading direction, Home and End to the first and last free slot; moving also chooses, as radios do. A taken slot (`available: false`) is disabled, skipped by the arrows, struck through and says `takenLabel`. A day listed in `days` without free slots says `emptyDayLabel`. With `name`, a hidden input sends the chosen start with a form.
+
+## WeekView
+
+`events` (`{ id, title, start, end, tone?, readonly? }[]`), `date` (the first day; today by default), `days` (`1` to `7`, `7`), `startHour` (`0`), `endHour` (`24`), `scrollToHour` (`8`), `step` (minutes, `15`), `hourHeight` (px, `48`), `height` (px, `560`), `editable` (`true`), `now` (the clock by default), `locale`, `label` (`Schedule`), `todayLabel`, `moveHint`, `describe(event, start, end)`, `class`. Events: `change` with `{ id, start, end }`, `select` with the event.
+
+A week or a day of events laid out by time, scrolling inside a box `height` pixels tall that opens at `scrollToHour`; the day headings stay in view. Events are drawn in the day they start and clipped to the hours shown; events that overlap stand side by side. With `editable`, an event that is not `readonly` can be dragged to another time or day, and its bottom edge dragged to change its end, snapped to `step`. Each event is a button: Up and Down move it by `step`, Shift with Up or Down moves its end, Left and Right move it a day in the reading direction, and Enter dispatches `select` as a click does; a move stays inside the days and hours shown. Every move dispatches `change` with local `YYYY-MM-DDTHH:mm` strings and is said in a live region (`describe` builds the sentence). The host owns the events and writes the change back. Today's heading says `todayLabel`, and the current time is a line across today's column. Columns follow the reading direction. Creating an event is the host's: a button that adds one and passes it in.
+
+## Gantt
+
+`tasks` (`{ id, name, start, end, progress?, tone?, readonly? }[]`), `from`, `to` (a day either side of the tasks by default), `scale` (`day | week`), `dayWidth` (px; `32` by day, `14` by week), `today`, `editable` (`false`), `locale`, `label` (`Timeline`), `taskHeading` (`Task`), `listWidth` (px, `176`), `progressLabel(progress)` (`60% done`), `moveHint`, `describe(task, start, end)`, `class`. Events: `change` with `{ id, start, end }` as ISO dates, `select` with the task.
+
+Tasks as rows with a bar from the start day to the end day, both included, and `progress` filled from the start. The task names stay in view at the start while a long range scrolls sideways inside its box. The bars are one keyboard stop: Up and Down go to the next task, Home and End to the first and last, Enter dispatches `select`; each bar says its name, its dates and `progressLabel`. With `editable`, a bar can be dragged to other days and its end edge dragged to change its length, and Left and Right move it a day in the reading direction, Shift with Left or Right moving its end. Every move dispatches `change` and is said in a live region. Today is a line across the rows. The axis follows the reading direction.
+
 ## DateRangePicker
 
 `value` (`{ start, end }`, bindable), `label`, `placeholder`, `hint`, `error`, `min`, `max`, `locale`, `firstDay`, `presets` (`{ label, start, end }[]`), `marks`, `markLabel`, `clearable`, `clearLabel`, `panelLabel`, `previousLabel`, `nextLabel`, `separator`, `align`, `disabled`, `required`, `id`, `name`, `startName`, `endName`. Event: `change` once both ends are set. With `name` (or `startName`), two hidden inputs send the ISO ends with a form, named `startName` and `endName` or, by default, `<name>-start` and `<name>-end`.
