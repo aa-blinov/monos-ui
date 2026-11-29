@@ -29,6 +29,7 @@
   import MindMapSection from './sections/MindMapSection.svelte';
   import SchedulingSection from './sections/SchedulingSection.svelte';
   import ShortcutsSection from './sections/ShortcutsSection.svelte';
+  import SiteSection from './sections/SiteSection.svelte';
   import WritingSection from './sections/WritingSection.svelte';
   import ProfilesSection from './sections/ProfilesSection.svelte';
   import NavigationSection from './sections/NavigationSection.svelte';
@@ -146,6 +147,7 @@
         ['navigation', 'Navigation'],
         ['menubar', 'Menu bar and keys'],
         ['app-shell', 'App shell'],
+        ['site', 'Site chrome'],
         ['tree', 'Tree'],
         ['workspace', 'Workspace'],
         ['board', 'Ordering and board'],
@@ -510,6 +512,7 @@
       <LayoutSection />
       <StructureSection />
       <AppShellSection />
+      <SiteSection />
       <NavigationSection />
       <ShortcutsSection />
       <TreeSection />
