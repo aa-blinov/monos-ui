@@ -69,8 +69,9 @@
   $: previewCss = report.invalid.length ? '' : themeCss(PREVIEW, theme);
   $: exportCss = report.invalid.length || nameError ? '' : themeCss(name, theme);
 
-  // The other themes' colour for this role, so a person can borrow one; the
-  // current colour joins them when it is a custom one.
+  // The built-in themes' colour for this role, so a person can borrow one. A
+  // colour of their own comes from the picker's panel, which adds its own radio,
+  // and the hex under each row shows the value either way.
   $: swatchesFor = (key) => {
     const options = [];
     for (const id of themeNames) {
@@ -78,10 +79,6 @@
       if (!options.some((option) => option.value.toLowerCase() === value.toLowerCase())) {
         options.push({ value, label: themes[id].name });
       }
-    }
-    const current = theme[editing][key];
-    if (!options.some((option) => option.value.toLowerCase() === current.toLowerCase())) {
-      options.unshift({ value: current, label: 'Current' });
     }
     return options;
   };
@@ -158,13 +155,16 @@
 
       <div class="space-y-4">
         {#each ROLES as [key, roleLabel] (key)}
-          <ColorPicker
-            label={`${roleLabel} (${MODE_NAMES[editing]})`}
-            bind:value={theme[editing][key]}
-            swatches={swatchesFor(key)}
-            allowCustom
-            size="sm"
-          />
+          <div>
+            <ColorPicker
+              label={`${roleLabel} (${MODE_NAMES[editing]})`}
+              bind:value={theme[editing][key]}
+              swatches={swatchesFor(key)}
+              allowCustom
+              size="sm"
+            />
+            <p class="mt-1 text-whisper tabular-nums text-ink-faint"><bdi>{theme[editing][key]}</bdi></p>
+          </div>
         {/each}
       </div>
     </div>
