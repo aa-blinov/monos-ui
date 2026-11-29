@@ -30,7 +30,9 @@
   export let width = '6em';
   /** @type {number | string} */
   export let height = '1.5em';
+  /** @type {((value: number) => string) | null} */
   export let format = null;
+  /** @type {string | undefined} */
   export let locale = undefined;
   export let fromLabel = 'from';
   export let toLabel = 'to';
@@ -54,9 +56,10 @@
   let measuredW = 0;
   let measuredH = 0;
 
-  // jsdom and a first paint measure nothing; the fallback is the default size in a 16px font.
-  $: w = measuredW > 0 ? measuredW : 96;
-  $: h = measuredH > 0 ? measuredH : 24;
+  // Server rendering and a first paint measure nothing: a size in pixels is the
+  // box itself, and a length falls back to the default size in a 16px font.
+  $: w = measuredW > 0 ? measuredW : typeof width === 'number' && width > 0 ? width : 96;
+  $: h = measuredH > 0 ? measuredH : typeof height === 'number' && height > 0 ? height : 24;
   $: size = (value) => (typeof value === 'number' ? `${value}px` : value);
   $: fmt = makeFormatter(format, locale);
 
@@ -139,6 +142,7 @@
         stroke-width="1.5"
         stroke-linecap="round"
         stroke-linejoin="round"
+        vector-effect="non-scaling-stroke"
       />
     {/if}
     {#each marks as [cx, cy] (`${cx},${cy}`)}

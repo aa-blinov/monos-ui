@@ -10,8 +10,8 @@ export interface SparklineProps {
     extremes?: boolean;
     width?: number | string;
     height?: number | string;
-    format?: any;
-    locale?: any;
+    format?: ((value: number) => string) | null;
+    locale?: string | undefined;
     fromLabel?: string;
     toLabel?: string;
     lowLabel?: string;

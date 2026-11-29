@@ -572,3 +572,120 @@ describe('Stat', () => {
     expect(spark.querySelector('path[fill="none"]').getAttribute('d').match(/M/g)).toHaveLength(1);
   });
 });
+
+describe('chart review fixes', () => {
+  const inRange = [
+    {
+      name: 'A',
+      points: [
+        { x: 10, y: 1 },
+        { x: 50, y: 5 },
+        { x: 500, y: 2 },
+        { x: 20, y: 90 },
+      ],
+    },
+  ];
+
+  test('a scatter point outside a pinned range is not drawn or reachable, but stays in the table', async () => {
+    const { container } = render(ScatterChart, { label: 'L', series: inRange, xMax: 100, yMax: 10, locale: 'en-US' });
+    expect(container.querySelectorAll('svg path[data-series]')).toHaveLength(2);
+    const chart = screen.getByRole('slider');
+    expect(chart.getAttribute('aria-valuemax')).toBe('2');
+    await fireEvent.keyDown(chart, { key: 'End' });
+    expect(chart.getAttribute('aria-valuetext')).toBe('A: x 50, y 5');
+    expect(container.querySelectorAll('.sr-only tbody tr')).toHaveLength(4);
+    // The marks are clipped to the plot, so a large marker cannot spill past an axis.
+    const clip = container.querySelector('svg clipPath');
+    expect(clip).toBeTruthy();
+    expect(container.querySelector(`[clip-path="url(#${clip.id})"]`)).toBeTruthy();
+  });
+
+  test('a pinned lower end above every value keeps the axis from that end upward', () => {
+    const { container } = render(ScatterChart, {
+      label: 'L',
+      series: [
+        {
+          name: 'A',
+          points: [
+            { x: 1, y: 60 },
+            { x: 2, y: 5 },
+          ],
+        },
+      ],
+      yMin: 50,
+      locale: 'en-US',
+    });
+    const ticks = [...container.querySelectorAll('svg text[dy]')].map((node) => Number(node.textContent));
+    expect(Math.min(...ticks)).toBe(50);
+    expect(Math.max(...ticks)).toBeGreaterThan(50);
+    expect(screen.getByRole('slider').getAttribute('aria-valuemax')).toBe('1');
+  });
+
+  test('with every point outside a pinned range the chart is empty, and the table keeps them', () => {
+    const { container } = render(ScatterChart, {
+      label: 'L',
+      series: [{ name: 'A', points: [{ x: 1, y: 60 }] }],
+      yMin: 100,
+    });
+    expect(screen.queryByRole('slider')).toBeNull();
+    expect(screen.getByText('No data')).toBeTruthy();
+    expect(container.querySelectorAll('.sr-only tbody tr')).toHaveLength(1);
+  });
+
+  test('a scatter chart tolerates a missing series and a null entry', () => {
+    render(ScatterChart, { label: 'L', series: null });
+    expect(screen.getByText('No data')).toBeTruthy();
+    cleanup();
+    const { container } = render(ScatterChart, {
+      label: 'L',
+      series: [null, { name: 'B', points: [{ x: 1, y: 2 }] }, { name: 'C', points: [{ x: 2, y: 3 }] }],
+    });
+    expect(container.querySelectorAll('svg path[data-series]')).toHaveLength(2);
+    expect(container.querySelector('ul[aria-hidden="true"]').textContent).not.toContain('undefined');
+  });
+
+  test.each([
+    [
+      'ScatterChart',
+      ScatterChart,
+      {
+        label: 'L',
+        series: [
+          {
+            name: 'A',
+            points: [
+              { x: 1, y: 1 },
+              { x: 2, y: 2 },
+              { x: 3, y: 3 },
+            ],
+          },
+        ],
+      },
+      { series: [{ name: 'A', points: [{ x: 1, y: 1 }] }] },
+    ],
+    [
+      'LineChart',
+      LineChart,
+      { label: 'L', labels: ['a', 'b', 'c'], series: [{ name: 'A', values: [1, 2, 3] }] },
+      { labels: ['a'], series: [{ name: 'A', values: [1] }] },
+    ],
+  ])('%s keeps its keyboard point inside fewer points', async (_, Component, props, fewer) => {
+    const { component } = render(Component, { props });
+    const chart = screen.getByRole('slider');
+    await fireEvent.keyDown(chart, { key: 'End' });
+    await fireEvent.keyDown(chart, { key: 'ArrowLeft' });
+    expect(chart.getAttribute('aria-valuenow')).toBe('2');
+    component.$set(fewer);
+    await tick();
+    const now = screen.getByRole('slider');
+    expect(Number(now.getAttribute('aria-valuenow'))).toBeLessThanOrEqual(Number(now.getAttribute('aria-valuemax')));
+    expect(now.getAttribute('aria-valuetext')).not.toBe('');
+  });
+
+  test('a sparkline with a size in pixels draws in that box before it is measured', () => {
+    const { container } = render(Sparkline, { label: 'L', values: [1, 3, 2], width: 80, height: 24 });
+    const svg = container.querySelector('svg');
+    expect(svg.getAttribute('viewBox')).toBe('0 0 80 24');
+    expect(svg.querySelector('path[fill="none"]').getAttribute('vector-effect')).toBe('non-scaling-stroke');
+  });
+});

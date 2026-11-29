@@ -64,7 +64,7 @@
       {value}{#if unit}<span class="ms-1 text-sm font-normal text-ink-soft">{unit}</span>{/if}
     </p>
     {#if hasSpark}
-      <span class="shrink-0 {tone}">
+      <span class="flex h-6 w-20 shrink-0 {tone}">
         <Sparkline values={spark} tone="current" width={80} height={24} />
       </span>
     {/if}

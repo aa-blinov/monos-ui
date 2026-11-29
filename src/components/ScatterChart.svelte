@@ -1,3 +1,7 @@
+<script context="module">
+  let instances = 0;
+</script>
+
 <script>
   /**
    * Points on two number axes, for how one measure goes with another: length
@@ -41,12 +45,19 @@
   export let height = 280;
   export let xLabel = '';
   export let yLabel = '';
+  /** @type {number | null} */
   export let xMin = null;
+  /** @type {number | null} */
   export let xMax = null;
+  /** @type {number | null} */
   export let yMin = null;
+  /** @type {number | null} */
   export let yMax = null;
+  /** @type {((value: number) => string) | null} */
   export let xFormat = null;
+  /** @type {((value: number) => string) | null} */
   export let format = null;
+  /** @type {string | undefined} */
   export let locale = undefined;
   export let legend = true;
   export let r = 4;
@@ -61,6 +72,7 @@
   const FALLBACK_WIDTH = 640;
   // How far from a point the pointer may be and still mean it.
   const REACH = 24;
+  const clipId = `ui-scatter-clip-${(instances += 1)}`;
 
   let measured = 0;
   let hovered = null;
@@ -74,26 +86,50 @@
   $: yName = yLabel || 'y';
   $: num = (value) => (value === null || value === undefined || value === '' ? NaN : Number(value));
 
-  // Every drawable point, in series order for the table and the marks.
-  $: points = series.flatMap((s, si) =>
+  $: list = Array.isArray(series) ? series : [];
+  // Every point with two numbers, in series order, for the table.
+  $: points = list.flatMap((s, si) =>
     (s?.points ?? []).flatMap((point, index) => {
       const x = num(point?.x);
       const y = num(point?.y);
       return Number.isFinite(x) && Number.isFinite(y) ? [{ si, index, x, y, label: point.label ?? '', point }] : [];
     }),
   );
-  // The keyboard walks them left to right, lower first where two share an x.
-  $: order = [...points].sort((a, b) => a.x - b.x || a.y - b.y || a.si - b.si);
-  $: count = order.length;
-
-  $: xExtent = valueRange(
+  $: xExtent = pinned(
     points.map((p) => p.x),
-    { min: xMin, max: xMax, zero: false },
+    xMin,
+    xMax,
   );
-  $: yExtent = valueRange(
+  $: yExtent = pinned(
     points.map((p) => p.y),
-    { min: yMin, max: yMax, zero: false },
+    yMin,
+    yMax,
   );
+  // A point outside a pinned range is not drawn or reachable; the table still lists it.
+  $: shown = points.filter((p) => p.x >= xExtent[0] && p.x <= xExtent[1] && p.y >= yExtent[0] && p.y <= yExtent[1]);
+  // The keyboard walks them left to right, lower first where two share an x.
+  $: order = [...shown].sort((a, b) => a.x - b.x || a.y - b.y || a.si - b.si);
+  $: count = order.length;
+  // Fewer points can leave the keyboard or the pointer past the end.
+  $: if (cursor !== null && cursor >= count) cursor = count ? count - 1 : null;
+  $: if (hovered !== null && hovered >= count) hovered = null;
+
+  // The data's span, with a pinned end taking precedence. An end pinned beyond
+  // all the data keeps its side, and the other end follows the data's span, so
+  // the axis never turns over.
+  function pinned(values, min, max) {
+    const pinLow = min !== null && min !== undefined && Number.isFinite(Number(min));
+    const pinHigh = max !== null && max !== undefined && Number.isFinite(Number(max));
+    const [dataLow, dataHigh] = valueRange(values, { zero: false });
+    let low = pinLow ? Number(min) : dataLow;
+    let high = pinHigh ? Number(max) : dataHigh;
+    if (low < high) return [low, high];
+    const span = dataHigh - dataLow || Math.abs(pinLow ? low : high) || 1;
+    if (pinLow && !pinHigh) high = low + span;
+    else if (pinHigh && !pinLow) low = high - span;
+    else if (low > high) [low, high] = [high, low];
+    return [low, high];
+  }
   $: yScale = niceScale(yExtent[0], yExtent[1], Math.max(2, Math.floor((height - 40) / 44)));
   $: yTicks = yScale.ticks.map((value) => fy(value));
   $: pad = {
@@ -114,12 +150,14 @@
   $: current = cursor ?? 0;
   $: activePoint = active === null ? null : order[active];
   $: spoken = (p) =>
-    p ? `${p.label ? `${p.label}, ` : ''}${series[p.si]?.name ?? ''}: ${xName} ${fx(p.x)}, ${yName} ${fy(p.y)}` : '';
+    p ? `${p.label ? `${p.label}, ` : ''}${list[p.si]?.name ?? ''}: ${xName} ${fx(p.x)}, ${yName} ${fy(p.y)}` : '';
 
-  $: legendItems = series.map((s, index) => ({ name: s.name, color: seriesColor(index), marker: seriesMarker(index) }));
+  $: legendItems = list.flatMap((s, index) =>
+    s ? [{ si: index, name: s.name ?? '', color: seriesColor(index), marker: seriesMarker(index) }] : [],
+  );
   $: hasPointLabels = points.some((p) => p.label);
   $: tableRows = points.map((p) => ({
-    label: series[p.si]?.name ?? '',
+    label: list[p.si]?.name ?? '',
     cells: [...(hasPointLabels ? [p.label] : []), fx(p.x), fy(p.y)],
   }));
 
@@ -272,21 +310,27 @@
           />
         {/if}
 
-        {#each points as p (`${p.si}-${p.index}`)}
-          <path
-            data-series={p.si}
-            d={markerPath(seriesMarker(p.si), xPos(p.x), yPos(p.y), r)}
-            fill-opacity="0.85"
-            style="fill: {seriesColor(p.si)}"
-          />
-        {/each}
-        {#if activePoint}
-          <path
-            d={markerPath(seriesMarker(activePoint.si), xPos(activePoint.x), yPos(activePoint.y), r + 2)}
-            stroke-width="2"
-            style="fill: {seriesColor(activePoint.si)}; stroke: var(--ui-bg)"
-          />
-        {/if}
+        <!-- The plot plus room for a marker on its edge: nothing spills past the axes or the chart. -->
+        <clipPath id={clipId}>
+          <rect x={pad.left - r - 3} y={pad.top - r - 3} width={plotW + 2 * r + 6} height={plotH + 2 * r + 6} />
+        </clipPath>
+        <g clip-path="url(#{clipId})">
+          {#each shown as p (`${p.si}-${p.index}`)}
+            <path
+              data-series={p.si}
+              d={markerPath(seriesMarker(p.si), xPos(p.x), yPos(p.y), r)}
+              fill-opacity="0.85"
+              style="fill: {seriesColor(p.si)}"
+            />
+          {/each}
+          {#if activePoint}
+            <path
+              d={markerPath(seriesMarker(activePoint.si), xPos(activePoint.x), yPos(activePoint.y), r + 2)}
+              stroke-width="2"
+              style="fill: {seriesColor(activePoint.si)}; stroke: var(--ui-bg)"
+            />
+          {/if}
+        </g>
       </svg>
 
       {#if tip}
@@ -301,10 +345,10 @@
             <svg class="h-2.5 w-2.5 shrink-0" viewBox="0 0 12 12" style="color: {seriesColor(activePoint.si)}">
               <path d={markerPath(seriesMarker(activePoint.si), 6, 6, 4)} fill="currentColor" />
             </svg>
-            <span class="min-w-0 truncate">{activePoint.label || series[activePoint.si]?.name}</span>
+            <span class="min-w-0 truncate">{activePoint.label || list[activePoint.si]?.name}</span>
           </p>
           {#if activePoint.label}
-            <p class="mb-1 truncate text-ink-soft">{series[activePoint.si]?.name}</p>
+            <p class="mb-1 truncate text-ink-soft">{list[activePoint.si]?.name}</p>
           {/if}
           <dl class="grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5">
             <dt class="text-ink-soft">{xName}</dt>
@@ -316,9 +360,16 @@
       {/if}
     </div>
 
-    {#if legend && series.length > 1}
-      <ChartLegend class="mt-3" items={legendItems} active={activePoint ? activePoint.si : null} />
+    {#if legend && legendItems.length > 1}
+      <ChartLegend
+        class="mt-3"
+        items={legendItems}
+        active={activePoint ? legendItems.findIndex((item) => item.si === activePoint.si) : null}
+      />
     {/if}
+  {/if}
+  <!-- Every point, also one outside a pinned range or with nothing to draw. -->
+  {#if points.length}
     <ChartTable
       caption={label}
       heading={seriesHeading}
