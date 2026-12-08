@@ -491,7 +491,7 @@
                     aria-current={active === id ? 'location' : undefined}
                     class="-ms-px block border-l py-1 ps-3 text-xs transition-colors duration-fast hover:text-ink {active ===
                     id
-                      ? 'border-accent-text bg-[color-mix(in_srgb,var(--ui-accent)_10%,transparent)] font-bold text-accent-text'
+                      ? 'border-accent-text bg-[color-mix(in_srgb,var(--ui-accent)_10%,transparent)] font-bold text-ink'
                       : 'border-transparent text-ink-faint'}">{name}</a
                   >
                 </li>

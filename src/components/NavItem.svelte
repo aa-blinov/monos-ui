@@ -22,7 +22,7 @@
   aria-current={active ? 'page' : undefined}
   role={href ? 'link' : 'button'}
   class="group flex min-h-9 w-full items-center gap-2.5 text-start rounded-ui px-2.5 text-sm transition-colors duration-fast max-sm:min-h-11 touch:min-h-11 {active
-    ? 'bg-[color-mix(in_srgb,var(--ui-accent)_12%,transparent)] font-bold text-accent-text'
+    ? 'bg-[color-mix(in_srgb,var(--ui-accent)_12%,transparent)] font-bold text-ink shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ui-accent)_35%,transparent)]'
     : 'text-ink-soft hover:bg-surface hover:text-ink'} {disabled ? 'cursor-not-allowed opacity-50' : ''} {className}"
   on:click
   {...$$restProps}

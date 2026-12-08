@@ -201,7 +201,8 @@ describe('Select', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Theme' }));
     expect(screen.getByRole('listbox')).toBeTruthy();
     expect(screen.getByRole('option', { name: 'Gruvbox' }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByRole('option', { name: 'Gruvbox' }).className).toContain('text-accent-text');
+    expect(screen.getByRole('option', { name: 'Gruvbox' }).className).toContain('text-ink');
+    expect(screen.getByRole('option', { name: 'Gruvbox' }).className).toContain('var(--ui-accent)');
     await fireEvent.click(screen.getByRole('option', { name: 'Nord' }));
     expect(screen.getByRole('button', { name: 'Theme' }).textContent).toContain('Nord');
     expect(changed).toHaveBeenCalledWith(
@@ -271,7 +272,10 @@ describe('search and choices', () => {
     component.$on('change', changed);
     await fireEvent.click(screen.getByRole('button', { name: 'Dark' }));
     expect(screen.getByRole('button', { name: 'Dark' }).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('button', { name: 'Dark' }).className).toContain('text-accent-text');
+    expect(screen.getByRole('button', { name: 'Dark' }).className).toContain('text-ink');
+    expect(screen.getByRole('button', { name: 'Dark' }).querySelector('[aria-hidden="true"]').className).toContain(
+      'var(--ui-accent)',
+    );
     expect(changed).toHaveBeenCalled();
   });
 });
@@ -781,7 +785,8 @@ test('IconButton marks a pressed state with the accent role', () => {
   render(IconButton, { label: 'Pin note', pressed: true });
   const button = screen.getByRole('button', { name: 'Pin note' });
   expect(button.getAttribute('aria-pressed')).toBe('true');
-  expect(button.className).toContain('text-accent-text');
+  expect(button.className).toContain('text-ink');
+  expect(button.className).toContain('var(--ui-accent)');
 });
 
 test('FieldControl shares the field geometry with a native control', () => {

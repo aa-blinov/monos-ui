@@ -53,10 +53,10 @@
     const base =
       'inline-flex items-center whitespace-nowrap text-xs uppercase tracking-widest max-sm:min-h-11 touch:min-h-11 transition-colors duration-fast disabled:cursor-not-allowed disabled:opacity-30';
     if (variant === 'pill') {
-      return `relative min-h-7 rounded-ui px-3 ${base} ${value === item.id ? 'text-accent-text forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]' : 'text-ink-soft hover:text-ink'} ${item.class || ''}`;
+      return `relative min-h-7 rounded-ui px-3 ${base} ${value === item.id ? 'font-bold text-ink forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]' : 'text-ink-soft hover:text-ink'} ${item.class || ''}`;
     }
     if (variant === 'bare') {
-      return `min-h-7 rounded-ui px-2 ${base} ${value === item.id ? 'bg-[color-mix(in_srgb,var(--ui-accent)_12%,transparent)] text-accent-text forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]' : 'text-ink-soft hover:bg-surface hover:text-ink'} ${item.class || ''}`;
+      return `min-h-7 rounded-ui px-2 ${base} ${value === item.id ? 'bg-[color-mix(in_srgb,var(--ui-accent)_12%,transparent)] font-bold text-ink forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]' : 'text-ink-soft hover:bg-surface hover:text-ink'} ${item.class || ''}`;
     }
     return `relative px-0.5 pb-2 pt-1 ${base} ${value === item.id ? 'font-bold text-accent-text' : 'text-ink-faint hover:text-ink'} ${item.class || ''}`;
   };

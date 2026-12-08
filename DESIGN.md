@@ -77,7 +77,7 @@ Colour is a role. The frontmatter carries the default Gruvbox values; every them
 
 **The accent rule.** Accents mean selection, activation, current location and success. Keep primary actions neutral; reserve danger for destructive actions. Spending red, orange or yellow on decoration spends their meaning.
 
-**The two surfaces rule.** Text has to clear AA on both `--ui-bg` and `--ui-surface`, because the same sentence can sit on either. On `--ui-surface-2`, the pressed surface, text is written in full `--ui-ink`; status words clear AA there too. Accent-tinted selected surfaces use `--ui-accent-text`, which is derived to clear AA on the page and on a card. An icon that is the only sign of a control or its state is drawn in `--ui-ink-soft` (3:1 or better everywhere). `--ui-ink-muted` is for decoration and disabled states, never for a sentence.
+**The two surfaces rule.** Text has to clear AA on both `--ui-bg` and `--ui-surface`, because the same sentence can sit on either. On `--ui-surface-2`, the pressed surface, text is written in full `--ui-ink`; status words clear AA there too. Accent-tinted selected surfaces keep `--ui-ink` text; the accent tint and edge carry the state, so the label never depends on a coloured background for contrast. An icon that is the only sign of a control or its state is drawn in `--ui-ink-soft` (3:1 or better everywhere). `--ui-ink-muted` is for decoration and disabled states, never for a sentence.
 
 ## Typography
 
@@ -146,7 +146,7 @@ The component set is documented prop by prop in [`docs/components.md`](docs/comp
 
 ### Fields with a list
 
-A choice whose list is part of the interface uses `Select`, a themed listbox. The selected option carries an accent tint, accent text and a check. A long form may keep the native `SelectField`. A searchable choice is a `Combobox` (one) or `MultiSelect` (several): a field, a filtered listbox and an option named by `aria-activedescendant`.
+A choice whose list is part of the interface uses `Select`, a themed listbox. The selected option carries an accent tint and a check; its label stays in ink for AA contrast. A long form may keep the native `SelectField`. A searchable choice is a `Combobox` (one) or `MultiSelect` (several): a field, a filtered listbox and an option named by `aria-activedescendant`.
 
 ### Overlays
 

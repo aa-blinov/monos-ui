@@ -51,7 +51,7 @@
       class="relative inline-flex h-full min-w-0 items-center justify-center rounded-ui whitespace-nowrap uppercase tracking-widest transition-colors duration-fast disabled:cursor-not-allowed disabled:opacity-30 {full
         ? 'flex-1'
         : ''} {sizes[size] || sizes.md} {value === option.value
-        ? 'text-accent-text forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]'
+        ? 'font-bold text-ink forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]'
         : 'text-ink-soft hover:text-ink'}"
       on:click={() => pick(option)}
     >

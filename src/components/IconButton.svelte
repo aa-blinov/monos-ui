@@ -62,7 +62,7 @@
     : { type, disabled, 'aria-pressed': pressed === undefined ? undefined : pressed };
   $: active =
     !bare && pressed
-      ? 'bg-[color-mix(in_srgb,var(--ui-accent)_12%,transparent)] text-accent-text forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]'
+      ? 'bg-[color-mix(in_srgb,var(--ui-accent)_12%,transparent)] text-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]'
       : '';
 </script>
 
