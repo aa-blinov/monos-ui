@@ -53,12 +53,12 @@
     const base =
       'inline-flex items-center whitespace-nowrap text-xs uppercase tracking-widest max-sm:min-h-11 touch:min-h-11 transition-colors duration-fast disabled:cursor-not-allowed disabled:opacity-30';
     if (variant === 'pill') {
-      return `relative min-h-7 rounded-ui px-3 ${base} ${value === item.id ? 'text-ink forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]' : 'text-ink-soft hover:text-ink'} ${item.class || ''}`;
+      return `relative min-h-7 rounded-ui px-3 ${base} ${value === item.id ? 'text-accent-text forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]' : 'text-ink-soft hover:text-ink'} ${item.class || ''}`;
     }
     if (variant === 'bare') {
-      return `min-h-7 rounded-ui px-2 ${base} ${value === item.id ? 'bg-surface text-ink forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]' : 'text-ink-soft hover:bg-surface hover:text-ink'} ${item.class || ''}`;
+      return `min-h-7 rounded-ui px-2 ${base} ${value === item.id ? 'bg-[color-mix(in_srgb,var(--ui-accent)_12%,transparent)] text-accent-text forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]' : 'text-ink-soft hover:bg-surface hover:text-ink'} ${item.class || ''}`;
     }
-    return `relative px-0.5 pb-2 pt-1 ${base} ${value === item.id ? 'font-bold text-ink' : 'text-ink-faint hover:text-ink'} ${item.class || ''}`;
+    return `relative px-0.5 pb-2 pt-1 ${base} ${value === item.id ? 'font-bold text-accent-text' : 'text-ink-faint hover:text-ink'} ${item.class || ''}`;
   };
 
   async function onKeydown(event, index) {
@@ -112,7 +112,7 @@
         >
           {#if variant === 'pill' && value === item.id}
             <span
-              class="absolute inset-0 rounded-ui bg-canvas shadow-rest"
+              class="absolute inset-0 rounded-ui bg-[color-mix(in_srgb,var(--ui-accent)_12%,transparent)] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ui-accent)_45%,transparent)]"
               in:receive={{ key: 'marker' }}
               out:send={{ key: 'marker' }}
               aria-hidden="true"
@@ -121,7 +121,7 @@
           <span class="relative">{item.label}</span>
           {#if variant === 'line' && value === item.id}
             <span
-              class="absolute inset-x-0 bottom-0 h-0.5 bg-ink forced-colors:bg-[Highlight]"
+              class="absolute inset-x-0 bottom-0 h-0.5 bg-accent-text forced-colors:bg-[Highlight]"
               in:receive={{ key: 'marker' }}
               out:send={{ key: 'marker' }}
               aria-hidden="true"

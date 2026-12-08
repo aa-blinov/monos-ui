@@ -49,7 +49,7 @@
           value={option.value}
           checked={value === option.value}
           disabled={disabled || option.disabled}
-          class="peer absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none rounded-full border border-line-control bg-canvas transition-colors duration-fast checked:border-ink checked:bg-ink forced-colors:checked:border-[Highlight] forced-colors:checked:bg-[Highlight] disabled:cursor-not-allowed"
+          class="peer absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none rounded-full border border-line-control bg-canvas transition-colors duration-fast checked:border-accent-text checked:bg-accent-text forced-colors:checked:border-[Highlight] forced-colors:checked:bg-[Highlight] disabled:cursor-not-allowed"
           on:change={() => choose(option)}
         />
         <span

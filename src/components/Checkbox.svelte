@@ -46,7 +46,7 @@
       {disabled}
       {required}
       {...$$restProps}
-      class="peer absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none rounded-ui border border-line-control bg-canvas transition-colors duration-fast checked:border-ink checked:bg-ink indeterminate:border-ink indeterminate:bg-ink forced-colors:checked:border-[Highlight] forced-colors:checked:bg-[Highlight] forced-colors:indeterminate:border-[Highlight] forced-colors:indeterminate:bg-[Highlight] group-hover:border-ink-faint disabled:cursor-not-allowed"
+      class="peer absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none rounded-ui border border-line-control bg-canvas transition-colors duration-fast checked:border-accent-text checked:bg-accent-text indeterminate:border-accent-text indeterminate:bg-accent-text forced-colors:checked:border-[Highlight] forced-colors:checked:bg-[Highlight] forced-colors:indeterminate:border-[Highlight] forced-colors:indeterminate:bg-[Highlight] group-hover:border-ink-faint disabled:cursor-not-allowed"
       on:change={() => (indeterminate = false)}
       on:change
     />

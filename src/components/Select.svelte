@@ -171,10 +171,10 @@
           role="option"
           aria-selected={option.value === value}
           disabled={option.disabled}
-          class="flex min-h-8 w-full items-center gap-2 rounded-ui px-2.5 text-start text-sm outline-none transition-colors duration-fast hover:bg-surface hover:text-ink focus:bg-surface focus:text-ink forced-colors:focus:outline forced-colors:focus:outline-2 forced-colors:focus:-outline-offset-2 forced-colors:focus:outline-[Highlight] disabled:cursor-not-allowed disabled:opacity-30 max-sm:min-h-11 touch:min-h-11 {option.value ===
+          class="flex min-h-8 w-full items-center gap-2 rounded-ui px-2.5 text-start text-sm outline-none transition-colors duration-fast forced-colors:focus:outline forced-colors:focus:outline-2 forced-colors:focus:-outline-offset-2 forced-colors:focus:outline-[Highlight] disabled:cursor-not-allowed disabled:opacity-30 max-sm:min-h-11 touch:min-h-11 {option.value ===
           value
-            ? 'text-ink'
-            : 'text-ink-soft'}"
+            ? 'bg-[color-mix(in_srgb,var(--ui-accent)_12%,transparent)] text-accent-text hover:bg-[color-mix(in_srgb,var(--ui-accent)_16%,transparent)] focus:bg-[color-mix(in_srgb,var(--ui-accent)_16%,transparent)]'
+            : 'text-ink-soft hover:bg-surface hover:text-ink focus:bg-surface focus:text-ink'}"
           on:click={() => choose(option)}
         >
           <span class="truncate">{option.label ?? option.value}</span>

@@ -1,7 +1,18 @@
 <script>
   import { onDestroy, onMount } from 'svelte';
   import pkg from '../package.json';
-  import { IconButton, Select, SegmentedControl, Toaster, fontNames, fonts, themes, themeNames } from '../src/index.js';
+  import {
+    Button,
+    SearchField,
+    Select,
+    SegmentedControl,
+    Toaster,
+    fontNames,
+    fonts,
+    themes,
+    themeNames,
+  } from '../src/index.js';
+  import { navigationGroups } from './navigation.js';
   import AppShellSection from './sections/AppShellSection.svelte';
   import ArticleSection from './sections/ArticleSection.svelte';
   import AttachmentsSection from './sections/AttachmentsSection.svelte';
@@ -190,11 +201,40 @@
 
   let active = 'start';
   let sectionMenu;
+  let search = '';
+  let expanded = {};
+  let searchEl;
+  let mobileSearchEl;
 
   // The phone's list covers the page; choosing a section is the end of its job.
   function closeSectionMenu() {
     if (sectionMenu) sectionMenu.open = false;
   }
+
+  function toggleGroup(id) {
+    expanded = { ...expanded, [id]: !expanded[id] };
+  }
+
+  function focusSearch(event) {
+    if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+    const target = event.target;
+    if (
+      target instanceof HTMLElement &&
+      (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
+    ) {
+      return;
+    }
+    event.preventDefault();
+    if (window.matchMedia?.('(min-width: 1024px)').matches) {
+      searchEl?.focus();
+    } else {
+      if (sectionMenu) sectionMenu.open = true;
+      requestAnimationFrame(() => mobileSearchEl?.focus());
+    }
+  }
+
+  $: navGroups = navigationGroups(groups, { query: search, active, expanded });
+  $: resultCount = navGroups.reduce((total, group) => total + group.matchCount, 0);
   $: activeGroup = groups.find((group) => group.items.some(([id]) => id === active))?.id || groups[0].id;
   $: activeName = groups.flatMap((group) => group.items).find(([id]) => id === active)?.[1] || 'Sections';
 
@@ -287,6 +327,8 @@
   });
 </script>
 
+<svelte:window on:keydown={focusSearch} />
+
 <nav class="sticky top-0 z-20 border-b border-line bg-canvas" aria-label="Monos UI">
   <div class="mx-auto flex h-12 max-w-7xl items-center justify-between gap-4 px-6">
     <a href="#top" class="py-2 text-sm font-bold tracking-tight transition-colors duration-fast hover:text-ink"
@@ -309,7 +351,7 @@
 </nav>
 
 <div id="top" class="mx-auto max-w-7xl px-6 pb-10 pt-10">
-  <header class="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-6">
+  <header class="grid gap-6 border-b border-line pb-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
     <div class="min-w-0">
       <h1 class="text-3xl font-bold tracking-tight">The desk, as a kit</h1>
       <p class="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
@@ -323,68 +365,64 @@
           tabindex="0"
           dir="ltr"
           aria-label="Install command"
-          class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-ui border border-line bg-surface px-3 py-2 font-mono text-xs text-ink-soft"
-          >{INSTALL}</code
+          class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-ui border bg-surface px-3 py-2 font-mono text-xs text-ink-soft {copied
+            ? '!border-accent-text'
+            : 'border-line'}">{INSTALL}</code
         >
-        <IconButton
-          label={copied ? 'Copied' : 'Copy install command'}
-          tooltipText={copied ? 'Copied' : 'Copy install command'}
-          variant="outline"
+        <Button
+          variant="secondary"
           size="sm"
-          on:click={copyInstall}
+          class={copied ? '!border-accent-text !text-accent-text' : ''}
+          on:click={copyInstall}>{copied ? 'Copied' : 'Copy'}</Button
         >
-          {#if copied}
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <polyline
-                points="20 6 9 17 4 12"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          {:else}
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <rect x="9" y="9" width="11" height="11" rx="1.5" stroke="currentColor" stroke-width="1.7" />
-              <path
-                d="M15 9V5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15H9"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-              />
-            </svg>
-          {/if}
-        </IconButton>
+        <span class="sr-only" aria-live="polite">{copied ? 'Install command copied' : ''}</span>
       </div>
       <p class="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-whisper uppercase tracking-widest text-ink-faint">
         <span>{componentCount} components</span>
-        <span>6 themes</span>
-        <span>2 modes</span>
-        <span>Left to right and right to left</span>
-        <span>Svelte 4 and Tailwind 3</span>
+        <span>6 themes · 2 modes</span>
+        <span>Svelte 4 + 5 · RTL ready</span>
       </p>
     </div>
-    <div class="flex flex-wrap items-end gap-3">
-      <div class="w-40">
+
+    <details class="group w-full lg:justify-self-end">
+      <summary
+        class="flex cursor-pointer list-none items-center justify-between gap-3 rounded-ui border border-line-control bg-surface px-3 py-2 text-xs text-ink-soft outline-none transition-colors duration-fast hover:border-ink-faint focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-focus)] [&::-webkit-details-marker]:hidden"
+      >
+        <span class="font-bold uppercase tracking-widest text-ink">Preview settings</span>
+        <span class="truncate text-ink-faint"
+          >{themes[theme].name} · {mode === 'system' ? 'System' : mode === 'dark' ? 'Dark' : 'Light'}</span
+        >
+        <svg
+          class="h-3.5 w-3.5 shrink-0 text-ink-soft transition-transform duration-fast group-open:rotate-180"
+          viewBox="0 0 12 12"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M3 4.5 6 7.5 9 4.5"
+            stroke="currentColor"
+            stroke-width="1.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </summary>
+      <div
+        class="mt-3 grid gap-3 rounded-ui border border-line bg-canvas p-3 shadow-rest sm:grid-cols-2 lg:grid-cols-1"
+      >
         <Select
           label="Theme"
           bind:value={theme}
           options={themeNames.map((id) => ({ value: id, label: themes[id].name }))}
           size="sm"
         />
-      </div>
-      <div class="w-40">
         <Select
           label="Font"
           bind:value={font}
           options={fontNames.map((id) => ({ value: id, label: fonts[id].name }))}
           size="sm"
         />
-      </div>
-      <div class="w-40">
         <Select label="Locale" bind:value={language} options={locales} size="sm" />
-      </div>
-      <div class="w-56">
         <SegmentedControl
           label="Mode"
           full
@@ -396,8 +434,6 @@
           ]}
           size="sm"
         />
-      </div>
-      <div class="w-36">
         <SegmentedControl
           label="Direction"
           full
@@ -409,20 +445,43 @@
           size="sm"
         />
       </div>
-    </div>
+    </details>
   </header>
 
   <div class="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
     <aside class="hidden lg:block">
       <nav class="sticky top-16 max-h-[calc(100vh-5rem)] overflow-y-auto pb-8 pt-8 pe-2" aria-label="Sections">
-        {#each groups as group, at}
+        <div class="mb-5">
+          <SearchField
+            bind:value={search}
+            bind:inputEl={searchEl}
+            label="Search components"
+            placeholder="Find a component"
+            size="sm"
+          />
+          <div
+            class="mt-2 flex items-center justify-between gap-2 text-whisper uppercase tracking-widest text-ink-faint"
+          >
+            <span aria-live="polite">{search ? `${resultCount} found` : 'Jump to a section'}</span>
+            <a
+              href="https://github.com/aa-blinov/monos-ui/blob/main/docs/components.md"
+              class="transition-colors duration-fast hover:text-accent-text">API docs</a
+            >
+          </div>
+        </div>
+
+        {#if navGroups.length === 0}
+          <p class="py-3 text-xs text-ink-soft">No sections found.</p>
+        {/if}
+
+        {#each navGroups as group}
           <div class="mb-5">
             <a
               href="#{group.id}"
               class="block py-1 text-whisper font-bold uppercase tracking-widest transition-colors duration-fast hover:text-ink {activeGroup ===
               group.id
                 ? 'text-ink'
-                : 'text-ink-soft'}">{at + 1}. {group.name}</a
+                : 'text-ink-soft'}">{group.index + 1}. {group.name}</a
             >
             <ul class="mt-1.5 space-y-0.5 border-l border-line">
               {#each group.items as [id, name]}
@@ -432,12 +491,20 @@
                     aria-current={active === id ? 'location' : undefined}
                     class="-ms-px block border-l py-1 ps-3 text-xs transition-colors duration-fast hover:text-ink {active ===
                     id
-                      ? 'border-ink font-bold text-ink'
+                      ? 'border-accent-text bg-[color-mix(in_srgb,var(--ui-accent)_10%,transparent)] font-bold text-accent-text'
                       : 'border-transparent text-ink-faint'}">{name}</a
                   >
                 </li>
               {/each}
             </ul>
+            {#if group.canToggle}
+              <button
+                type="button"
+                class="mt-1 ps-3 text-whisper uppercase tracking-widest text-ink-faint transition-colors duration-fast hover:text-accent-text"
+                on:click={() => toggleGroup(group.id)}
+                >{group.expanded ? 'Show less' : `Show all (${group.matchCount})`}</button
+              >
+            {/if}
           </div>
         {/each}
       </nav>
@@ -463,21 +530,49 @@
               />
             </svg>
           </summary>
-          <div class="mt-3 max-h-[60vh] space-y-3 overflow-y-auto pb-2">
-            {#each groups as group}
-              <div>
-                <p class="text-whisper font-bold uppercase tracking-widest text-ink-soft">{group.name}</p>
-                <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-whisper uppercase tracking-widest text-ink-faint">
-                  {#each group.items as [id, name]}
-                    <a
-                      href="#{id}"
-                      class="-my-0.5 py-1.5 transition-colors duration-fast hover:text-ink"
-                      on:click={closeSectionMenu}>{name}</a
+          <div class="mt-3 max-h-[60vh] overflow-y-auto pb-2">
+            <SearchField
+              bind:value={search}
+              bind:inputEl={mobileSearchEl}
+              label="Search components"
+              placeholder="Find a component"
+              size="sm"
+            />
+            <p class="mt-2 text-whisper uppercase tracking-widest text-ink-faint" aria-live="polite">
+              {search ? `${resultCount} found` : 'All sections'}
+            </p>
+            <div class="mt-3 space-y-3">
+              {#if navGroups.length === 0}
+                <p class="text-xs text-ink-soft">No sections found.</p>
+              {/if}
+              {#each navGroups as group}
+                <div>
+                  <p class="text-whisper font-bold uppercase tracking-widest text-ink-soft">{group.name}</p>
+                  <div
+                    class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-whisper uppercase tracking-widest text-ink-faint"
+                  >
+                    {#each group.items as [id, name]}
+                      <a
+                        href="#{id}"
+                        aria-current={active === id ? 'location' : undefined}
+                        class="-my-0.5 py-1.5 transition-colors duration-fast hover:text-ink {active === id
+                          ? 'font-bold text-accent-text'
+                          : ''}"
+                        on:click={closeSectionMenu}>{name}</a
+                      >
+                    {/each}
+                  </div>
+                  {#if group.canToggle}
+                    <button
+                      type="button"
+                      class="mt-1 text-whisper uppercase tracking-widest text-ink-faint transition-colors duration-fast hover:text-accent-text"
+                      on:click={() => toggleGroup(group.id)}
+                      >{group.expanded ? 'Show less' : `Show all (${group.matchCount})`}</button
                     >
-                  {/each}
+                  {/if}
                 </div>
-              </div>
-            {/each}
+              {/each}
+            </div>
           </div>
         </details>
       </nav>

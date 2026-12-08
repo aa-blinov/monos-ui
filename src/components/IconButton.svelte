@@ -61,7 +61,9 @@
       }
     : { type, disabled, 'aria-pressed': pressed === undefined ? undefined : pressed };
   $: active =
-    !bare && pressed ? 'bg-surface text-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]' : '';
+    !bare && pressed
+      ? 'bg-[color-mix(in_srgb,var(--ui-accent)_12%,transparent)] text-accent-text forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]'
+      : '';
 </script>
 
 <svelte:element

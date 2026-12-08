@@ -23,7 +23,7 @@
 
   $: classes = bare
     ? `relative block rounded-ui ${interactive ? 'cursor-pointer transition duration-fast' : ''} ${paddings[padding] ?? paddings.md} ${className}`
-    : `relative block rounded-ui border bg-surface text-ink shadow-rest ${selected ? 'border-ink-soft' : 'border-line'} ${interactive ? 'cursor-pointer transition duration-fast hover:-translate-y-0.5 hover:border-line-strong hover:shadow-lift motion-reduce:hover:translate-y-0' : ''} ${paddings[padding] ?? paddings.md} ${className}`;
+    : `relative block rounded-ui border bg-surface text-ink shadow-rest ${selected ? 'border-accent-text' : 'border-line'} ${interactive ? `cursor-pointer transition duration-fast hover:-translate-y-0.5 ${selected ? 'hover:border-accent-text' : 'hover:border-line-strong'} hover:shadow-lift motion-reduce:hover:translate-y-0` : ''} ${paddings[padding] ?? paddings.md} ${className}`;
 
   function onKeydown(event) {
     if (as === 'button' || as === 'a') return;

@@ -22,7 +22,9 @@
   </div>
   <p class="mt-5 text-whisper uppercase tracking-widest text-ink-faint">Links drawn as buttons</p>
   <div class="mt-2 flex flex-wrap items-center gap-3">
-    <Button href="#buttons">See pricing</Button>
+    <Button href="https://github.com/aa-blinov/monos-ui/blob/main/docs/components.md" target="_blank"
+      >Read the docs</Button
+    >
     <Button variant="secondary" href="https://github.com/aa-blinov/monos-ui" target="_blank">Source</Button>
     <Button variant="secondary" href="#buttons" disabled>Not yet</Button>
     <IconButton label="Settings" href="#buttons" variant="ghost">

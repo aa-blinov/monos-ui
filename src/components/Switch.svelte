@@ -34,7 +34,7 @@
 >
   <span
     class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-ui border border-line-control transition-colors duration-fast {checked
-      ? 'border-ink bg-ink forced-colors:border-[Highlight] forced-colors:bg-[Highlight]'
+      ? 'border-accent-text bg-accent-text forced-colors:border-[Highlight] forced-colors:bg-[Highlight]'
       : 'bg-surface-2'}"
   >
     <span

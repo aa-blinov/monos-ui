@@ -57,7 +57,7 @@ Colour is a role. The frontmatter carries the default Gruvbox values; every them
 ### Primary
 
 - **Ink** (`#3c3836`): body text, bold button labels, the focus line. This is the darkest text role on a light theme.
-- **Accent** (`#458588`): selection fills, dots and focus-adjacent marks. It is a state signal, not decoration.
+- **Accent** (`#458588`): selected options, active navigation and tabs, checked controls, current markers and success confirmations. It is a state signal, not decoration.
 
 ### Neutral
 
@@ -75,9 +75,9 @@ Colour is a role. The frontmatter carries the default Gruvbox values; every them
 
 **The variable rule.** A component reads `var(--ui-…)` or a Tailwind name from the preset. A hex inside a component is a defect.
 
-**The accent rule.** Accents mean state. Spending red, orange or yellow on decoration spends their meaning.
+**The accent rule.** Accents mean selection, activation, current location and success. Keep primary actions neutral; reserve danger for destructive actions. Spending red, orange or yellow on decoration spends their meaning.
 
-**The two surfaces rule.** Text has to clear AA on both `--ui-bg` and `--ui-surface`, because the same sentence can sit on either. On `--ui-surface-2`, the pressed and selected surface, text is written in full `--ui-ink`; status words clear AA there too. An icon that is the only sign of a control or its state is drawn in `--ui-ink-soft` (3:1 or better everywhere). `--ui-ink-muted` is for decoration and disabled states, never for a sentence.
+**The two surfaces rule.** Text has to clear AA on both `--ui-bg` and `--ui-surface`, because the same sentence can sit on either. On `--ui-surface-2`, the pressed surface, text is written in full `--ui-ink`; status words clear AA there too. Accent-tinted selected surfaces use `--ui-accent-text`, which is derived to clear AA on the page and on a card. An icon that is the only sign of a control or its state is drawn in `--ui-ink-soft` (3:1 or better everywhere). `--ui-ink-muted` is for decoration and disabled states, never for a sentence.
 
 ## Typography
 
@@ -146,7 +146,7 @@ The component set is documented prop by prop in [`docs/components.md`](docs/comp
 
 ### Fields with a list
 
-A choice whose list is part of the interface uses `Select`, a themed listbox. A long form may keep the native `SelectField`. A searchable choice is a `Combobox` (one) or `MultiSelect` (several): a field, a filtered listbox and an option named by `aria-activedescendant`.
+A choice whose list is part of the interface uses `Select`, a themed listbox. The selected option carries an accent tint, accent text and a check. A long form may keep the native `SelectField`. A searchable choice is a `Combobox` (one) or `MultiSelect` (several): a field, a filtered listbox and an option named by `aria-activedescendant`.
 
 ### Overlays
 
@@ -162,7 +162,7 @@ Notices are inline, one dot, a title and a sentence. Toasts are transient and li
 
 ### Layout and navigation
 
-Breadcrumbs say where the page sits; the last item is the current page, not a link. A page header is a title, a sentence and the actions at the top right. Pagination keeps first, last and the current neighbourhood; a gap is an ellipsis. A stepper is a sequence, not a progress bar. A nav item is one row: a link when it goes somewhere, a button when it acts.
+Breadcrumbs say where the page sits; the last item is the current page, not a link. A page header is a title, a sentence and the actions at the top right. Pagination keeps first, last and the current neighbourhood; a gap is an ellipsis. A stepper is a sequence, not a progress bar. A nav item is one row: a link when it goes somewhere, a button when it acts. The current nav item, selected tab, pressed segment, checked box, radio and switch all use the accent role so state is visible without reading.
 
 ### Utilities
 
@@ -175,6 +175,7 @@ Breadcrumbs say where the page sits; the last item is the current page, not a li
 - **Do** read `var(--ui-*)` or a preset name for every colour, border and shadow.
 - **Do** keep every rectangle on `--ui-radius`.
 - **Do** give a view one filled main action and let everything else step down to a frame or a word.
+- **Do** use the accent role for selected, checked, pressed, active and current states.
 - **Do** give every icon-only control a `label`, and keep a tooltip as a hint rather than the name.
 - **Do** test a new colour role on both `--ui-bg` and `--ui-surface` in all twelve theme and mode pairs.
 - **Do** let text roles carry sentences and keep `--ui-ink-muted` for decoration.
@@ -183,6 +184,7 @@ Breadcrumbs say where the page sits; the last item is the current page, not a li
 
 - **Don't** write a hex or `rgb()` value inside a component; the contract test fails.
 - **Don't** put two filled buttons side by side; a view has one main action.
+- **Don't** use accent as a decorative brand colour; it must name a state.
 - **Don't** use a status signal where a status word belongs, or the reverse.
 - **Don't** invent a second corner size, a second font family or a second icon stroke.
 - **Don't** use a clickable table row as a keyboard control; put the action in a cell.

@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.5.0
+
+The kit's states are visible without reading, and the gallery is built for finding a part instead of scanning the whole catalogue.
+
+### Changed
+
+- The accent role now marks selected options, active navigation and tabs, pressed segments, checked boxes, radios and switches, selected cards, and successful copy confirmations. Primary actions stay neutral; danger stays reserved for destructive actions.
+- The gallery opens on the install command and Quick start. Preview settings fold into one disclosure, and Quick start is a single setup sheet with a live component specimen beside it.
+- Gallery navigation searches by section, group or id, shows four siblings by default with `Show all`, and focuses search with `/` on desktop and mobile.
+- Component headings use a 20px step and section introductions use 14px. Palette hex values and metadata are quieter, and the button demo links to the real component docs.
+
+### Fixed
+
+- The install command has a visible `Copy` / `Copied` action with an accent confirmation instead of an icon-only button.
+- The gallery's `See pricing` specimen no longer points back to itself; it is now a working `Read the docs` link.
+
 ## 3.4.0
 
 Links drawn as buttons, a text link, and two more charts. Both halves were reviewed independently, and every defect found has a test.
