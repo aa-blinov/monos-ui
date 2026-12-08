@@ -10,7 +10,7 @@
       <div class="rounded-ui border border-line bg-surface p-2">
         <div class="h-12 rounded-ui border border-line" style="background: {value}"></div>
         <p class="mt-2 truncate text-xs font-bold uppercase tracking-widest text-ink-soft">{name}</p>
-        <p dir="ltr" class="mt-0.5 font-mono text-whisper text-ink-muted">{value}</p>
+        <p dir="ltr" class="mt-0.5 font-mono text-whisper text-ink-faint">{value}</p>
       </div>
     {/each}
   </div>
