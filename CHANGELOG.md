@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.5.1
+
+Two contrast defects found by the real-browser gallery audit are fixed.
+
+### Fixed
+
+- Palette hex values use the faint ink role again, so they clear AA on the card surface in every theme and mode.
+- Selected surfaces keep ink labels while the accent tint and edge carry the state. This covers `Select`, `SegmentedControl`, `Tabs`, `IconButton`, `NavItem`, `SidebarItem` and the gallery navigation without relying on coloured text for contrast.
+
 ## 3.5.0
 
 The kit's states are visible without reading, and the gallery is built for finding a part instead of scanning the whole catalogue.

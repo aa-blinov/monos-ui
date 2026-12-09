@@ -6,7 +6,7 @@ A Svelte component kit for Svelte 4 and 5: 147 components, a Tailwind preset, an
 
 The interface kit extracted from [Monos](https://github.com/aa-blinov/monos): warm paper, one radius, ranked buttons and a focus ring that belongs to the theme. The design system itself, in one page: [DESIGN.md](DESIGN.md).
 
-> **Status:** 3.5.0, source distribution with TypeScript declarations. Runs on Svelte 4 and on Svelte 5 (legacy mode, also inside a runes app). Not on npm yet; install from this repository.
+> **Status:** 3.5.1, source distribution with TypeScript declarations. Runs on Svelte 4 and on Svelte 5 (legacy mode, also inside a runes app). Not on npm yet; install from this repository.
 
 **Live gallery:** [aa-blinov.github.io/monos-ui](https://aa-blinov.github.io/monos-ui/)
 
