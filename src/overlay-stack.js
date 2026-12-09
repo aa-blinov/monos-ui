@@ -1,6 +1,6 @@
 /**
  * The order overlays opened in, shared by every overlay that answers Escape:
- * Modal, Drawer, BottomSheet and Popover. Escape closes only the top one, so a
+ * Modal, Drawer, BottomSheet, CommandPalette and Popover. Escape closes only the top one, so a
  * DatePicker inside a Modal over a Drawer takes one Escape per layer instead
  * of all three at once. Tab is held by the top modal one: a popover open
  * inside a dialog does not free Tab from the dialog.

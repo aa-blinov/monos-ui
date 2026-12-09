@@ -17,8 +17,9 @@
    * the text), Enter runs, Escape closes. Tab stays inside the palette.
    */
   import { createEventDispatcher, onDestroy, tick } from 'svelte';
-  import { fuzzyMatch, markRanges, parseShortcut, portal, shortcutKeys } from '../floating.js';
+  import { TABBABLE, fuzzyMatch, markRanges, parseShortcut, portal, shortcutKeys } from '../floating.js';
   import { fade, rise } from '../motion.js';
+  import { closeOverlay, isTopModal, isTopOverlay, openOverlay } from '../overlay-stack.js';
   import { scrollLock } from '../scroll-lock.js';
 
   export let open = false;
@@ -42,8 +43,10 @@
   const dispatch = createEventDispatcher();
   const uid = `ui-command-${++counter}`;
   const listId = `${uid}-list`;
+  const token = {};
   let inputEl;
   let listEl;
+  let panelEl;
   let active = 0;
   let lastFocused = null;
   let wasOpen = false;
@@ -108,14 +111,17 @@
   $: if (typeof document !== 'undefined') {
     if (open && !wasOpen) {
       wasOpen = true;
+      openOverlay(token, { modal: true });
       void activate();
     } else if (!open && wasOpen) {
       wasOpen = false;
+      closeOverlay(token);
       deactivate();
     }
   }
 
   onDestroy(() => {
+    closeOverlay(token);
     if (wasOpen) deactivate();
   });
 
@@ -153,13 +159,51 @@
     } else if (event.key === 'Enter') {
       event.preventDefault();
       run(flat[active]);
-    } else if (event.key === 'Escape') {
+    }
+  }
+
+  function visible(element) {
+    if (element.offsetParent !== null || element === document.activeElement) return true;
+    if (typeof element.checkVisibility === 'function') {
+      return element.checkVisibility({ checkOpacity: false, checkVisibilityCSS: true });
+    }
+    for (let node = element; node; node = node.parentElement) {
+      if (node.hidden) return false;
+      const style = getComputedStyle(node);
+      if (style.display === 'none' || style.visibility === 'hidden') return false;
+    }
+    return true;
+  }
+
+  function focusables() {
+    if (!panelEl) return [];
+    return [...panelEl.querySelectorAll(TABBABLE)].filter(visible);
+  }
+
+  function onPanelKeydown(event) {
+    if (event.key === 'Escape') {
+      if (event.defaultPrevented || !isTopOverlay(token)) return;
       event.preventDefault();
       // The palette closes alone; a Modal under it stays open.
       event.stopPropagation();
       close();
-    } else if (event.key === 'Tab') {
+      return;
+    }
+    if (event.key !== 'Tab' || !isTopModal(token)) return;
+    const all = focusables();
+    if (!all.length) {
       event.preventDefault();
+      panelEl?.focus();
+      return;
+    }
+    const first = all[0];
+    const last = all[all.length - 1];
+    if (event.shiftKey && (document.activeElement === first || document.activeElement === panelEl)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
     }
   }
 
@@ -193,11 +237,14 @@
       on:click={close}
     ></button>
     <div
+      bind:this={panelEl}
       in:rise
       out:rise
       role="dialog"
       aria-modal="true"
       aria-label={label}
+      tabindex="-1"
+      on:keydown={onPanelKeydown}
       class="relative z-10 flex max-h-[min(32rem,calc(100dvh-8rem))] w-full max-w-xl flex-col overflow-hidden rounded-ui border border-line bg-canvas text-ink shadow-overlay max-sm:max-h-[calc(100dvh-2rem)] {className}"
     >
       <div class="flex items-center gap-3 border-b border-line px-4">

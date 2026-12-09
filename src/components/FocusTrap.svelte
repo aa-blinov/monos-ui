@@ -17,11 +17,23 @@
   let wasActive = false;
   let previous = null;
 
+  function visible(element) {
+    if (element.offsetParent !== null || element === document.activeElement) return true;
+    if (typeof element.checkVisibility === 'function') {
+      return element.checkVisibility({ checkOpacity: false, checkVisibilityCSS: true });
+    }
+    // jsdom has no layout; hidden attributes and CSS still describe what a person can reach.
+    for (let node = element; node; node = node.parentElement) {
+      if (node.hidden) return false;
+      const style = getComputedStyle(node);
+      if (style.display === 'none' || style.visibility === 'hidden') return false;
+    }
+    return true;
+  }
+
   function focusables() {
     if (!host) return [];
-    const candidates = [...host.querySelectorAll(TABBABLE)];
-    const visible = candidates.filter((element) => element.offsetParent !== null);
-    return visible.length ? visible : candidates;
+    return [...host.querySelectorAll(TABBABLE)].filter(visible);
   }
 
   async function activate() {
@@ -54,7 +66,11 @@
   function onKeydown(event) {
     if (!active || event.key !== 'Tab') return;
     const all = focusables();
-    if (!all.length) return;
+    if (!all.length) {
+      event.preventDefault();
+      host?.focus();
+      return;
+    }
     const first = all[0];
     const last = all[all.length - 1];
     if (event.shiftKey && (document.activeElement === first || document.activeElement === host)) {

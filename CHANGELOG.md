@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.5.2
+
+Keyboard containment, selected-state contrast and editor link handling found by the component review are fixed.
+
+### Fixed
+
+- `CommandPalette` keeps Tab and Escape inside the whole dialog, including an interactive footer, and joins the overlay stack so the modal underneath stays open.
+- `ToggleGroup` keeps ink labels and icons on the selected accent tint in every theme instead of relying on accent text for contrast.
+- `FocusTrap` focuses its host when every control is hidden rather than trying to focus an unreachable candidate.
+- `RichTextEditor` escapes quotes in link addresses before inserting HTML at a collapsed caret.
+- `HoverCard` keeps preview links pointer-only and out of the tab order, as documented.
+
 ## 3.5.1
 
 Two contrast defects found by the real-browser gallery audit are fixed.

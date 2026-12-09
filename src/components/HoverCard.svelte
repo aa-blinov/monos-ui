@@ -21,7 +21,7 @@
    *   </HoverCard>
    */
   import { onDestroy, tick } from 'svelte';
-  import { isRtl, placeNextTo, portal } from '../floating.js';
+  import { TABBABLE, isRtl, placeNextTo, portal } from '../floating.js';
   import { animateElement } from '../motion.js';
   import { HOVER_DELAY } from '../tooltip.js';
 
@@ -100,6 +100,28 @@
     }
   }
 
+  function pointerOnly(node) {
+    const original = new Map();
+    const sync = () => {
+      for (const element of node.querySelectorAll(TABBABLE)) {
+        if (!original.has(element)) original.set(element, element.getAttribute('tabindex'));
+        if (element.getAttribute('tabindex') !== '-1') element.setAttribute('tabindex', '-1');
+      }
+    };
+    sync();
+    const observer = typeof MutationObserver === 'undefined' ? null : new MutationObserver(sync);
+    observer?.observe(node, { childList: true, subtree: true, attributes: true, attributeFilter: ['tabindex'] });
+    return {
+      destroy() {
+        observer?.disconnect();
+        for (const [element, value] of original) {
+          if (value === null) element.removeAttribute('tabindex');
+          else element.setAttribute('tabindex', value);
+        }
+      },
+    };
+  }
+
   onDestroy(() => {
     clearTimeout(openTimer);
     clearTimeout(closeTimer);
@@ -129,6 +151,7 @@
   <!-- svelte-ignore a11y-no-static-element-interactions -->
   <span
     use:portal
+    use:pointerOnly
     bind:this={card}
     id={cardId}
     hidden={!open}

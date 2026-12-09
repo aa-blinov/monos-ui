@@ -8,6 +8,7 @@ import HoverCard from '../src/components/HoverCard.svelte';
 import TableOfContents from '../src/components/TableOfContents.svelte';
 import FootnotesHarness from './fixtures/FootnotesHarness.svelte';
 import FootnotesOrderHarness from './fixtures/FootnotesOrderHarness.svelte';
+import HoverCardHarness from './fixtures/HoverCardHarness.svelte';
 
 afterEach(() => {
   cleanup();
@@ -149,6 +150,15 @@ describe('HoverCard', () => {
     // Anything after the trigger's box would sit in the sentence as a space.
     const after = box.nextSibling;
     expect(after === null || after.nodeType !== 3 || after.nodeValue === '').toBe(true);
+  });
+
+  test('keeps preview links pointer-only instead of adding them to the tab order', async () => {
+    render(HoverCardHarness);
+    await tick();
+    const trigger = screen.getByRole('link', { name: 'Roadmap' });
+    const preview = document.querySelector('a[href="#preview"]');
+    expect(trigger.tabIndex).toBe(0);
+    expect(preview.tabIndex).toBe(-1);
   });
 });
 

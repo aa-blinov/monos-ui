@@ -107,7 +107,7 @@
       class="inline-flex items-center justify-center gap-1.5 rounded-ui text-xs transition-colors duration-fast disabled:cursor-not-allowed disabled:opacity-30 max-sm:h-10 touch:h-10 {heights[
         size
       ] || heights.md} {iconOnly ? `${squares[size] || squares.md} max-sm:w-10 touch:w-10` : 'px-3'} {on
-        ? `bg-[color-mix(in_srgb,var(--ui-accent)_12%,transparent)] text-accent-text shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ui-accent)_45%,transparent)] ${iconOnly ? 'forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]' : 'forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]'}`
+        ? `bg-[color-mix(in_srgb,var(--ui-accent)_12%,transparent)] text-ink shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ui-accent)_45%,transparent)] ${iconOnly ? 'forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]' : 'forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]'}`
         : 'text-ink-soft hover:bg-surface hover:text-ink'}"
       on:click={() => press(option, index)}
       on:focus={() => (focusIndex = index)}

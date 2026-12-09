@@ -21,6 +21,7 @@ import TagFocusHarness from './fixtures/TagFocusHarness.svelte';
 import OverlayStackHarness from './fixtures/OverlayStackHarness.svelte';
 import ContextMenuGroupsHarness from './fixtures/ContextMenuGroupsHarness.svelte';
 import ToolbarDisabledHarness from './fixtures/ToolbarDisabledHarness.svelte';
+import CommandPaletteFooterHarness from './fixtures/CommandPaletteFooterHarness.svelte';
 import FileUpload from '../src/components/FileUpload.svelte';
 import TagInput from '../src/components/TagInput.svelte';
 
@@ -91,6 +92,21 @@ describe('CommandPalette', () => {
     await fireEvent.input(input, { target: { value: 'qqq' } });
     // The empty result is announced, not only drawn.
     expect(screen.getByRole('status').textContent).toBe('No match');
+  });
+
+  test('keeps Tab and Escape inside the palette when the footer is interactive', async () => {
+    render(CommandPaletteFooterHarness, { palette: true, modal: true });
+    await tick();
+    const input = screen.getByRole('combobox', { name: 'Command palette' });
+    const footer = screen.getByRole('button', { name: 'Footer action' });
+    footer.focus();
+    await fireEvent.keyDown(footer, { key: 'Tab' });
+    expect(document.activeElement).toBe(input);
+    await fireEvent.keyDown(input, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(footer);
+    await fireEvent.keyDown(footer, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'Command palette' })).toBeNull();
+    expect(screen.getByRole('dialog', { name: 'Underlying' })).toBeTruthy();
   });
 });
 
@@ -240,6 +256,21 @@ describe('Toggle and ToggleGroup', () => {
     await fireEvent.keyDown(screen.getByRole('button', { name: 'Bold' }), { key: 'ArrowRight' });
     await tick();
     expect(document.activeElement.textContent).toContain('Italic');
+  });
+
+  test('a selected text option keeps ink on the accent tint', () => {
+    render(ToggleGroup, {
+      options: [
+        { value: 'b', label: 'Bold' },
+        { value: 'i', label: 'Italic' },
+      ],
+      value: 'b',
+      label: 'Style',
+    });
+    const selected = screen.getByRole('button', { name: 'Bold' });
+    expect(selected.className).toContain('text-ink');
+    expect(selected.className).not.toContain('text-accent-text');
+    expect(selected.className).toContain('var(--ui-accent)');
   });
 });
 

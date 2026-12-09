@@ -308,6 +308,31 @@ describe('RichTextEditor', () => {
     expect(screen.getByText('Use an http, https or mailto address')).toBeTruthy();
   });
 
+  test('a link inserted at a collapsed caret escapes quotes in its address', async () => {
+    render(RichTextEditor, { label: 'Minutes' });
+    const box = screen.getByRole('textbox', { name: 'Minutes' });
+    box.focus();
+    const range = document.createRange();
+    range.selectNodeContents(box);
+    range.collapse(true);
+    const selection = document.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    const exec = vi.fn(() => true);
+    const original = document.execCommand;
+    document.execCommand = exec;
+    await fireEvent.click(screen.getByRole('button', { name: 'Link' }));
+    await tick();
+    await fireEvent.input(screen.getByLabelText('Address'), {
+      target: { value: 'https://example.com/" onmouseover="alert(1)' },
+    });
+    await fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+    document.execCommand = original;
+    const call = exec.mock.calls.find(([command]) => command === 'insertHTML');
+    expect(call?.[2]).toContain('&quot;');
+    expect(call?.[2]).not.toContain(' onmouseover="');
+  });
+
   test('the placeholder shows only while empty', async () => {
     const { container, component } = render(RichTextEditor, { label: 'Minutes', placeholder: 'Write here' });
     expect(container.textContent).toContain('Write here');

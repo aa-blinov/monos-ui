@@ -52,6 +52,7 @@ import FieldControl from '../src/components/FieldControl.svelte';
 import { fieldControlClass } from '../src/field.js';
 import FocusTrapHarness from './fixtures/FocusTrapHarness.svelte';
 import FocusTrapSkipHarness from './fixtures/FocusTrapSkipHarness.svelte';
+import FocusTrapHiddenHarness from './fixtures/FocusTrapHiddenHarness.svelte';
 import PortalHarness from './fixtures/PortalHarness.svelte';
 import PageHeader from '../src/components/PageHeader.svelte';
 import Pagination from '../src/components/Pagination.svelte';
@@ -970,6 +971,16 @@ describe('Portal and FocusTrap', () => {
     screen.getByRole('button', { name: 'Two' }).focus();
     await fireEvent.keyDown(window, { key: 'Tab' });
     expect(document.activeElement.textContent).toBe('One');
+  });
+
+  test('FocusTrap focuses its host when every control is hidden', async () => {
+    const { container } = render(FocusTrapHiddenHarness);
+    await tick();
+    await tick();
+    const host = container.querySelector('div[tabindex="-1"]');
+    expect(document.activeElement).toBe(host);
+    expect(await fireEvent.keyDown(window, { key: 'Tab' })).toBe(false);
+    expect(document.activeElement).toBe(host);
   });
 });
 
