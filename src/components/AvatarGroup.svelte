@@ -105,7 +105,7 @@
                 size="sm"
               />
             </span>
-            <span class="min-w-0 flex-1 truncate text-sm text-ink">{person.name}</span>
+            <span class="min-w-0 flex-1 truncate text-sm text-ink" dir="auto">{person.name}</span>
             {#if person.status && statusLabels[person.status]}
               <span class="shrink-0 text-xs text-ink-faint">{statusLabels[person.status]}</span>
             {/if}

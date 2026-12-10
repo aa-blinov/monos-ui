@@ -208,7 +208,7 @@
             {#if action.icon}
               <svelte:component this={action.icon} size={18} strokeWidth="1.7" aria-hidden="true" />
             {/if}
-            <span class="max-w-full truncate">{action.label}</span>
+            <span class="max-w-full truncate" dir="auto">{action.label}</span>
           </button>
         {/each}
       </div>

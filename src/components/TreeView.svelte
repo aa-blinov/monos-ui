@@ -195,7 +195,7 @@
           aria-hidden="true"
         />
       {/if}
-      <span class="min-w-0 flex-1 truncate {isSelected ? 'font-bold' : ''}">
+      <span class="min-w-0 flex-1 truncate {isSelected ? 'font-bold' : ''}" dir="auto">
         <slot node={row.node} depth={row.depth} expanded={isOpen} selected={isSelected}>{row.node.label}</slot>
       </span>
       {#if row.node.meta !== undefined && row.node.meta !== ''}

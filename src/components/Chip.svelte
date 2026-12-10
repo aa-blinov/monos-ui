@@ -30,7 +30,7 @@
   class="inline-flex max-w-full items-center gap-1 rounded-ui border border-line bg-canvas {tones[tone] ||
     tones.neutral} {sizes[size] || sizes.sm} {className}"
 >
-  <span class="truncate"><slot /></span>
+  <span class="truncate" dir="auto"><slot /></span>
   {#if removable}
     <button
       type="button"

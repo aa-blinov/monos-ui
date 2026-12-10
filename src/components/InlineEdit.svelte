@@ -248,7 +248,7 @@
       on:dblclick={onReadDblclick}
       on:keydown={onReadKeydown}
     >
-      <span class="min-w-0 {multiline ? 'whitespace-pre-wrap break-words' : 'truncate'}">
+      <span class="min-w-0 {multiline ? 'whitespace-pre-wrap break-words' : 'truncate'}" dir="auto">
         {#if display}{display}{:else}<span class="text-ink-faint">{placeholder}</span>{/if}
       </span>
       <span class="sr-only">, {editLabel}{label ? ` ${label}` : ''}</span>

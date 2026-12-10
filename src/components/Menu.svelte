@@ -176,7 +176,7 @@
                 aria-hidden="true"
               />
             {/if}
-            <span class="min-w-0 flex-1 truncate">{item.label}</span>
+            <span class="min-w-0 flex-1 truncate" dir="auto">{item.label}</span>
             {#if item.checked}
               <svg class="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path

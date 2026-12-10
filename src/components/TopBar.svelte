@@ -53,11 +53,11 @@
       {/if}
     </div>
     <div class="ui-topbar-title min-w-0 max-w-[55vw] text-center">
-      <h1 class="truncate text-sm font-bold tracking-tight">
+      <h1 class="truncate text-sm font-bold tracking-tight" dir="auto">
         <slot>{title}</slot>
       </h1>
       {#if subtitle}
-        <p class="ui-wide-only truncate text-whisper uppercase tracking-widest text-ink-faint">{subtitle}</p>
+        <p class="ui-wide-only truncate text-whisper uppercase tracking-widest text-ink-faint" dir="auto">{subtitle}</p>
       {/if}
     </div>
     <div class="ui-wide-only flex min-w-0 items-center justify-end gap-1">

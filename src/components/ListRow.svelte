@@ -37,13 +37,13 @@
     </span>
   {/if}
   <span class="min-w-0 flex-1">
-    <span class="block truncate text-sm"><slot>{title}</slot></span>
+    <span class="block truncate text-sm" dir="auto"><slot>{title}</slot></span>
     {#if description}
-      <span class="mt-0.5 block truncate text-xs text-ink-faint">{description}</span>
+      <span class="mt-0.5 block truncate text-xs text-ink-faint" dir="auto">{description}</span>
     {/if}
   </span>
   {#if value}
-    <span class="max-w-[40%] shrink-0 truncate text-xs text-ink-faint">{value}</span>
+    <span class="max-w-[40%] shrink-0 truncate text-xs text-ink-faint" dir="auto">{value}</span>
   {/if}
   <slot name="trailing" />
   {#if navigates}

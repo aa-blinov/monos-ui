@@ -7,6 +7,9 @@ import { tick } from 'svelte';
 import { isRtl, logicalKey, placeNextTo } from '../src/floating.js';
 import Tabs from '../src/components/Tabs.svelte';
 import TreeView from '../src/components/TreeView.svelte';
+import Switch from '../src/components/Switch.svelte';
+import CommentThread from '../src/components/CommentThread.svelte';
+import AttachmentCard from '../src/components/AttachmentCard.svelte';
 import RelativeTime from '../src/components/RelativeTime.svelte';
 import Stat from '../src/components/Stat.svelte';
 import TextField from '../src/components/TextField.svelte';
@@ -148,5 +151,44 @@ describe('reading direction', () => {
       }
     }
     expect(offenders).toEqual([]);
+  });
+
+  // The knob starts at the start edge in both directions, so its travel has
+  // to mirror too; a physical translate-x pushed it outside the track in RTL.
+  test('a switch knob travels back in right-to-left text', async () => {
+    const checked = render(Switch, { props: { checked: true } });
+    const knob = checked.container.querySelector('[role="switch"] > span > span');
+    expect(knob.className).toContain('translate-x-4');
+    expect(knob.className).toContain('rtl:-translate-x-4');
+    cleanup();
+    const off = render(Switch, { props: { checked: false } });
+    expect(off.container.querySelector('[role="switch"] > span > span').className).toContain('rtl:-translate-x-0.5');
+  });
+
+  // A truncated line in the page direction clips the start of opposite-direction
+  // words instead of their end, so the words carry their own direction.
+  test('truncated words carry their own direction', async () => {
+    const thread = render(CommentThread, {
+      props: {
+        comments: [
+          { id: 'a', author: { name: 'Ana Duarte' }, body: 'First line.', createdAt: Date.now() - 1000 },
+          {
+            id: 'b',
+            author: { name: 'Lea Martin' },
+            body: 'Typo in "Campanha": it takes a tilde.',
+            createdAt: Date.now() - 2000,
+            resolved: true,
+          },
+        ],
+      },
+    });
+    const lines = [...thread.container.querySelectorAll('li .truncate')].filter((line) => !line.closest('button'));
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.every((line) => line.getAttribute('dir') === 'auto')).toBe(true);
+    cleanup();
+    const card = render(AttachmentCard, {
+      props: { name: 'kitchen-garden-planting-plan-spring-final.pdf', size: 2048, type: 'application/pdf' },
+    });
+    expect(card.container.querySelector('[data-part="stem"]').getAttribute('dir')).toBe('auto');
   });
 });

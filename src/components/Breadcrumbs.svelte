@@ -21,12 +21,13 @@
           <a
             href={item.href}
             class="min-w-0 truncate rounded-ui px-0.5 transition-colors duration-fast hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            >{item.label}</a
+            dir="auto">{item.label}</a
           >
         {:else}
           <span
             aria-current={index === items.length - 1 ? 'page' : undefined}
-            class="min-w-0 truncate {index === items.length - 1 ? 'text-ink' : ''}">{item.label}</span
+            class="min-w-0 truncate {index === items.length - 1 ? 'text-ink' : ''}"
+            dir="auto">{item.label}</span
           >
         {/if}
       </li>

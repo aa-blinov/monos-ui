@@ -39,8 +39,8 @@
   >
     <span
       class="inline-block h-4 w-4 rounded-ui shadow-rest transition-[transform,background-color] duration-fast {checked
-        ? 'translate-x-4 bg-canvas forced-colors:bg-[HighlightText]'
-        : 'translate-x-0.5 bg-ink-soft forced-colors:bg-[CanvasText]'}"
+        ? 'translate-x-4 bg-canvas rtl:-translate-x-4 forced-colors:bg-[HighlightText]'
+        : 'translate-x-0.5 bg-ink-soft rtl:-translate-x-0.5 forced-colors:bg-[CanvasText]'}"
     ></span>
   </span>
   <span class="text-xs text-ink-soft transition-colors duration-fast group-hover:text-ink"><slot /></span>

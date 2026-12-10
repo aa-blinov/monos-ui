@@ -64,8 +64,8 @@
         </span>
       {/if}
       <span class="min-w-0">
-        {#if name}<span class="block truncate text-sm font-bold text-ink">{name}</span>{/if}
-        {#if source}<span class="block truncate text-xs text-ink-soft">{source}</span>{/if}
+        {#if name}<span class="block truncate text-sm font-bold text-ink" dir="auto">{name}</span>{/if}
+        {#if source}<span class="block truncate text-xs text-ink-soft" dir="auto">{source}</span>{/if}
       </span>
     </figcaption>
   {/if}

@@ -119,10 +119,10 @@
     </button>
     <div class="min-w-0 flex-1">
       {#if title || $$slots.default}
-        <p class="truncate text-sm font-bold text-ink"><slot>{title}</slot></p>
+        <p class="truncate text-sm font-bold text-ink" dir="auto"><slot>{title}</slot></p>
       {/if}
       {#if subtitle}
-        <p class="truncate text-xs text-ink-soft">{subtitle}</p>
+        <p class="truncate text-xs text-ink-soft" dir="auto">{subtitle}</p>
       {/if}
     </div>
   </div>

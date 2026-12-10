@@ -62,7 +62,7 @@
         {#if option.note}
           <span class="text-xs leading-relaxed text-ink-soft">{option.note}</span>
         {/if}
-        <span class="truncate text-xs text-ink-soft" style="font-family: {option.family};">{sample}</span>
+        <span class="truncate text-xs text-ink-soft" style="font-family: {option.family};" dir="auto">{sample}</span>
       </label>
     {/each}
   </div>

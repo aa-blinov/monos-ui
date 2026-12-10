@@ -152,7 +152,7 @@
           {#if comment.resolved && !opened.has(comment.id)}
             <div class="flex min-w-0 items-center gap-2 px-3 py-2 text-xs text-ink-soft">
               <span class="shrink-0 font-bold uppercase tracking-widest text-success-text">{text.resolved}</span>
-              <span class="min-w-0 flex-1 truncate"
+              <span class="min-w-0 flex-1 truncate" dir="auto"
                 ><span class="text-ink">{comment.author?.name}</span>: {firstLine(comment.body)}</span
               >
               <Button
@@ -167,7 +167,7 @@
             <article class="p-3" aria-labelledby={authorId(comment.id)}>
               <header class="flex min-w-0 items-center gap-2">
                 <Avatar name={comment.author?.name} src={comment.author?.avatar} size="xs" />
-                <span id={authorId(comment.id)} class="min-w-0 truncate text-sm font-bold text-ink"
+                <span id={authorId(comment.id)} class="min-w-0 truncate text-sm font-bold text-ink" dir="auto"
                   >{comment.author?.name}</span
                 >
                 {#if comment.createdAt}
@@ -191,7 +191,7 @@
                       <article aria-labelledby={authorId(reply.id)}>
                         <header class="flex min-w-0 items-center gap-2">
                           <Avatar name={reply.author?.name} src={reply.author?.avatar} size="xs" />
-                          <span id={authorId(reply.id)} class="min-w-0 truncate text-sm font-bold text-ink"
+                          <span id={authorId(reply.id)} class="min-w-0 truncate text-sm font-bold text-ink" dir="auto"
                             >{reply.author?.name}</span
                           >
                           {#if reply.createdAt}

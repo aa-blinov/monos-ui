@@ -57,12 +57,13 @@
               stroke-linejoin="round"
             />
           </svg>
-          <span class="truncate">{title}</span>
+          <span class="truncate" dir="auto">{title}</span>
         </button>
       {:else}
         <svelte:element
           this={`h${level}`}
           class="min-w-0 flex-1 truncate text-whisper font-bold uppercase tracking-widest text-ink-faint"
+          dir="auto"
         >
           {title}
         </svelte:element>

@@ -364,10 +364,10 @@
                   on:click={() => onClick(entry.event)}
                   on:keydown={(key) => onKeydown(key, entry)}
                 >
-                  <span class="truncate font-bold">{entry.event.title}</span>
+                  <span class="truncate font-bold" dir="auto">{entry.event.title}</span>
                   {#if tall >= 34}
                     <!-- Full ink: the soft ink falls under 4.5:1 on a tinted event. -->
-                    <span class="truncate tabular-nums text-ink">{timeRange(entry.start, entry.end)}</span>
+                    <span class="truncate tabular-nums text-ink" dir="auto">{timeRange(entry.start, entry.end)}</span>
                   {:else}
                     <span class="sr-only">{timeRange(entry.start, entry.end)}</span>
                   {/if}

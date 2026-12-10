@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.5.3
+
+A right-to-left pass over the gallery on real browsers found a switch knob outside its track and truncated lines losing their first words. Both have tests.
+
+### Fixed
+
+- `Switch` mirrors its knob travel in right-to-left text, so the knob stays inside the track at both ends; it used a physical `translate-x` and stuck out past the end edge.
+- One-line truncated labels now carry `dir="auto"`, so the words set the direction and an opposite-direction label truncates at its end instead of losing its start. This covers the resolved-comment line in `CommentThread`, attachment and file names, week-view events, player and testimonial titles, picker and menu labels, and the other truncated text lines in the kit.
+- The gallery page has an inline favicon, so loading it in a browser no longer logs a 404.
+
 ## 3.5.2
 
 Keyboard containment, selected-state contrast and editor link handling found by the component review are fixed.

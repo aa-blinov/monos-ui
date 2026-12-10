@@ -369,14 +369,16 @@
               {#if active.trigger.char.length === 1}
                 <span class="shrink-0 text-ink-faint" aria-hidden="true">{active.trigger.char}</span>
               {/if}
-              <span class="min-w-0 flex-1 truncate">
+              <span class="min-w-0 flex-1 truncate" dir="auto">
                 {#each result.parts as part}{#if part.mark}<mark
                       class="bg-transparent font-bold text-ink underline decoration-accent decoration-2 underline-offset-[3px]"
                       >{part.text}</mark
                     >{:else}{part.text}{/if}{/each}
               </span>
               {#if result.item.description}
-                <span class="hidden shrink-0 truncate text-xs text-ink-faint sm:inline">{result.item.description}</span>
+                <span class="hidden shrink-0 truncate text-xs text-ink-faint sm:inline" dir="auto"
+                  >{result.item.description}</span
+                >
               {/if}
             </li>
           {/each}

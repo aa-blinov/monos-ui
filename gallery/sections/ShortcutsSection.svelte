@@ -158,7 +158,7 @@
           <SearchField bind:value={query} bind:inputEl={findEl} size="sm" label="Find a note" placeholder="Find" />
           <ul class="mt-2 space-y-0.5">
             {#each shown as note (note)}
-              <li class="truncate rounded-ui px-2 py-1 text-sm text-ink-soft">{note}</li>
+              <li class="truncate rounded-ui px-2 py-1 text-sm text-ink-soft" dir="auto">{note}</li>
             {/each}
           </ul>
         </div>

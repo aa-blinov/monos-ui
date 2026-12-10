@@ -209,7 +209,7 @@
       <ul class="mt-4 divide-y divide-line rounded-ui border border-line">
         {#each trends as trend (trend.name)}
           <li class="flex items-center justify-between gap-4 px-3 py-2 text-sm">
-            <span class="min-w-0 truncate">{trend.name}</span>
+            <span class="min-w-0 truncate" dir="auto">{trend.name}</span>
             <Sparkline
               locale={$locale}
               label="{trend.name}, last 7 days"

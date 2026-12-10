@@ -83,7 +83,7 @@
       <ul class="mt-3 divide-y divide-line">
         {#each edits as edit (edit.id)}
           <li class="flex items-baseline justify-between gap-3 py-2 text-sm">
-            <span class="truncate text-ink">{edit.title}</span>
+            <span class="truncate text-ink" dir="auto">{edit.title}</span>
             <RelativeTime date={edit.at} locale={$locale} class="shrink-0 text-xs text-ink-soft" />
           </li>
         {/each}

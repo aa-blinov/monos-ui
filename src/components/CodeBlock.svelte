@@ -73,7 +73,7 @@
 <figure class="group/code overflow-hidden rounded-ui border border-line bg-surface {className}">
   {#if header || copyable}
     <figcaption class="flex min-h-9 items-center justify-between gap-3 border-b border-line pl-3 pr-1">
-      <span class="min-w-0 truncate text-whisper uppercase tracking-widest text-ink-faint">{header}</span>
+      <span class="min-w-0 truncate text-whisper uppercase tracking-widest text-ink-faint" dir="auto">{header}</span>
       {#if copyable}
         <CopyButton text={source} label={copyLabel} {copiedLabel} />
       {/if}

@@ -270,7 +270,7 @@
     >
       <h3 id="{uid}-{column.id}" class="flex items-center justify-between gap-2 px-1 pb-2 text-xs font-bold text-ink">
         <slot name="column-header" {column} count={column.items?.length ?? 0}>
-          <span class="truncate uppercase tracking-widest">{column.title}</span>
+          <span class="truncate uppercase tracking-widest" dir="auto">{column.title}</span>
           <span class="shrink-0 text-whisper tabular-nums text-ink-soft">{column.items?.length ?? 0}</span>
         </slot>
       </h3>

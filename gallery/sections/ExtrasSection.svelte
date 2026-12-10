@@ -196,7 +196,7 @@
           <ul class="flex flex-col gap-2">
             {#each templates as template}
               <li class="flex items-center justify-between gap-3">
-                <span class="min-w-0 truncate text-sm text-ink">{template.name}</span>
+                <span class="min-w-0 truncate text-sm text-ink" dir="auto">{template.name}</span>
                 <Rating value={template.score} readonly allowHalf size="sm" class="shrink-0" />
               </li>
             {/each}
@@ -219,7 +219,7 @@
         <div class="min-w-0">
           <h3 class="flex items-center gap-2 text-sm font-bold text-ink">
             <Pin size={13} strokeWidth="1.7" class="shrink-0 text-ink-muted" aria-hidden="true" />
-            <span class="truncate">{item.title}</span>
+            <span class="truncate" dir="auto">{item.title}</span>
           </h3>
           <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-ink-soft">{item.excerpt}</p>
         </div>
@@ -258,7 +258,7 @@
       <div id="extras-notes" class="rounded-ui border border-line bg-surface">
         <VirtualList bind:this={list} items={notes} itemHeight={40} height={320} label="All notes" let:item>
           <div class="flex h-full items-center justify-between gap-3 border-b border-line px-3">
-            <span class="min-w-0 truncate text-sm tabular-nums text-ink">{item.title}</span>
+            <span class="min-w-0 truncate text-sm tabular-nums text-ink" dir="auto">{item.title}</span>
             <span class="flex shrink-0 items-center gap-3 text-whisper text-ink-faint">
               <span class="uppercase tracking-widest max-sm:hidden">{item.folder}</span>
               <span class="tabular-nums">{item.words} words</span>

@@ -31,7 +31,7 @@
           <path d={markerPath(item.marker, 6, 6, 4)} fill="currentColor" />
         {/if}
       </svg>
-      <span class="truncate {active === index ? 'text-ink' : ''}">{item.name}</span>
+      <span class="truncate {active === index ? 'text-ink' : ''}" dir="auto">{item.name}</span>
       {#if item.value !== undefined && item.value !== ''}
         <!-- Isolated, so right-to-left text does not reorder the digits and the dot. -->
         <bdi class="tabular-nums text-ink">{item.value}</bdi>

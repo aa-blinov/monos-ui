@@ -60,7 +60,7 @@
               >
             {/if}
           </span>
-          <span class="ui-wide-only ui-tab-label max-w-full truncate">{item.label}</span>
+          <span class="ui-wide-only ui-tab-label max-w-full truncate" dir="auto">{item.label}</span>
         </svelte:element>
       </li>
     {/each}

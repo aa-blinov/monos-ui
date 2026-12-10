@@ -53,7 +53,7 @@
       <svelte:component this={item.icon} size={15} strokeWidth="1.7" />
     {/if}
   </span>
-  <span class="min-w-0 flex-1 truncate">{item.label}</span>
+  <span class="min-w-0 flex-1 truncate" dir="auto">{item.label}</span>
   {#if item.shortcut}
     <!-- A shortcut is pressed left to right in every language. -->
     <span dir="ltr" class="shrink-0 text-whisper tracking-wider text-ink-faint max-sm:hidden" aria-hidden="true"

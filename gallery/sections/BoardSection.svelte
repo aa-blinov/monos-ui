@@ -50,7 +50,7 @@
       <p class="mb-2 text-whisper font-bold uppercase tracking-widest text-ink-faint">Pinned notes</p>
       <SortableList bind:items={pinned} label="Pinned notes">
         <div slot="item" let:item class="flex items-center justify-between gap-2">
-          <span class="truncate">{item.label}</span>
+          <span class="truncate" dir="auto">{item.label}</span>
           <Badge>{item.meta}</Badge>
         </div>
       </SortableList>

@@ -127,7 +127,7 @@ export default {
               <div
                 class="flex items-center justify-between rounded-ui px-2 py-1.5 text-xs text-ink-soft hover:bg-surface"
               >
-                <span class="truncate">{note.title}</span><span class="text-ink-faint">{note.when}</span>
+                <span class="truncate" dir="auto">{note.title}</span><span class="text-ink-faint">{note.when}</span>
               </div>
             {/each}
           </ScrollArea>

@@ -101,10 +101,10 @@
           href={author.href}
           rel="author"
           class="truncate font-bold text-ink underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-focus)]"
-          >{author.name}</a
+          dir="auto">{author.name}</a
         >
       {:else}
-        <span class="truncate font-bold text-ink">{author.name}</span>
+        <span class="truncate font-bold text-ink" dir="auto">{author.name}</span>
       {/if}
     </span>
   {/if}

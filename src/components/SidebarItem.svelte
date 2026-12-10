@@ -38,6 +38,6 @@
   {...$$restProps}
 >
   <slot name="icon" />
-  <span class="min-w-0 flex-1 truncate"><slot>{label}</slot></span>
+  <span class="min-w-0 flex-1 truncate" dir="auto"><slot>{label}</slot></span>
   <slot name="trailing" />
 </svelte:element>

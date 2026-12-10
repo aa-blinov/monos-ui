@@ -469,7 +469,7 @@
                     <path d={markerPath(seriesMarker(index), 6, 6, 4)} fill="currentColor" />
                   {/if}
                 </svg>
-                <span class="min-w-0 flex-1 truncate text-ink-soft">{s.name}</span>
+                <span class="min-w-0 flex-1 truncate text-ink-soft" dir="auto">{s.name}</span>
                 <span class="tabular-nums">{Number.isFinite(valueAt(s, active)) ? fmt(valueAt(s, active)) : '–'}</span>
               </li>
             {/each}

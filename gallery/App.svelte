@@ -389,7 +389,7 @@
         class="flex cursor-pointer list-none items-center justify-between gap-3 rounded-ui border border-line-control bg-surface px-3 py-2 text-xs text-ink-soft outline-none transition-colors duration-fast hover:border-ink-faint focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-focus)] [&::-webkit-details-marker]:hidden"
       >
         <span class="font-bold uppercase tracking-widest text-ink">Preview settings</span>
-        <span class="truncate text-ink-faint"
+        <span class="truncate text-ink-faint" dir="auto"
           >{themes[theme].name} · {mode === 'system' ? 'System' : mode === 'dark' ? 'Dark' : 'Light'}</span
         >
         <svg

@@ -117,6 +117,7 @@
       class="ui-collapsing-title min-w-0 max-w-[55vw] truncate text-center text-sm font-bold tracking-tight {collapsed
         ? 'opacity-100'
         : 'opacity-0'}"
+      dir="auto"
       aria-hidden="true"
     >
       {title}

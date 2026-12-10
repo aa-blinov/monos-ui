@@ -200,7 +200,7 @@
           out:pop={{ side: 'point', distance: 0, scale: 0.9 }}
           class="inline-flex max-w-full items-center gap-1 rounded-ui border border-line bg-surface px-1.5 py-0.5 text-xs text-ink-soft"
         >
-          <span class="truncate">{option.label ?? option.value}</span>
+          <span class="truncate" dir="auto">{option.label ?? option.value}</span>
           {#if !disabled}
             <button
               type="button"
@@ -273,7 +273,7 @@
             on:pointerdown|preventDefault
             on:click={() => toggle(option)}
           >
-            <span class="min-w-0 truncate">{option.label ?? option.value}</span>
+            <span class="min-w-0 truncate" dir="auto">{option.label ?? option.value}</span>
             {#if values.includes(option.value)}
               <svg class="h-3.5 w-3.5 shrink-0 text-ink" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <polyline

@@ -150,7 +150,7 @@
           id={centreId}
           class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-[18%] text-center"
         >
-          <span class="max-w-full truncate text-xs text-ink-soft"
+          <span class="max-w-full truncate text-xs text-ink-soft" dir="auto"
             >{active !== null ? parts[active].label : centerLabel}</span
           >
           <span class="text-xl font-bold tabular-nums leading-tight text-ink">

@@ -222,7 +222,7 @@
             class={optionClass(option, index)}
             on:pointerdown|preventDefault={() => choose(option)}
           >
-            <span class="min-w-0 truncate">{option.label ?? option.value}</span>
+            <span class="min-w-0 truncate" dir="auto">{option.label ?? option.value}</span>
             {#if option.value === value}
               <svg class="h-3.5 w-3.5 shrink-0 text-ink" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <polyline

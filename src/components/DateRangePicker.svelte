@@ -172,7 +172,7 @@
           : 'border-line-control'} {display ? 'text-ink' : 'text-ink-faint'}"
         on:click={toggle}
       >
-        <span id="{fieldId}-value" class="truncate tabular-nums">{display || placeholder}</span>
+        <span id="{fieldId}-value" class="truncate tabular-nums" dir="auto">{display || placeholder}</span>
         <svg class="h-4 w-4 shrink-0 text-ink-muted" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <rect x="4" y="5" width="16" height="15" rx="1.5" stroke="currentColor" stroke-width="1.7" />
           <path d="M8 3v4M16 3v4M4 9h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />

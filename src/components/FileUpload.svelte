@@ -124,7 +124,7 @@
       {#each files as file, index (file.name + file.size + index)}
         <li class="flex items-center justify-between gap-3 py-2">
           <span class="min-w-0">
-            <span class="block truncate text-xs text-ink">{file.name}</span>
+            <span class="block truncate text-xs text-ink" dir="auto">{file.name}</span>
             <span class="mt-0.5 block text-whisper uppercase tracking-widest text-ink-faint"
               >{formatSize(file.size)}</span
             >

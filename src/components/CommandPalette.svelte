@@ -323,14 +323,16 @@
                     aria-hidden="true"
                   />
                 {/if}
-                <span class="min-w-0 flex-1 truncate">
+                <span class="min-w-0 flex-1 truncate" dir="auto">
                   {#each result.parts as part}{#if part.mark}<mark
                         class="bg-transparent font-bold text-ink underline decoration-accent decoration-2 underline-offset-[3px]"
                         >{part.text}</mark
                       >{:else}{part.text}{/if}{/each}
                 </span>
                 {#if result.item.hint}
-                  <span class="hidden shrink-0 truncate text-xs text-ink-faint sm:inline">{result.item.hint}</span>
+                  <span class="hidden shrink-0 truncate text-xs text-ink-faint sm:inline" dir="auto"
+                    >{result.item.hint}</span
+                  >
                 {/if}
                 {#if result.item.shortcut}
                   <span class="hidden shrink-0 items-center gap-1 sm:inline-flex" aria-hidden="true">

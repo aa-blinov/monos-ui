@@ -345,10 +345,10 @@
             <svg class="h-2.5 w-2.5 shrink-0" viewBox="0 0 12 12" style="color: {seriesColor(activePoint.si)}">
               <path d={markerPath(seriesMarker(activePoint.si), 6, 6, 4)} fill="currentColor" />
             </svg>
-            <span class="min-w-0 truncate">{activePoint.label || list[activePoint.si]?.name}</span>
+            <span class="min-w-0 truncate" dir="auto">{activePoint.label || list[activePoint.si]?.name}</span>
           </p>
           {#if activePoint.label}
-            <p class="mb-1 truncate text-ink-soft">{list[activePoint.si]?.name}</p>
+            <p class="mb-1 truncate text-ink-soft" dir="auto">{list[activePoint.si]?.name}</p>
           {/if}
           <dl class="grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5">
             <dt class="text-ink-soft">{xName}</dt>

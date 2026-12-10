@@ -172,7 +172,7 @@
         <span class="sr-only">{name}</span>
         <!-- The stem shrinks and the extension does not, so the ellipsis lands in the middle. -->
         <span class="flex min-w-0 text-xs font-bold text-ink" aria-hidden="true">
-          <span class="min-w-0 truncate" data-part="stem">{parts.stem}</span>
+          <span class="min-w-0 truncate" data-part="stem" dir="auto">{parts.stem}</span>
           {#if parts.ext}<span class="shrink-0" data-part="ext">{parts.ext}</span>{/if}
         </span>
         <span class="mt-0.5 block text-whisper uppercase tracking-widest">

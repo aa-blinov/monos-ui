@@ -134,7 +134,7 @@
     on:click={() => (open ? close() : openMenu())}
     on:keydown={onTriggerKeydown}
   >
-    <span class="truncate {selected ? '' : 'text-ink-faint'}">{display}</span>
+    <span class="truncate {selected ? '' : 'text-ink-faint'}" dir="auto">{display}</span>
     <svg
       class="h-3.5 w-3.5 shrink-0 text-ink-soft transition-transform duration-fast {open ? 'rotate-180' : ''}"
       viewBox="0 0 12 12"
@@ -177,7 +177,7 @@
             : 'text-ink-soft hover:bg-surface hover:text-ink focus:bg-surface focus:text-ink'}"
           on:click={() => choose(option)}
         >
-          <span class="truncate">{option.label ?? option.value}</span>
+          <span class="truncate" dir="auto">{option.label ?? option.value}</span>
           {#if option.value === value}
             <svg class="ms-auto h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <polyline

@@ -258,6 +258,7 @@
           {#each months as month (month.key)}
             <span
               class="absolute top-1 truncate border-s border-line px-1.5 text-xs font-bold text-ink"
+              dir="auto"
               style="inset-inline-start: {month.offset * perDay}px; width: {month.length * perDay}px"
               >{monthName.format(month.day)}</span
             >
@@ -286,7 +287,7 @@
               style="width: {listWidth}px"
               aria-hidden="true"
             >
-              <span class="truncate">{row.task.name}</span>
+              <span class="truncate" dir="auto">{row.task.name}</span>
             </div>
             <div
               class="relative h-10 shrink-0"
