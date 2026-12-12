@@ -1361,7 +1361,7 @@ A full-screen viewer for pictures, and a modal dialog: Tab stays inside, the pag
 
 ## AttachmentCard
 
-`name`, `size` (bytes), `type` (MIME), `href`, `preview` (an image URL), `progress` (0 to 100, `null` for none), `error`, `removable`, `locale`, `removeLabel`, `downloadLabel`, `uploadingLabel`, `class`. Events: `open` from the card body, `remove`.
+`name`, `size` (bytes), `meta` (a ready line shown instead of the formatted size, for a size the host only has as text), `type` (MIME), `href`, `preview` (an image URL), `progress` (0 to 100, `null` for none), `error`, `removable`, `locale`, `removeLabel`, `downloadLabel`, `uploadingLabel`, `class`. Events: `open` from the card body, `remove`.
 
 One attached file. The body is a button; beside it sit a download link when there is an `href` (and no upload or error) and a remove button when `removable`. The name is shortened in the middle so its extension stays in view (`very-long-na….pdf`, `backup.tar.gz` kept whole), and the full name is the `title` and the accessible name. The size is formatted for `locale` in steps of 1024. `progress` draws an upload, `error` replaces the size with a message and marks the edge, and `preview` shows a thumbnail for an image, falling back to the kind's icon if it fails. The kind (`image | video | audio | pdf | archive | text | other`, from the MIME type, then the name) is written to `data-kind`. The component's module also exports `splitName`, `fileKind` and `formatFileSize`, but `src/index.js` does not re-export them.
 

@@ -76,7 +76,9 @@
    *
    * The name is shortened in the middle so its extension stays in view
    * (`very-long-na….pdf`); the full name is the `title` and the accessible
-   * name. `size` is in bytes and formatted for `locale`. `progress` (0 to 100)
+   * name. `size` is in bytes and formatted for `locale`; `meta` is a ready
+   * line shown instead of the formatted size, for a file whose size the
+   * host only has as text ("PDF · 2.4 MB" from a messenger). `progress` (0 to 100)
    * draws an upload in progress, `null` means none; `error` replaces the size
    * with a message and marks the card. `preview` is a thumbnail for an image.
    */
@@ -86,6 +88,7 @@
 
   export let name = '';
   export let size = null;
+  export let meta = '';
   export let type = '';
   export let href = '';
   export let preview = '';
@@ -180,6 +183,8 @@
             <span class="normal-case tracking-normal text-danger-text"><bdi>{error}</bdi></span>
           {:else if uploading}
             <span class="text-ink-soft">{uploadingLabel} {percentText}</span>
+          {:else if meta}
+            <span class="text-ink-soft"><bdi>{meta}</bdi></span>
           {:else}
             <span class="text-ink-soft">{sizeText}</span>
           {/if}

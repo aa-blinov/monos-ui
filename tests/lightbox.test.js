@@ -298,6 +298,12 @@ describe('AttachmentCard', () => {
     expect(screen.queryByRole('link')).toBeNull();
   });
 
+  test('a ready meta line replaces the formatted size', () => {
+    render(AttachmentCard, { name: 'scan.heic', size: 3072000, meta: 'HEIC · 2.4 MB' });
+    expect(screen.getByText('HEIC · 2.4 MB')).toBeTruthy();
+    expect(screen.queryByText(/3\.1 MB|3,1 MB/)).toBeNull();
+  });
+
   test('an error replaces the size and the progress', () => {
     render(AttachmentCard, { name: 'scan.heic', size: 1000, progress: 30, error: 'Upload failed' });
     expect(screen.getByText('Upload failed')).toBeTruthy();

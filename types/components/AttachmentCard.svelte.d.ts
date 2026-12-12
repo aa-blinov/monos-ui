@@ -4,6 +4,7 @@ import { SvelteComponent } from 'svelte';
 export interface AttachmentCardProps {
     name?: string;
     size?: any;
+    meta?: string;
     type?: string;
     href?: string;
     preview?: string;

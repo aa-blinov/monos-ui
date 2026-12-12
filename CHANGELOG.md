@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.8.3
+
+### Added
+
+- `AttachmentCard` gained `meta`: a ready second line (for example "PDF · 2.4 MB" from a messenger) shown instead of the formatted byte size, for files whose size the host only has as text.
+
 ## 3.8.2
 
 ### Fixed
