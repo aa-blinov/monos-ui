@@ -1,5 +1,15 @@
 <script>
-  import { Breadcrumbs, Button, Drawer, NavItem, PageHeader, Pagination, Prose, Stepper } from '../../src/index.js';
+  import {
+    BackButton,
+    Breadcrumbs,
+    Button,
+    Drawer,
+    NavItem,
+    PageHeader,
+    Pagination,
+    Prose,
+    Stepper,
+  } from '../../src/index.js';
 
   let page = 4;
   let drawerOpen = false;
@@ -28,6 +38,10 @@
 
     <div class="grid gap-8 md:grid-cols-2">
       <div class="min-w-0 space-y-8">
+        <div>
+          <BackButton />
+          <BackButton href="#navigation" label="Back link" />
+        </div>
         <div>
           <Breadcrumbs items={[{ label: 'Notes', href: '#' }, { label: 'Work', href: '#' }, { label: 'Today' }]} />
         </div>

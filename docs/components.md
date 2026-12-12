@@ -44,6 +44,21 @@ Also `type` (`'button'`) and `bare` (no size, frame or touch padding, for a host
 
 With `href` (and `target`, `rel`) it is a link, named by `label` as before. A disabled link loses its `href` and says `aria-disabled`, as `Button` does; `pressed` applies to a button only.
 
+## BackButton
+
+The way back from a sub-screen: a chevron and a word in one quiet button. It is a button by default (the host owns the history), or a link with `href`. The chevron points to the reading start and flips in right-to-left text.
+
+| Prop       | Type                  | Default     | Notes                                                |
+| ---------- | --------------------- | ----------- | ---------------------------------------------------- |
+| `label`    | string                | `'Back'`    | Shown unless the default slot replaces it            |
+| `href`     | string \| `undefined` | `undefined` | Renders an `<a>` when given                          |
+| `target`   | string \| `undefined` | `undefined` | Link only; `_blank` adds a safe `rel`                |
+| `rel`      | string \| `undefined` | `undefined` | Replaces the `rel` a new tab gets                    |
+| `disabled` | boolean               | `false`     | A disabled link loses its `href` and swallows clicks |
+| `class`    | string                | `''`        |                                                      |
+
+Slot: default (the word). Events: `click`, `focus`, `blur`, `keydown`, forwarded.
+
 ## Link
 
 A text link outside `Prose` ("Forgot password?", a footer's "Terms", a card's "Read more"), drawn as `Prose` draws its links.

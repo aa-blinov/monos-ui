@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.6.0
+
+### Added
+
+- `BackButton`: the way back from a sub-screen — a chevron and a word in one quiet button. It is a button by default, or a link with `href`; the chevron points to the reading start and flips in right-to-left text. `label` names it and is shown unless the default slot replaces the word.
+
 ## 3.5.3
 
 A right-to-left pass over the gallery on real browsers found a switch knob outside its track and truncated lines losing their first words. Both have tests.

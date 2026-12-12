@@ -1,12 +1,12 @@
 # @monos/ui
 
-A Svelte component kit for Svelte 4 and 5: 147 components, a Tailwind preset, and a plain-CSS token layer with six themes in light and dark. The tokens work without Svelte or Tailwind; the components are source files that your bundler compiles.
+A Svelte component kit for Svelte 4 and 5: 148 components, a Tailwind preset, and a plain-CSS token layer with six themes in light and dark. The tokens work without Svelte or Tailwind; the components are source files that your bundler compiles.
 
 [![test](https://github.com/aa-blinov/monos-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/aa-blinov/monos-ui/actions/workflows/ci.yml) [![the gallery](https://img.shields.io/badge/gallery-live-7a9e9f)](https://aa-blinov.github.io/monos-ui/)
 
 The interface kit extracted from [Monos](https://github.com/aa-blinov/monos): warm paper, one radius, ranked buttons and a focus ring that belongs to the theme. The design system itself, in one page: [DESIGN.md](DESIGN.md).
 
-> **Status:** 3.5.3, source distribution with TypeScript declarations. Runs on Svelte 4 and on Svelte 5 (legacy mode, also inside a runes app). Not on npm yet; install from this repository.
+> **Status:** 3.6.0, source distribution with TypeScript declarations. Runs on Svelte 4 and on Svelte 5 (legacy mode, also inside a runes app). Not on npm yet; install from this repository.
 
 **Live gallery:** [aa-blinov.github.io/monos-ui](https://aa-blinov.github.io/monos-ui/)
 
@@ -83,7 +83,7 @@ A brand's own colours become a seventh theme with the same guarantees. `checkThe
 
 ## What it does
 
-- **A component set, not an app shell.** 147 components cover actions, fields, choices, dates, overlays, commands, feedback, navigation, data, charts, scheduling, editing, documents, shopping, sign-in, ordering, media, layout, phones and chat. The product supplies the content and the routes.
+- **A component set, not an app shell.** 148 components cover actions, fields, choices, dates, overlays, commands, feedback, navigation, data, charts, scheduling, editing, documents, shopping, sign-in, ordering, media, layout, phones and chat. The product supplies the content and the routes.
 - **One visual system, six palettes.** Every component reads a semantic `--ui-*` role; `data-theme` and `data-mode` swap the values. A new theme is data in `src/themes.js`, not a component branch.
 - **Ranked buttons and one radius.** One filled main action per view, a framed secondary, words for the rest. Every rectangle uses the 6px `--ui-radius`.
 - **A token layer that stands alone.** `tokens.css` and `themes.css` work in plain CSS or any framework; Svelte is only needed for the components.
@@ -201,7 +201,7 @@ The package exposes its components, styles, tokens, theme data, and a focused ch
 
 | Entry point                           | What it gives you                                                                                                                                                            |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@monos/ui`                           | The 147 components, the tooltip action, the shortcut registry, the toast store, `copyText`, the motion helpers, themes, `createForm`, `checkTheme` / `themeCss` / `fixTheme` |
+| `@monos/ui`                           | The 148 components, the tooltip action, the shortcut registry, the toast store, `copyText`, the motion helpers, themes, `createForm`, `checkTheme` / `themeCss` / `fixTheme` |
 | `@monos/ui/chat`                      | The three chat components without importing the full component surface                                                                                                       |
 | `@monos/ui/motion`                    | `pop`, `rise`, `fade`, `sheet`, `collapse`, `listFlip`, `disclosure`, `createIndicator`, the curves and `reducedMotion`                                                      |
 | `@monos/ui/styles.css`                | `fonts.css`, `tokens.css`, `themes.css`, `base.css` and `profiles.css` in that order                                                                                         |
@@ -263,7 +263,7 @@ src/styles/tokens.css  geometry, type, motion, z
 src/tailwind-preset.js the same names as Tailwind utilities
       |
       v
-src/components/*.svelte  147 components reading roles
+src/components/*.svelte  148 components reading roles
       |
       v
 src/index.js          the public surface

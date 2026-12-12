@@ -8,6 +8,7 @@ export { default as AttachmentCard } from './components/AttachmentCard.svelte';
 export { default as AudioPlayer } from './components/AudioPlayer.svelte';
 export { default as Avatar } from './components/Avatar.svelte';
 export { default as AvatarGroup } from './components/AvatarGroup.svelte';
+export { default as BackButton } from './components/BackButton.svelte';
 export { default as Badge } from './components/Badge.svelte';
 export { default as BarChart } from './components/BarChart.svelte';
 export { default as BottomNav } from './components/BottomNav.svelte';

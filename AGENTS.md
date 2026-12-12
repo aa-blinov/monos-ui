@@ -1,6 +1,6 @@
 # AGENTS.md: agent context for `monos-ui`
 
-`@monos/ui` is a Svelte component kit written in Svelte 4 syntax that also runs on Svelte 5: 147 components in `src/components/` (plus 9 private parts in `internal/`), a Tailwind preset, a CSS token layer with six themes in light, dark and system mode, and TypeScript declarations in `types/`. The package ships source. There is no library build.
+`@monos/ui` is a Svelte component kit written in Svelte 4 syntax that also runs on Svelte 5: 148 components in `src/components/` (plus 9 private parts in `internal/`), a Tailwind preset, a CSS token layer with six themes in light, dark and system mode, and TypeScript declarations in `types/`. The package ships source. There is no library build.
 
 ## Run / build / test
 
@@ -22,7 +22,7 @@ npm run build:gallery    # production build of the gallery into dist-gallery/
 
 | Path                       | What it is                                                                                                                                                                                                                                                                                                                       |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/components/`          | 147 components in Svelte 4 syntax. Every file is exported from `src/index.js`; the 9 in `internal/` are private.                                                                                                                                                                                                                 |
+| `src/components/`          | 148 components in Svelte 4 syntax. Every file is exported from `src/index.js`; the 9 in `internal/` are private.                                                                                                                                                                                                                 |
 | `src/index.js`             | The public surface: components, `tooltip`, `HOVER_DELAY`, `createShortcuts`, `shortcuts`, `formatRelative`, the toast store, `copyText`, the motion helpers, the themes, `fieldControlClass`, the fonts and profiles, `layoutMindMap`, `measureLabel`, `createForm` with its rules, and `checkTheme`, `themeCss` and `fixTheme`. |
 | `src/chat.js`              | The `@monos/ui/chat` subpath for the three conversation components.                                                                                                                                                                                                                                                              |
 | `src/themes.js`            | The six palettes, each with a `light` and a `dark` object, plus `themeNames` and `modes`.                                                                                                                                                                                                                                        |
