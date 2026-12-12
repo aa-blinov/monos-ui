@@ -8,7 +8,8 @@
    * loses its `href` and says `aria-disabled`; `pressed` belongs to a button only.
    *
    * variant: outline | ghost
-   * size:    sm | md | lg
+   * size:    sm | md | lg | xl
+   * `round` draws the circle instead of the one radius.
    */
   import { tooltip } from '../tooltip.js';
 
@@ -22,6 +23,7 @@
   export let disabled = false;
   export let pressed = undefined;
   export let bare = false;
+  export let round = false;
   /** @type {string | null | undefined} */
   export let href = undefined;
   /** @type {string | undefined} */
@@ -36,6 +38,7 @@
     sm: 'h-7 w-7',
     md: 'h-9 w-9',
     lg: 'h-11 w-11',
+    xl: 'h-16 w-16',
   };
 
   const variants = {
@@ -43,9 +46,10 @@
     ghost: 'text-ink-soft hover:bg-surface hover:text-ink',
   };
 
+  $: shape = round ? 'rounded-full' : 'rounded-ui';
   $: base = bare
-    ? 'inline-flex items-center justify-center rounded-ui transition-colors duration-fast disabled:cursor-not-allowed disabled:opacity-30'
-    : 'inline-flex items-center justify-center rounded-ui transition-colors duration-fast disabled:cursor-not-allowed disabled:opacity-30 max-sm:h-11 touch:h-11 max-sm:w-11 touch:w-11';
+    ? `inline-flex items-center justify-center ${shape} transition-colors duration-fast disabled:cursor-not-allowed disabled:opacity-30`
+    : `inline-flex items-center justify-center ${shape} transition-colors duration-fast disabled:cursor-not-allowed disabled:opacity-30 max-sm:h-11 touch:h-11 max-sm:w-11 touch:w-11`;
   $: isLink = href != null;
   // A new tab must not hand the opened page a handle on this one.
   $: linkRel = rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined);

@@ -5,11 +5,12 @@ export interface IconButtonProps {
     label?: any;
     tooltipText?: any;
     variant?: 'outline' | 'ghost';
-    size?: 'sm' | 'md' | 'lg';
+    size?: 'sm' | 'md' | 'lg' | 'xl';
     type?: string;
     disabled?: boolean;
     pressed?: any;
     bare?: boolean;
+    round?: boolean;
     href?: string | null | undefined;
     target?: string | undefined;
     rel?: string | undefined;

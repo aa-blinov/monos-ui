@@ -6,7 +6,9 @@ export interface ListRowProps {
        * One touch row of a phone list: an icon, a title with an optional second
        * line, a value and a chevron. It is at least 44px tall. An anchor when `href`
        * is set and a button otherwise; `navigates` draws the chevron, `danger`
-       * colours a destructive row such as "Delete".
+       * colours a destructive row such as "Delete". The `icon` slot is drawn at
+       * its own size (an Avatar, not only a 20px glyph) and `below` sits under
+       * the text column, for a progress bar or a second line that must wrap.
        */
     title?: string;
     description?: string;
@@ -27,6 +29,7 @@ export interface ListRowEvents {
 export interface ListRowSlots {
     "icon": {  };
     "default": {  };
+    "below": {  };
     "trailing": {  };
 }
 

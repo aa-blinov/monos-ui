@@ -65,6 +65,7 @@ import Fab from '../src/components/Fab.svelte';
 import ListRow from '../src/components/ListRow.svelte';
 import TopBar from '../src/components/TopBar.svelte';
 import ChatComponentsHarness from './fixtures/ChatComponentsHarness.svelte';
+import ListRowHarness from './fixtures/ListRowHarness.svelte';
 
 afterEach(() => {
   cleanup();
@@ -847,6 +848,14 @@ test('IconButton can drop its own size and variant for a host row', () => {
   expect(button.className).not.toContain('w-9');
 });
 
+test('IconButton can be a round xl action', () => {
+  render(IconButton, { label: 'Save', round: true, size: 'xl' });
+  const button = screen.getByRole('button', { name: 'Save' });
+  expect(button.className).toContain('rounded-full');
+  expect(button.className).toContain('h-16');
+  expect(button.className).toContain('w-16');
+});
+
 test('IconButton marks a pressed state with the accent role', () => {
   render(IconButton, { label: 'Pin note', pressed: true });
   const button = screen.getByRole('button', { name: 'Pin note' });
@@ -1155,6 +1164,14 @@ describe('mobile components', () => {
   test('ListRow disabled is not clickable', () => {
     render(ListRow, { title: 'Locked', disabled: true });
     expect(screen.getByRole('button').disabled).toBe(true);
+  });
+
+  test('ListRow draws the icon at its own size and a below line under the text', () => {
+    render(ListRowHarness);
+    expect(screen.getByText('Under the text')).toBeTruthy();
+    const icon = document.querySelector('svg');
+    expect(icon.className.baseVal).toContain('h-8');
+    expect(icon.parentElement.className).not.toContain('h-5');
   });
 
   test('Fab shows its word and forwards a click', async () => {

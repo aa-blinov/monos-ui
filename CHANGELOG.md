@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.8.0
+
+### Added
+
+- `IconButton` gained `round` (the circle instead of the one radius) and an `xl` size (64px), for the big round actions under a card deck.
+- `ListRow` gained a `below` slot under the text column (a progress bar, or a second line that wraps instead of truncating), and its `icon` slot is no longer boxed at 20px, so an `Avatar` can lead the row.
+
+### Fixed
+
+- Placeholders now use `--ui-ink-soft` instead of `--ui-ink-faint`: at field sizes the faint ink fell under readable contrast in several themes.
+
 ## 3.7.0
 
 ### Added

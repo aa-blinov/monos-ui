@@ -32,7 +32,7 @@ body {
 
 input::placeholder,
 textarea::placeholder {
-  color: var(--ui-ink-faint);
+  color: var(--ui-ink-soft);
   opacity: 1;
 }
 

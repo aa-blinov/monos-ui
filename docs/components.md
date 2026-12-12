@@ -28,15 +28,16 @@ With `href` the button is a link, for an action that goes somewhere ("See pricin
 
 ## IconButton
 
-| Prop          | Type               | Default     | Notes                                |
-| ------------- | ------------------ | ----------- | ------------------------------------ |
-| `label`       | string             | required    | `aria-label`; the tooltip repeats it |
-| `tooltipText` | string \| `''`     | `label`     | `''` removes the tooltip             |
-| `variant`     | `outline \| ghost` | `outline`   |                                      |
-| `size`        | `sm \| md \| lg`   | `md`        | 28 / 36 / 44px                       |
-| `disabled`    | boolean            | `false`     |                                      |
-| `pressed`     | boolean            | `undefined` | Adds `aria-pressed`                  |
-| `class`       | string             | `''`        |                                      |
+| Prop          | Type                   | Default     | Notes                                |
+| ------------- | ---------------------- | ----------- | ------------------------------------ |
+| `label`       | string                 | required    | `aria-label`; the tooltip repeats it |
+| `tooltipText` | string \| `''`         | `label`     | `''` removes the tooltip             |
+| `variant`     | `outline \| ghost`     | `outline`   |                                      |
+| `size`        | `sm \| md \| lg \| xl` | `md`        | 28 / 36 / 44 / 64px                  |
+| `round`       | boolean                | `false`     | The circle instead of the one radius |
+| `disabled`    | boolean                | `false`     |                                      |
+| `pressed`     | boolean                | `undefined` | Adds `aria-pressed`                  |
+| `class`       | string                 | `''`        |                                      |
 
 Slot: default (the icon). Event: `click`.
 
@@ -1026,7 +1027,7 @@ One touch row, at least 44px tall. An anchor when `href` is set, a button otherw
 | `disabled`    | boolean | `false` |                              |
 | `class`       | string  | `''`    |                              |
 
-Slots: default, `icon`, `trailing`. Event: `click`.
+Slots: default, `icon`, `trailing`, `below`. Event: `click`. The `icon` slot is drawn at its own size (an `Avatar`, not only a 20px glyph); `below` sits under the text column, for a progress bar or a second line that must wrap instead of truncating.
 
 ## Fab
 
