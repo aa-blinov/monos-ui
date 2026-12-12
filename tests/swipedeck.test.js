@@ -33,6 +33,9 @@ test('only the first two cards render, the behind one inert', () => {
   const behind = document.querySelector('.ui-deck-behind');
   expect(behind.inert === true || behind.hasAttribute('inert')).toBe(true);
   expect(behind.getAttribute('aria-hidden')).toBe('true');
+  // The behind card renders after the front one in the stack, so the front
+  // card has to win by z-index or it paints underneath its own shadow.
+  expect(document.querySelector('.ui-deck-front').className).toContain('z-[1]');
 });
 
 test('a pull past the threshold flies and fires action with the front item', async () => {

@@ -129,7 +129,7 @@
       <!-- A pull is an enhancement: the card stays fully usable without it, and act() beside the deck does the same. -->
       <!-- svelte-ignore a11y-no-static-element-interactions -->
       <div
-        class="ui-deck-card ui-deck-front absolute inset-x-0 top-0 bottom-3 touch-pan-y"
+        class="ui-deck-card ui-deck-front absolute inset-x-0 top-0 bottom-3 z-[1] touch-pan-y"
         style="transform: translateX({offset}px) rotate({tilt}deg){flying
           ? `; transition: transform ${flyMs}ms cubic-bezier(0.2, 0.7, 0.3, 1)`
           : ''}"

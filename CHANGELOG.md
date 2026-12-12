@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.8.1
+
+### Fixed
+
+- `SwipeDeck` painted the card behind over the front one: both wrappers stack by DOM order, and the behind card renders second. The front card now carries `z-[1]`, as a deck's top card must.
+
 ## 3.8.0
 
 ### Added
