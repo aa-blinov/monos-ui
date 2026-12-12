@@ -311,6 +311,10 @@ describe('search and choices', () => {
     const button = screen.getByRole('button', { name: 'Freshest first' });
     expect(button.className).toContain('whitespace-normal');
     expect(button.className).not.toContain('whitespace-nowrap');
+    // No h-full in wrap mode: against a min-height container it resolves to
+    // the content height and the segment floats inside its track instead
+    // of stretching to fill it.
+    expect(button.className).not.toContain('h-full');
     expect(screen.getByRole('group').className).toContain('max-w-full');
   });
 });

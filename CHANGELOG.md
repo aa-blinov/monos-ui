@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.8.2
+
+### Fixed
+
+- `SegmentedControl` in `wrap` mode: the segments kept `h-full`, which against a min-height container resolves to the content height, so the pressed segment floated inside its track instead of filling it. Wrap mode now drops `h-full` and lets the flex stretch fill the track.
+
 ## 3.8.1
 
 ### Fixed

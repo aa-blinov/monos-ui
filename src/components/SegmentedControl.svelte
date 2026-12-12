@@ -66,9 +66,9 @@
       type="button"
       aria-pressed={value === option.value}
       disabled={disabled || option.disabled}
-      class="relative inline-flex h-full min-w-0 items-center justify-center transition-colors duration-fast focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--ui-focus)] disabled:cursor-not-allowed disabled:opacity-30 {pill
-        ? 'rounded-full'
-        : 'rounded-ui'} {wrap
+      class="relative inline-flex min-w-0 items-center justify-center transition-colors duration-fast focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--ui-focus)] disabled:cursor-not-allowed disabled:opacity-30 {wrap
+        ? ''
+        : 'h-full'} {pill ? 'rounded-full' : 'rounded-ui'} {wrap
         ? 'whitespace-normal break-words text-center leading-tight py-1'
         : 'whitespace-nowrap uppercase tracking-widest'} {full ? 'flex-1' : ''} {sizes[size] || sizes.md} {value ===
       option.value
