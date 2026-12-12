@@ -1,5 +1,5 @@
 <script>
-  import { Avatar, Badge, Chip, FilterChip, Kbd } from '../../src/index.js';
+  import { Avatar, Badge, Chip, FilterChip, Icon, Kbd } from '../../src/index.js';
   let chosen = 'design';
 </script>
 
@@ -33,6 +33,17 @@
     <Avatar name="Grace Hopper" size="md" />
     <Avatar name="Alan Turing" size="sm" status="away" />
     <Avatar name="Katherine Johnson" size="xl" />
+  </div>
+  <div class="mt-6 flex flex-wrap items-center gap-4 text-ink-soft">
+    <Icon name="deck" size={40} />
+    <Icon name="feed" size={24} />
+    <Icon name="grid" size={24} />
+    <Icon name="bookmark" size={24} />
+    <Icon name="folder" size={24} />
+    <Icon name="user" size={24} />
+    <Icon name="search" size={20} />
+    <Icon name="share" size={20} />
+    <Icon name="check" size={20} class="text-success-text" />
   </div>
   <p class="mt-6 text-sm text-ink-soft">Open the palette with <Kbd>⌘</Kbd> <Kbd>K</Kbd></p>
 </section>

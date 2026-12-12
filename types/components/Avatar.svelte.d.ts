@@ -2,11 +2,6 @@
 import { SvelteComponent } from 'svelte';
 
 export interface AvatarProps {
-    /**
-       * A person or product mark. With a picture it shows the picture; without one,
-       * the initials of the name. A failed image falls back to the initials too.
-       * `status` is a small dot: online, away or offline.
-       */
     src?: string;
     alt?: string;
     name?: string;
@@ -17,7 +12,7 @@ export interface AvatarProps {
 }
 
 export interface AvatarEvents {
-
+    "error": CustomEvent<any>;
   [event: string]: CustomEvent<any> | Event;
 }
 

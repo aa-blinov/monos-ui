@@ -11,6 +11,7 @@ export interface FileUploadProps {
     removeLabel?: string;
     hint?: string;
     error?: string;
+    compact?: boolean;
     'class'?: string;
   [attribute: `aria-${string}` | `data-${string}`]: any;
 }

@@ -9,6 +9,7 @@
     ListRow,
     PullToRefresh,
     SegmentedControl,
+    SwipeDeck,
     SwipeRow,
     TopBar,
   } from '../../src/index.js';
@@ -51,6 +52,20 @@
   let refreshing = false;
   let pullBox;
   let refreshedAt = 'never';
+
+  let deckBox;
+  let deckCards = [
+    { id: 'd1', title: 'Letter from Porto', body: 'The train arrives at noon.' },
+    { id: 'd2', title: 'Books to read', body: 'Two novels and the atlas.' },
+    { id: 'd3', title: 'Gift ideas', body: 'For the garden, for the desk.' },
+  ];
+  let deckNote = 'Drag the top card sideways, or use its buttons.';
+
+  function onDeckAction(event) {
+    const { direction, item } = event.detail;
+    deckCards = deckCards.filter((card) => card.id !== item.id);
+    deckNote = `${direction === 'right' ? 'Kept' : 'Passed'} "${item.title}".`;
+  }
 
   const startActions = [{ value: 'pin', label: 'Pin', tone: 'accent' }];
   const endActions = [
@@ -221,6 +236,46 @@
       >
       <p class="text-xs text-ink-faint">Last refreshed: {refreshedAt}</p>
     </div>
+  </div>
+
+  <h2 class="mt-12 text-sm font-bold">A deck of cards</h2>
+  <p class="mt-1 max-w-xl text-xs leading-relaxed text-ink-soft">
+    Pull the top card sideways; past the threshold it flies off and the next one rises to meet it. The buttons under the
+    deck fly it the same way.
+  </p>
+  <div class="mt-6 flex flex-col items-center gap-3">
+    <div
+      class="flex h-[24rem] w-[19rem] max-w-full flex-col overflow-hidden rounded-[1.75rem] border-2 border-line-strong bg-canvas p-3 shadow-lift"
+    >
+      {#if deckCards.length}
+        <SwipeDeck
+          bind:this={deckBox}
+          items={deckCards}
+          label="Card deck"
+          class="h-full w-full"
+          on:action={onDeckAction}
+        >
+          <svelte:fragment slot="card" let:item let:offset let:front>
+            <div class="flex h-full flex-col rounded-ui border border-line bg-surface p-4 shadow-lift">
+              <p class="font-bold text-ink">{item.title}</p>
+              <p class="mt-2 text-sm leading-relaxed text-ink-soft">{item.body}</p>
+              {#if front && Math.abs(offset) > 8}
+                <p class="mt-auto text-whisper uppercase tracking-widest text-ink-faint" aria-hidden="true">
+                  {offset > 0 ? 'Keep' : 'Pass'}
+                </p>
+              {/if}
+            </div>
+          </svelte:fragment>
+        </SwipeDeck>
+      {:else}
+        <p class="m-auto text-sm text-ink-soft">The deck is empty.</p>
+      {/if}
+    </div>
+    <div class="flex gap-3">
+      <Button variant="secondary" size="sm" on:click={() => deckBox?.act('left')}>Pass</Button>
+      <Button variant="secondary" size="sm" on:click={() => deckBox?.act('right')}>Keep</Button>
+    </div>
+    <p class="text-xs text-ink-faint" aria-live="polite">{deckNote}</p>
   </div>
 </section>
 

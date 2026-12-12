@@ -279,6 +279,39 @@ describe('search and choices', () => {
     );
     expect(changed).toHaveBeenCalled();
   });
+
+  test('pill fills the pressed segment ink on a pill track', () => {
+    render(SegmentedControl, {
+      variant: 'pill',
+      full: true,
+      value: 'login',
+      options: [
+        { value: 'login', label: 'Sign in' },
+        { value: 'register', label: 'Create profile' },
+      ],
+    });
+    const group = screen.getByRole('group');
+    expect(group.className).toContain('rounded-full');
+    expect(group.className).toContain('bg-surface-2');
+    const pressed = screen.getByRole('button', { name: 'Sign in' });
+    expect(pressed.className).toContain('text-canvas');
+    expect(pressed.querySelector('[aria-hidden="true"]').className).toContain('bg-ink');
+  });
+
+  test('wrap lets labels wrap instead of holding one line', () => {
+    render(SegmentedControl, {
+      wrap: true,
+      value: 'fresh',
+      options: [
+        { value: 'fresh', label: 'Freshest first' },
+        { value: 'old', label: 'Oldest first' },
+      ],
+    });
+    const button = screen.getByRole('button', { name: 'Freshest first' });
+    expect(button.className).toContain('whitespace-normal');
+    expect(button.className).not.toContain('whitespace-nowrap');
+    expect(screen.getByRole('group').className).toContain('max-w-full');
+  });
 });
 
 describe('Menu', () => {
@@ -524,6 +557,15 @@ describe('Avatar', () => {
     const mark = screen.getByRole('img', { name: 'Ada Lovelace' });
     expect(mark.textContent).toBe('AL');
   });
+
+  test('a failed picture falls back to the initials and says so with the src', async () => {
+    const { component } = render(Avatar, { src: 'https://example.com/gone.png', name: 'Ada Lovelace' });
+    const onError = vi.fn();
+    component.$on('error', onError);
+    await fireEvent.error(document.querySelector('img'));
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ detail: 'https://example.com/gone.png' }));
+    expect(screen.getByRole('img', { name: 'Ada Lovelace' }).textContent).toBe('AL');
+  });
 });
 
 describe('Table', () => {
@@ -671,6 +713,29 @@ describe('FileUpload', () => {
     expect(changed).toHaveBeenCalled();
     await fireEvent.click(screen.getByRole('button', { name: 'Remove note.md' }));
     expect(screen.queryByText('note.md')).toBeNull();
+  });
+
+  test('compact draws only the choose button, no drop zone and no list', async () => {
+    const { component, container } = render(FileUpload, {
+      compact: true,
+      label: 'Backup file',
+      chooseLabel: 'Upload backup',
+      accept: '.jsonl',
+    });
+    const changed = vi.fn();
+    component.$on('change', changed);
+    expect(screen.queryByText('Backup file')).toBeNull();
+    const button = screen.getByRole('button', { name: 'Upload backup' });
+    expect(button).toBeTruthy();
+    const input = container.querySelector('input[type="file"]');
+    expect(input.getAttribute('accept')).toBe('.jsonl');
+    const file = new File(['{}'], 'feed.jsonl');
+    Object.defineProperty(input, 'files', { value: [file], configurable: true });
+    await fireEvent.change(input);
+    await tick();
+    expect(changed).toHaveBeenCalled();
+    // The host reads the file itself; compact keeps no list of its own.
+    expect(screen.queryByText('feed.jsonl')).toBeNull();
   });
 });
 

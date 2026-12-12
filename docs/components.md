@@ -306,13 +306,17 @@ On open it focuses the dialog, locks page scroll, traps Tab and returns focus on
 
 ## SegmentedControl
 
-`options` (`{ value, label?, disabled? }[]`), `value` (bindable), `label`, `size` (`sm | md`), `disabled`, `class`. Event: `change`. Renders a group of buttons with `aria-pressed`.
+`options` (`{ value, label?, disabled? }[]`), `value` (bindable), `label`, `size` (`sm | md | lg`), `disabled`, `variant` (`line | pill`), `wrap`, `class`. Event: `change`. Renders a group of buttons with `aria-pressed`.
 
-Also `full` (the control fills its row). The chosen plate glides between segments.
+Also `full` (the control fills its row). The chosen plate glides between segments. `variant="pill"` draws the sign-in switch: a full pill track on the second surface with the pressed segment filled ink and its text on the canvas. `wrap` lets long labels wrap and the segments shrink to the width they are given (the group is capped at that width and grows taller instead of holding one line); pair it with `full` to share the width equally.
 
 ## EmptyState
 
 `title`, `description`, `class`. Slots: `icon`, `actions`.
+
+## Icon
+
+`name`, `size` (`16`, px), `class`. One stroke set for the interface: stroke 1.7 on a 24 grid, no fill, drawn at every size with the same stroke. Names: `grid`, `search`, `eye`, `check`, `plus`, `alert`, `file`, `audio`, `list`, `feed`, `folder`, `user`, `video`, `link`, `refresh`, `expand`, `collapse`, `send`, `deck`, `chevron`, `bookmark`, `share`, `close`, `back`, `forward`, `trash`, `download`, `copy`, `external`, `settings`, `filter`, `unread`, `qr`. An unknown name draws nothing. The mark is decorative (`aria-hidden`); name the action beside it, or use `IconButton` when the icon is the whole control.
 
 ## Kbd
 
@@ -478,7 +482,7 @@ A guided walk through a screen. The page is dimmed with the scrim and a cut-out 
 | `status`       | `online \| away \| offline`  | `undefined` |
 | `class`        | string                       | `''`        |
 
-With `src` it shows the picture; without it, the initials of `name` (two letters); a failed image falls back to the initials. Circles are round by nature; the status dot sits on the edge.
+With `src` it shows the picture; without it, the initials of `name` (two letters); a failed image falls back to the initials and dispatches `error` with the `src`, so a host whose picture addresses expire can fetch a fresh one — a new `src` brings the picture back. Circles are round by nature; the status dot sits on the edge.
 
 ## Table
 
@@ -723,9 +727,10 @@ A drop zone and a file list.
 | `label` / `chooseLabel` | string  | `Drop files here` / `Choose files` |
 | `removeLabel`           | string  | `Remove`                           |
 | `hint` / `error`        | string  | `''`                               |
+| `compact`               | boolean | `false`                            |
 | `class`                 | string  | `''`                               |
 
-Event: `change` with the files array. The component picks and lists files; it does not upload. `accept` filters the picker; a dropped file is not filtered by the component. Drop, click and Enter/Space open the picker; each file has a named remove button.
+Event: `change` with the files array. The component picks and lists files; it does not upload. `accept` filters the picker; a dropped file is not filtered by the component. Drop, click and Enter/Space open the picker; each file has a named remove button. With `compact` the drop zone and the list go away and only a secondary `chooseLabel` button remains, for a file action that sits in a row of other buttons and is read the moment it is picked.
 
 ## Breadcrumbs
 
@@ -971,9 +976,17 @@ A swipe is never the only way: every action is also in a "More actions" menu at 
 
 ## PullToRefresh
 
-`refreshing` (bindable), `onRefresh` (a function returning a promise), `threshold` (`64`), `max` (`120`), `height` (a CSS length), `label`, `pullLabel` (`Pull to refresh`), `releaseLabel` (`Release to refresh`), `refreshingLabel` (`Refreshing`), `doneLabel` (`Updated`), `disabled`, `class`. Event: `refresh`. Method: `refresh()`.
+`refreshing` (bindable), `onRefresh` (a function returning a promise), `threshold` (`64`), `max` (`120`), `height` (a CSS length), `label`, `pullLabel` (`Pull to refresh`), `releaseLabel` (`Release to refresh`), `refreshingLabel` (`Refreshing`), `doneLabel` (`Updated`), `disabled`, `windowScroll`, `class`. Event: `refresh`. Method: `refresh()`.
 
 A scrolling box whose top, pulled down with a finger past `threshold` and let go, refreshes the content. The pull follows the finger less and less and never passes `max`; a Spinner holds the place while `refreshing` is true, the box is `aria-busy`, and a polite live region says `refreshingLabel` and then `doneLabel`. The host answers `refresh` and sets `refreshing` back to false, or passes `onRefresh` and the box waits for its promise. Only touch pulls: a mouse or a trackpad scrolls as always, and the box sets `overscroll-behavior-y: contain` so the browser's own pull-to-refresh and bounce stay out of the way. A pull is a gesture, so give a person a button that calls `refresh()` as well. With `label` the box is a named, focusable region a keyboard can scroll.
+
+With `windowScroll` the page scrolls itself and there is no box: the component wraps the page content, watches the window at its top (a scrolled-down page never pulls), moves the content down with the finger, and holds the browser's own pull back on the root element while mounted. Use it when the window is the scroller and the host restores the scroll place itself.
+
+## SwipeDeck
+
+`items`, `threshold` (`92`), `flyMs` (`220`), `label`, `disabled`, `class`. Slot `card` with `item`, `index`, `offset`, `lift`, `front`, `flying`. Event: `action` with `{ direction, item, index }` when the front card has flown off. Method: `act('left' | 'right')`.
+
+A deck of cards, one on top of the other; only the first two render. The front card pulls sideways — recognised only from 14 px and only when clearly horizontal, with `touch-action: pan-y` leaving vertical scrolling to the card — tilts a little as it goes, and the card behind rises and grows with the pull: `lift` runs 0 to 1 across the threshold and is also the `--lift` custom property on the root, so the card behind can fade its own content in (it is `inert` and hidden from assistive tech). Past `threshold` the card flies off over `flyMs` and `action` fires; short of it, it springs back. The host removes the item on `action`; if it does not, the card comes back. `act()` flies the front card the same way, for the buttons under the deck. The slot receives `offset` in px while pulling, so a card can stamp a word on the side that stays in sight. Touch only: a mouse already has the buttons. Giving the deck a height is the host's (`class`); the cards fill it.
 
 ## CollapsingHeader
 
@@ -1341,7 +1354,7 @@ A textarea that completes `[[note links]]`, `#tags` and `@people`. When the care
 
 ## Lightbox
 
-`open` (bindable), `items` (`{ src, alt, caption?, width?, height? }[]`), `index` (bindable), `loop`, `label` (`Pictures`), `closeLabel`, `previousLabel`, `nextLabel`, `zoomInLabel`, `zoomOutLabel`, `resetZoomLabel`, `thumbnailsLabel`, `counterText(n, total)`, `class`. Events: `change` with the new index, `close`.
+`open` (bindable), `items` (`{ src, alt, caption?, width?, height?, kind?, poster? }[]`, where `kind: 'video'` — or `type: 'video'` — shows a player with controls instead of a picture), `index` (bindable), `loop`, `label` (`Pictures`), `closeLabel`, `previousLabel`, `nextLabel`, `zoomInLabel`, `zoomOutLabel`, `resetZoomLabel`, `thumbnailsLabel`, `counterText(n, total)`, `class`. Events: `change` with the new index, `close`. A video item is left alone by zoom and by the stage gestures, the arrow keys inside it drive the player, and its thumbnail is the `poster` or a muted player.
 
 A full-screen viewer for pictures, and a modal dialog: Tab stays inside, the page stops scrolling, Escape closes only when it is the top overlay, and focus returns to what opened it. Left/Right move (they follow the reading direction), + and - zoom up to four times, 0 resets; a double click or double tap toggles zoom, a drag pans a zoomed picture, two fingers pinch, and a swipe sideways moves to the neighbour (mirrored in right-to-left text). The picture sits on `--ui-media`; the controls stay in the theme. A caption describes the dialog; with more than one picture a strip of thumbnails marks the current one with `aria-current`. The position and the `alt` are announced in a polite region, the neighbours are loaded ahead, and the current zoom is written to `data-zoom` on the stage.
 

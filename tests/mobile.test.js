@@ -195,6 +195,31 @@ describe('PullToRefresh', () => {
     expect(refresh).not.toHaveBeenCalled();
   });
 
+  test('with windowScroll the page scrolls itself and a pull at its top refreshes', async () => {
+    const { component, container } = render(PullToRefresh, { label: 'Notes', windowScroll: true });
+    const refresh = vi.fn();
+    component.$on('refresh', refresh);
+    expect(container.querySelector('.ui-pull-box')).toBeNull();
+    expect(document.documentElement.classList.contains('ui-pull-window')).toBe(true);
+    await pullBy(region(), 400);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    cleanup();
+    expect(document.documentElement.classList.contains('ui-pull-window')).toBe(false);
+  });
+
+  test('with windowScroll a page scrolled down does not pull', async () => {
+    const { component } = render(PullToRefresh, { label: 'Notes', windowScroll: true });
+    const refresh = vi.fn();
+    component.$on('refresh', refresh);
+    Object.defineProperty(window, 'scrollY', { value: 80, configurable: true });
+    try {
+      await pullBy(region(), 400);
+      expect(refresh).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+    }
+  });
+
   test('onRefresh is waited for, and refresh() starts the same from a button', async () => {
     let finish;
     const onRefresh = vi.fn(() => new Promise((resolve) => (finish = resolve)));

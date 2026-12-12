@@ -189,6 +189,42 @@ describe('Lightbox', () => {
     await fireEvent.keyDown(window, { key: 'Tab' });
     expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true);
   });
+
+  test('a video item gets a player, not a picture, and zoom leaves it alone', async () => {
+    const clips = [
+      { src: '/a.jpg', alt: 'A garden bed' },
+      { src: '/clip.mp4', alt: 'Watering the beds', kind: 'video' },
+    ];
+    render(Lightbox, { items: clips, open: true, index: 1 });
+    await settle();
+    const player = document.querySelector('video');
+    expect(player).toBeTruthy();
+    expect(player.getAttribute('src')).toBe('/clip.mp4');
+    expect(player.controls).toBe(true);
+    expect(screen.queryByRole('img', { name: 'Watering the beds' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Zoom in' }).getAttribute('aria-disabled')).toBe('true');
+
+    await fireEvent.keyDown(window, { key: '+' });
+    expect(stage().dataset.zoom).toBe('1.00');
+    // The arrows inside the player drive the player, not the viewer.
+    await fireEvent.keyDown(player, { key: 'ArrowLeft' });
+    expect(stage()).toBeTruthy();
+    expect(document.querySelector('video')).toBe(player);
+  });
+
+  test('a video thumbnail is drawn without controls when there is no poster', async () => {
+    render(Lightbox, {
+      items: [
+        { src: '/clip.mp4', alt: 'Watering the beds', kind: 'video' },
+        { src: '/b.jpg', alt: 'A greenhouse' },
+      ],
+      open: true,
+    });
+    await settle();
+    const thumbs = [...document.querySelectorAll('button')].filter((b) => b.querySelector('video'));
+    expect(thumbs.length).toBe(1);
+    expect(thumbs[0].querySelector('video').controls).toBe(false);
+  });
 });
 
 describe('AttachmentCard', () => {

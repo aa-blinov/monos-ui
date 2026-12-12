@@ -13,6 +13,7 @@ export interface PullToRefreshProps {
     refreshingLabel?: string;
     doneLabel?: string;
     disabled?: boolean;
+    windowScroll?: boolean;
     'class'?: string;
   [attribute: `aria-${string}` | `data-${string}`]: any;
 }

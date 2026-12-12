@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.7.0
+
+### Added
+
+- `Icon`: one stroke set for the interface (33 names, stroke 1.7 on a 24 grid), so a host no longer carries its own icon component. An unknown name draws nothing.
+- `SwipeDeck`: a deck of cards one on top of the other. The front card pulls sideways (recognised only when clearly horizontal, vertical scrolling left to the card), tilts as it goes, flies off past `threshold` and fires `action` with `{ direction, item, index }`; the card behind rises with the pull (`lift`, also the `--lift` custom property). `act('left' | 'right')` flies it the same way from the buttons under the deck. The `card` slot receives `item`, `index`, `offset`, `lift`, `front` and `flying`, so a card can stamp a word on itself while it is pulled.
+- `SegmentedControl` gained `variant="pill"` (the sign-in switch: a full pill track with the pressed segment filled ink) and `wrap` (labels wrap and segments shrink to the given width instead of pushing the page sideways). Its buttons also gained a visible focus ring.
+- `PullToRefresh` gained `windowScroll`: the page scrolls itself, the component wraps the content and watches the window at its top, so a host that owns the window scroll (and restores the place) gets the pull without a scrolling box.
+- `FileUpload` gained `compact`: only the choose button, no drop zone and no list, for a file action that sits in a row of buttons.
+- `Avatar` dispatches `error` with the failed `src` when its picture does not load, so a host whose picture addresses expire can fetch a fresh one.
+
+### Changed
+
+- `Lightbox` items may be videos (`kind: 'video'`, or `type: 'video'`): they get a player with controls, zoom and the stage gestures leave them alone, the arrow keys inside drive the player, and a thumbnail is the `poster` or a muted player.
+
 ## 3.6.0
 
 ### Added

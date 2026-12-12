@@ -8,7 +8,10 @@
    * stays inside, the page stops scrolling, Escape closes, and focus goes back
    * to whatever opened it.
    *
-   * `items` is `{ src, alt, caption?, width?, height? }[]`; `open` and `index`
+   * `items` is `{ src, alt, caption?, width?, height?, kind?, poster? }[]`;
+   * `kind: 'video'` (or `type: 'video'`) shows a player with controls instead
+   * of a picture: zoom and the stage gestures leave it alone, and the arrow
+   * keys inside it drive the player rather than the viewer. `open` and `index`
    * are bindable. Keys: Left/Right move, + and - zoom, 0 resets. A double click
    * or a double tap toggles zoom, a drag pans a zoomed picture, two fingers
    * pinch, and a swipe sideways moves to the neighbour. The picture sits on
@@ -69,6 +72,7 @@
   $: atStart = index <= 0;
   $: atEnd = index >= count - 1;
   $: announcement = item ? [counterText(index + 1, count), item.alt].filter(Boolean).join(', ') : '';
+  $: isVideo = Boolean(item && (item.kind === 'video' || item.type === 'video'));
   $: zoomed = zoom > MIN_ZOOM;
 
   // A new picture always starts whole and centred; a pan from the last one would point at nothing.
@@ -83,7 +87,8 @@
   $: if (open && count > 1 && typeof Image !== 'undefined') {
     for (const at of [index - 1, index + 1]) {
       const neighbour = items[(at + count) % count];
-      if (neighbour && (loop || (at >= 0 && at < count))) new Image().src = neighbour.src;
+      if (neighbour && neighbour.kind !== 'video' && neighbour.type !== 'video' && (loop || (at >= 0 && at < count)))
+        new Image().src = neighbour.src;
     }
   }
 
@@ -161,6 +166,8 @@
    * spot under a finger or a double click stays where it was.
    */
   function setZoom(level, point = null) {
+    // A player has its own size; zooming it would fight its controls.
+    if (isVideo) return;
     const next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, level));
     // A level a hair above one would leave a picture that cannot be panned but still counts as zoomed.
     const settled = next < 1.02 ? MIN_ZOOM : next;
@@ -227,6 +234,8 @@
       return;
     }
     if (!isTopOverlay(token) || event.altKey || event.ctrlKey || event.metaKey) return;
+    // Inside the player the arrows and keys belong to the player.
+    if (event.target?.closest?.('video')) return;
     if (logicalKey(event) === 'ArrowLeft') go(index - 1);
     else if (logicalKey(event) === 'ArrowRight') go(index + 1);
     else if (event.key === '+' || event.key === '=') zoomIn();
@@ -252,9 +261,10 @@
     return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
   }
 
-  // The previous and next buttons sit on the stage; capturing their pointer would swallow the click.
+  // The previous and next buttons and the player sit on the stage; capturing
+  // their pointer would swallow the click and steal the player's controls.
   function fromControl(event) {
-    return Boolean(event.target?.closest?.('button'));
+    return Boolean(event.target?.closest?.('button, video'));
   }
 
   function onPointerDown(event) {
@@ -380,8 +390,8 @@
         variant="ghost"
         size="sm"
         class="aria-disabled:cursor-not-allowed aria-disabled:opacity-30"
-        aria-disabled={zoom >= MAX_ZOOM ? 'true' : undefined}
-        on:click={() => zoom < MAX_ZOOM && zoomIn()}
+        aria-disabled={isVideo || zoom >= MAX_ZOOM ? 'true' : undefined}
+        on:click={() => !isVideo && zoom < MAX_ZOOM && zoomIn()}
       >
         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7" />
@@ -432,17 +442,32 @@
       on:wheel={onWheel}
     >
       {#key item.src}
-        <img
-          bind:this={picture}
-          src={item.src}
-          alt={item.alt || ''}
-          width={item.width || undefined}
-          height={item.height || undefined}
-          draggable="false"
-          class="ui-lightbox-picture block h-auto max-h-full w-auto max-w-full select-none object-contain"
-          style="transform: translate({panX}px, {panY}px) scale({zoom});{still ? ' transition: none;' : ''}"
-          in:fade
-        />
+        {#if isVideo}
+          <!-- svelte-ignore a11y-media-has-caption -->
+          <video
+            bind:this={picture}
+            src={item.src}
+            poster={item.poster || undefined}
+            controls
+            preload="metadata"
+            playsinline
+            aria-label={item.alt || undefined}
+            class="ui-lightbox-picture block h-auto max-h-full w-auto max-w-full select-none object-contain"
+            in:fade
+          ></video>
+        {:else}
+          <img
+            bind:this={picture}
+            src={item.src}
+            alt={item.alt || ''}
+            width={item.width || undefined}
+            height={item.height || undefined}
+            draggable="false"
+            class="ui-lightbox-picture block h-auto max-h-full w-auto max-w-full select-none object-contain"
+            style="transform: translate({panX}px, {panY}px) scale({zoom});{still ? ' transition: none;' : ''}"
+            in:fade
+          />
+        {/if}
       {/key}
 
       {#if count > 1}
@@ -509,7 +534,30 @@
                     : 'border-line opacity-70 hover:opacity-100'}"
                   on:click={() => go(at)}
                 >
-                  <img src={thumb.src} alt="" loading="lazy" draggable="false" class="h-full w-full object-cover" />
+                  {#if thumb.kind === 'video' || thumb.type === 'video'}
+                    {#if thumb.poster}
+                      <img
+                        src={thumb.poster}
+                        alt=""
+                        loading="lazy"
+                        draggable="false"
+                        class="h-full w-full object-cover"
+                      />
+                    {:else}
+                      <!-- svelte-ignore a11y-media-has-caption -->
+                      <video
+                        src={thumb.src}
+                        muted
+                        playsinline
+                        preload="metadata"
+                        aria-hidden="true"
+                        tabindex="-1"
+                        class="h-full w-full object-cover"
+                      ></video>
+                    {/if}
+                  {:else}
+                    <img src={thumb.src} alt="" loading="lazy" draggable="false" class="h-full w-full object-cover" />
+                  {/if}
                 </button>
               </li>
             {/each}

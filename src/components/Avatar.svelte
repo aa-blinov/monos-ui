@@ -1,9 +1,13 @@
 <script>
   /**
    * A person or product mark. With a picture it shows the picture; without one,
-   * the initials of the name. A failed image falls back to the initials too.
+   * the initials of the name. A failed image falls back to the initials too and
+   * dispatches `error` with the `src`, so a host whose picture addresses expire
+   * can fetch a fresh one; the new `src` brings the picture back.
    * `status` is a small dot: online, away or offline.
    */
+  import { createEventDispatcher } from 'svelte';
+
   export let src = '';
   export let alt = '';
   export let name = '';
@@ -35,6 +39,8 @@
     offline: 'bg-ink-muted',
   };
 
+  const dispatch = createEventDispatcher();
+
   let failed = false;
   $: if (src) failed = false;
   $: initials =
@@ -54,7 +60,15 @@
     class="inline-flex h-full w-full items-center justify-center overflow-hidden rounded-full border border-line bg-surface-2 text-ink"
   >
     {#if src && !failed}
-      <img {src} alt={alt || name} class="h-full w-full object-cover" on:error={() => (failed = true)} />
+      <img
+        {src}
+        alt={alt || name}
+        class="h-full w-full object-cover"
+        on:error={() => {
+          failed = true;
+          dispatch('error', src);
+        }}
+      />
     {:else}
       <span role="img" aria-label={label} class="select-none font-bold uppercase tracking-wide">{initials}</span>
     {/if}

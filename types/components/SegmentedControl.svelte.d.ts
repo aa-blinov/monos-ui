@@ -8,6 +8,8 @@ export interface SegmentedControlProps {
     size?: string;
     full?: boolean;
     disabled?: boolean;
+    variant?: string;
+    wrap?: boolean;
     'class'?: string;
   [attribute: `aria-${string}` | `data-${string}`]: any;
 }

@@ -1,3 +1,7 @@
+<script context="module">
+  let windowLocks = 0;
+</script>
+
 <script>
   /**
    * A scrolling box that refreshes when a finger pulls its top down past
@@ -14,6 +18,11 @@
    * keeps the browser's own pull and bounce out of the way
    * (`overscroll-behavior-y: contain`). The box scrolls itself: give it a
    * height with `class` or `height`. `label` names it as a region.
+   *
+   * With `windowScroll` the page scrolls itself and the box is left out: the
+   * component wraps the page content, watches the window at its top, and
+   * holds the browser's own pull back while it is mounted. Use it when the
+   * page scroll is the window's and its place is restored by the host.
    */
   import { createEventDispatcher, onDestroy, onMount } from 'svelte';
   import Spinner from './Spinner.svelte';
@@ -29,6 +38,7 @@
   export let refreshingLabel = 'Refreshing';
   export let doneLabel = 'Updated';
   export let disabled = false;
+  export let windowScroll = false;
 
   let className = '';
   export { className as class };
@@ -70,8 +80,12 @@
     }
   }
 
+  function scrollTop() {
+    return windowScroll ? (typeof window !== 'undefined' ? window.scrollY || 0 : 0) : box?.scrollTop || 0;
+  }
+
   function onTouchStart(event) {
-    if (disabled || refreshing || event.touches.length !== 1 || box.scrollTop > 0) return;
+    if (disabled || refreshing || event.touches.length !== 1 || scrollTop() > 0) return;
     start = { x: event.touches[0].clientX, y: event.touches[0].clientY };
     pulling = false;
   }
@@ -83,7 +97,7 @@
     if (!pulling) {
       if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
       // Up or sideways is the page's own scroll; only a downward pull is ours.
-      if (dy <= 0 || Math.abs(dx) > Math.abs(dy) || box.scrollTop > 0) {
+      if (dy <= 0 || Math.abs(dx) > Math.abs(dy) || scrollTop() > 0) {
         start = null;
         return;
       }
@@ -104,14 +118,35 @@
   }
 
   // The move listener has to be able to cancel the scroll, which a passive
-  // listener cannot, so it is added by hand.
+  // listener cannot, so it is added by hand. On the window it has to be,
+  // because the page below the pull is the scroller there.
+  let moveTarget = null;
   onMount(() => {
-    box.addEventListener('touchmove', onTouchMove, { passive: false });
+    moveTarget = windowScroll ? window : box;
+    moveTarget?.addEventListener('touchmove', onTouchMove, { passive: false });
+    if (windowScroll && typeof document !== 'undefined') {
+      windowLocks += 1;
+      document.documentElement.classList.add('ui-pull-window');
+    }
   });
-  onDestroy(() => box?.removeEventListener('touchmove', onTouchMove));
+  onDestroy(() => {
+    moveTarget?.removeEventListener('touchmove', onTouchMove);
+    if (windowScroll && typeof document !== 'undefined') {
+      windowLocks = Math.max(0, windowLocks - 1);
+      if (!windowLocks) document.documentElement.classList.remove('ui-pull-window');
+    }
+  });
 </script>
 
-<div class="relative {className}">
+<div
+  class="relative {className}"
+  role={windowScroll && label ? 'region' : undefined}
+  aria-label={windowScroll ? label || undefined : undefined}
+  aria-busy={windowScroll ? (refreshing ? 'true' : undefined) : undefined}
+  on:touchstart|passive={onTouchStart}
+  on:touchend={onTouchEnd}
+  on:touchcancel={onTouchEnd}
+>
   <div
     class="pointer-events-none absolute inset-x-0 top-0 z-[1] flex flex-col items-center justify-end overflow-hidden text-ink-soft"
     style="height: {pull}px"
@@ -139,32 +174,38 @@
       {/if}
     </div>
   </div>
-  <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
-  <div
-    bind:this={box}
-    role={label ? 'region' : undefined}
-    aria-label={label || undefined}
-    aria-busy={refreshing ? 'true' : undefined}
-    tabindex={label ? 0 : undefined}
-    class="ui-pull-box overflow-y-auto outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--ui-focus)]"
-    style={height ? `height: ${height};` : ''}
-    on:touchstart|passive={onTouchStart}
-    on:touchend={onTouchEnd}
-    on:touchcancel={onTouchEnd}
-  >
-    <!-- A moved box still counts toward its scroller's overflow, so the pull alone
-         gave a list that just fits a scrollbar, which took width and shifted its
-         rows. The clip keeps the scroll height what the content needs. -->
-    <div class="ui-pull-clip">
-      <div class={pulling ? '' : 'ui-pull-settle'} style={pull ? `transform: translateY(${pull}px)` : undefined}>
-        <slot />
+  {#if windowScroll}
+    <div class={pulling ? '' : 'ui-pull-settle'} style={pull ? `transform: translateY(${pull}px)` : undefined}>
+      <slot />
+    </div>
+  {:else}
+    <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
+    <div
+      bind:this={box}
+      role={label ? 'region' : undefined}
+      aria-label={label || undefined}
+      aria-busy={refreshing ? 'true' : undefined}
+      tabindex={label ? 0 : undefined}
+      class="ui-pull-box overflow-y-auto outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--ui-focus)]"
+      style={height ? `height: ${height};` : ''}
+    >
+      <!-- A moved box still counts toward its scroller's overflow, so the pull alone
+           gave a list that just fits a scrollbar, which took width and shifted its
+           rows. The clip keeps the scroll height what the content needs. -->
+      <div class="ui-pull-clip">
+        <div class={pulling ? '' : 'ui-pull-settle'} style={pull ? `transform: translateY(${pull}px)` : undefined}>
+          <slot />
+        </div>
       </div>
     </div>
-  </div>
+  {/if}
   <p class="sr-only" aria-live="polite" aria-atomic="true">{announcement}</p>
 </div>
 
 <style>
+  :global(html.ui-pull-window) {
+    overscroll-behavior-y: contain;
+  }
   .ui-pull-box {
     overscroll-behavior-y: contain;
   }
