@@ -191,4 +191,18 @@ describe('reading direction', () => {
     });
     expect(card.container.querySelector('[data-part="stem"]').getAttribute('dir')).toBe('auto');
   });
+
+  // A file name is one LTR word: on a right-to-left page the page direction
+  // would put the extension before the stem and mirror the byte size.
+  test('an attachment name keeps its stem before its extension', async () => {
+    const card = render(AttachmentCard, {
+      props: { name: 'kitchen-garden-planting-plan-spring-final.pdf', size: 2048, type: 'application/pdf' },
+    });
+    const line = card.container.querySelector('[data-part="stem"]').parentElement;
+    expect(line.getAttribute('dir')).toBe('ltr');
+    // The second line keeps its own order too: "2.3 MB" must not read as "MB 2.3".
+    const meta = [...card.container.querySelectorAll('bdi')].find((node) => node.textContent.includes('kB'));
+    expect(meta).toBeTruthy();
+    expect(meta.textContent).toBe('2 kB');
+  });
 });

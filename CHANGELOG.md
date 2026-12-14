@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.8.4
+
+A real-browser pass over the gallery at phone to desktop widths, in both reading directions, found one defect left from the 3.5.3 work.
+
+### Fixed
+
+- `AttachmentCard` keeps its file name and size line in their own order on a right-to-left page: the name line is `dir="ltr"`, so the extension stays after the stem instead of jumping in front of it, and the size and uploading lines are isolated in `<bdi>`, so "2.3 MB" no longer reads as "MB 2.3". The `meta` line introduced in 3.8.3 was already isolated the same way.
+
 ## 3.8.3
 
 ### Added
