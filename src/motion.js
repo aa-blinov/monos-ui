@@ -132,7 +132,8 @@ export function listFlip(node, rects, params = {}) {
 // A sheet dragged part of the way down leaves from where the finger let go,
 // not from its resting place.
 export const sheet = directional((node, { side = 'right' }, direction) => {
-  const { duration, easing } = timing(direction, DURATION.base + 40);
+  const duration = reducedMotion() ? 0 : direction === 'out' ? 260 : 340;
+  const easing = cubicBezier(0.32, 0.72, 0, 1);
   const axis = side === 'bottom' || side === 'top' ? 'Y' : 'X';
   const sign = side === 'left' || side === 'top' ? -1 : 1;
   let offset = 0;

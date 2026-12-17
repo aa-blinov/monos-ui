@@ -62,7 +62,24 @@ export function unlockScroll() {
  * `open` turns false gave the scrollbar back while the overlay still faded out,
  * and the fixed overlay narrowed by the scrollbar's width under the eye.
  */
-export function scrollLock() {
-  lockScroll();
-  return { destroy: unlockScroll };
+export function scrollLock(_node, enabled = true) {
+  let locked = false;
+  if (enabled) {
+    lockScroll();
+    locked = true;
+  }
+  return {
+    update(next = true) {
+      if (next && !locked) {
+        lockScroll();
+        locked = true;
+      } else if (!next && locked) {
+        unlockScroll();
+        locked = false;
+      }
+    },
+    destroy() {
+      if (locked) unlockScroll();
+    },
+  };
 }

@@ -10,6 +10,7 @@ export interface BottomSheetProps {
     closeOnBackdrop?: boolean;
     closeOnEscape?: boolean;
     dismissDistance?: number;
+    fixed?: boolean;
     'class'?: string;
   [attribute: `aria-${string}` | `data-${string}`]: any;
 }

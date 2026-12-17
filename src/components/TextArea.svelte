@@ -45,7 +45,10 @@
     bind:value
     aria-invalid={error ? 'true' : undefined}
     aria-describedby={describedBy}
-    class="w-full resize-y text-sm text-ink outline-none transition-colors duration-fast placeholder:text-ink-faint disabled:cursor-not-allowed disabled:opacity-50 {shape}"
+    class="block w-full leading-normal text-sm text-ink outline-none transition-colors duration-fast placeholder:text-ink-faint disabled:cursor-not-allowed disabled:opacity-50 {rows <=
+    2
+      ? 'resize-none overflow-y-auto'
+      : 'resize-y'} {shape}"
     on:input
     on:change
     on:keydown

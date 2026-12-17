@@ -17,6 +17,8 @@ body {
   outline-offset: 2px;
 }
 
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible),
 :focus:not(:focus-visible) {
   outline: none;
 }

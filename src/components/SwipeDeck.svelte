@@ -25,7 +25,7 @@
 
   export let items = [];
   export let threshold = 92;
-  export let flyMs = 220;
+  export let flyMs = 950;
   export let label = '';
   export let disabled = false;
 
@@ -64,9 +64,10 @@
     offset = direction === 'right' ? fly : -fly;
     flyTimer = setTimeout(() => {
       flyTimer = null;
-      dispatch('action', { direction, item: shown[0], index: 0 });
+      const item = shown[0];
       flying = false;
       offset = 0;
+      dispatch('action', { direction, item, index: 0 });
     }, flyMs);
   }
 
@@ -116,38 +117,39 @@
   style="--lift: {lift}"
 >
   {#each shown as item, i (item)}
-    {#if i === 1}
-      <div
-        class="ui-deck-card ui-deck-behind absolute inset-0"
-        aria-hidden="true"
-        inert={true}
-        style="transform: scale({0.94 + 0.06 * lift})"
-      >
-        <slot name="card" {item} index={i} offset={0} {lift} front={false} {flying}></slot>
-      </div>
-    {:else}
-      <!-- A pull is an enhancement: the card stays fully usable without it, and act() beside the deck does the same. -->
-      <!-- svelte-ignore a11y-no-static-element-interactions -->
-      <div
-        class="ui-deck-card ui-deck-front absolute inset-x-0 top-0 bottom-3 z-[1] touch-pan-y"
-        style="transform: translateX({offset}px) rotate({tilt}deg){flying
-          ? `; transition: transform ${flyMs}ms cubic-bezier(0.2, 0.7, 0.3, 1)`
-          : ''}"
-        on:touchstart|passive={onTouchStart}
-        on:touchmove|passive={onTouchMove}
-        on:touchend={onTouchEnd}
-        on:touchcancel={onTouchEnd}
-      >
-        <slot name="card" {item} index={i} {offset} {lift} front={true} {flying}></slot>
-      </div>
-    {/if}
+    {@const isFront = i === 0}
+    <!-- A pull is an enhancement: the card stays fully usable without it, and act() beside the deck does the same. -->
+    <!-- svelte-ignore a11y-no-static-element-interactions -->
+    <div
+      class="ui-deck-card absolute inset-x-0 top-0 bottom-3 {isFront
+        ? 'ui-deck-front z-[1] touch-pan-y'
+        : 'ui-deck-behind pointer-events-none'}"
+      aria-hidden={isFront ? undefined : 'true'}
+      inert={isFront ? undefined : true}
+      style={isFront
+        ? `transform: translate3d(${offset}px, 0, 0) rotate(${tilt}deg); opacity: ${flying ? 0 : 1}${
+            flying
+              ? `; transition: transform ${flyMs}ms cubic-bezier(0.25, 0.8, 0.25, 1), opacity ${flyMs}ms ease-out`
+              : ''
+          }`
+        : `transform: scale(${0.94 + 0.06 * lift})`}
+      on:touchstart|passive={isFront ? onTouchStart : undefined}
+      on:touchmove|passive={isFront ? onTouchMove : undefined}
+      on:touchend={isFront ? onTouchEnd : undefined}
+      on:touchcancel={isFront ? onTouchEnd : undefined}
+    >
+      <slot name="card" {item} index={i} offset={isFront ? offset : 0} {lift} front={isFront} {flying}></slot>
+    </div>
   {/each}
 </div>
 
 <style>
   .ui-deck-card {
-    transition: transform var(--ui-duration-base) cubic-bezier(0.2, 0.7, 0.3, 1);
+    transition:
+      transform 750ms cubic-bezier(0.25, 0.8, 0.25, 1),
+      opacity 650ms ease-out;
     transform-origin: 50% 100%;
+    will-change: transform, opacity;
   }
   .ui-swipe-deck[data-dragging] .ui-deck-card {
     transition: none;

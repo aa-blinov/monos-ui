@@ -321,13 +321,29 @@
     }
   });
 
+  let previewMenu;
+
+  function onWindowPointerDown(event) {
+    if (previewMenu?.open && !previewMenu.contains(event.target)) {
+      previewMenu.open = false;
+    }
+  }
+
+  function onWindowKeydown(event) {
+    if (event.key === 'Escape' && previewMenu?.open) {
+      previewMenu.open = false;
+      return;
+    }
+    focusSearch(event);
+  }
+
   onDestroy(() => {
     clearTimeout(copyTimer);
     observer?.disconnect();
   });
 </script>
 
-<svelte:window on:keydown={focusSearch} />
+<svelte:window on:keydown={onWindowKeydown} on:pointerdown={onWindowPointerDown} />
 
 <nav class="sticky top-0 z-20 border-b border-line bg-canvas" aria-label="Monos UI">
   <div class="mx-auto flex h-12 max-w-7xl items-center justify-between gap-4 px-6">
@@ -378,13 +394,13 @@
         <span class="sr-only" aria-live="polite">{copied ? 'Install command copied' : ''}</span>
       </div>
 
-      <details class="group relative w-full shrink-0 sm:w-auto">
+      <details bind:this={previewMenu} class="group relative w-full shrink-0 sm:w-auto">
         <summary
           class="flex h-9 cursor-pointer list-none items-center justify-between gap-3 rounded-ui border border-line-control bg-surface px-3 text-xs text-ink-soft outline-none transition-colors duration-fast hover:border-ink-faint focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-focus)] [&::-webkit-details-marker]:hidden"
         >
           <span class="font-bold uppercase tracking-widest text-ink">Preview settings</span>
           <span class="truncate text-ink-faint" dir="auto"
-            >{themes[theme].name} · {mode === 'system' ? 'System' : mode === 'dark' ? 'Dark' : 'Light'}</span
+            >{themes[theme].name}, {mode === 'system' ? 'System' : mode === 'dark' ? 'Dark' : 'Light'}</span
           >
           <svg
             class="h-3.5 w-3.5 shrink-0 text-ink-soft transition-transform duration-fast group-open:rotate-180"
@@ -404,53 +420,56 @@
         <div
           class="mt-2 grid gap-3 rounded-ui border border-line bg-canvas p-3 shadow-overlay sm:absolute sm:end-0 sm:top-full sm:z-20 sm:w-80"
         >
-        <Select
-          label="Theme"
-          bind:value={theme}
-          options={themeNames.map((id) => ({ value: id, label: themes[id].name }))}
-          size="sm"
-        />
-        <Select
-          label="Font"
-          bind:value={font}
-          options={fontNames.map((id) => ({ value: id, label: fonts[id].name }))}
-          size="sm"
-        />
-        <Select label="Locale" bind:value={language} options={locales} size="sm" />
-        <SegmentedControl
-          label="Mode"
-          full
-          bind:value={mode}
-          options={[
-            { value: 'system', label: 'System' },
-            { value: 'light', label: 'Light' },
-            { value: 'dark', label: 'Dark' },
-          ]}
-          size="sm"
-        />
-        <SegmentedControl
-          label="Direction"
-          full
-          bind:value={dir}
-          options={[
-            { value: 'ltr', label: 'LTR' },
-            { value: 'rtl', label: 'RTL' },
-          ]}
-          size="sm"
-        />
-      </div>
+          <Select
+            label="Theme"
+            bind:value={theme}
+            options={themeNames.map((id) => ({ value: id, label: themes[id].name }))}
+            size="sm"
+          />
+          <Select
+            label="Font"
+            bind:value={font}
+            options={fontNames.map((id) => ({ value: id, label: fonts[id].name }))}
+            size="sm"
+          />
+          <Select label="Locale" bind:value={language} options={locales} size="sm" />
+          <SegmentedControl
+            label="Mode"
+            full
+            bind:value={mode}
+            options={[
+              { value: 'system', label: 'System' },
+              { value: 'light', label: 'Light' },
+              { value: 'dark', label: 'Dark' },
+            ]}
+            size="sm"
+          />
+          <SegmentedControl
+            label="Direction"
+            full
+            bind:value={dir}
+            options={[
+              { value: 'ltr', label: 'LTR' },
+              { value: 'rtl', label: 'RTL' },
+            ]}
+            size="sm"
+          />
+        </div>
       </details>
     </div>
     <p class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-whisper uppercase tracking-widest text-ink-faint">
       <span>{componentCount} components</span>
-      <span>6 themes · 2 modes</span>
-      <span>Svelte 4 + 5 · RTL ready</span>
+      <span>6 themes, 2 modes</span>
+      <span>Svelte 4 + 5, RTL ready</span>
     </p>
   </header>
 
   <div class="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
     <aside class="hidden lg:block">
-      <nav class="gallery-sidebar-scroll sticky top-16 max-h-[calc(100vh-5rem)] overflow-y-auto pb-8 pt-8 pe-2" aria-label="Sections">
+      <nav
+        class="gallery-sidebar-scroll sticky top-16 max-h-[calc(100vh-5rem)] overflow-y-auto pb-8 pt-8 pe-2"
+        aria-label="Sections"
+      >
         <div class="mb-5">
           <SearchField
             bind:value={search}

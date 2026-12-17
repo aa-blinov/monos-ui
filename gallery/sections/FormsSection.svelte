@@ -2,13 +2,16 @@
   import { locale } from '../locale.js';
   import {
     Combobox,
+    CurrencyField,
     DatePicker,
     Fieldset,
     FileUpload,
     FormField,
     MultiSelect,
+    PhoneField,
     RangeSlider,
     Slider,
+    TransferList,
     Button,
     Checkbox,
     ErrorSummary,
@@ -21,6 +24,19 @@
     minLength,
     required,
   } from '../../src/index.js';
+
+  let budget = 1250;
+  let phoneCountry = 'US';
+  let phoneValue = '5550192834';
+  const roleItems = [
+    { value: 'read', label: 'Read notes' },
+    { value: 'write', label: 'Edit notes' },
+    { value: 'share', label: 'Share links' },
+    { value: 'export', label: 'Export archives' },
+    { value: 'billing', label: 'Manage billing' },
+    { value: 'admin', label: 'Workspace admin' },
+  ];
+  let selectedRoles = ['read', 'write'];
 
   // A sign-up form: rules, a summary that takes focus after a failed submit,
   // errors that clear as they are fixed, and a server that refuses one address.
@@ -189,5 +205,34 @@
       </div>
       <p class="text-xs text-success-text" aria-live="polite">{signedUp}</p>
     </form>
+  </div>
+
+  <div class="mt-10 grid gap-6 md:grid-cols-2">
+    <CurrencyField
+      label="Monthly budget"
+      bind:value={budget}
+      currency="USD"
+      symbol="$"
+      locale={$locale}
+      variant="boxed"
+      hint="Formatted on blur, stored as a number."
+    />
+    <PhoneField
+      label="Phone number"
+      bind:country={phoneCountry}
+      bind:value={phoneValue}
+      variant="boxed"
+      hint="Country dial code + grouped local digits."
+    />
+  </div>
+
+  <div class="mt-8">
+    <p class="mb-3 text-whisper uppercase tracking-widest text-ink-faint">TransferList</p>
+    <TransferList
+      items={roleItems}
+      bind:value={selectedRoles}
+      availableTitle="Available permissions"
+      chosenTitle="Assigned permissions"
+    />
   </div>
 </section>

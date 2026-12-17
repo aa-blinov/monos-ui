@@ -362,7 +362,10 @@
       <caption class="sr-only">{caption}</caption>
     {/if}
     <thead class="{stickyHeader ? 'sticky top-0 z-10' : ''} bg-canvas">
-      <tr class="divide-x divide-line rtl:divide-x-reverse border-b border-line" aria-rowindex={virtual ? 1 : undefined}>
+      <tr
+        class="divide-x divide-line rtl:divide-x-reverse border-b border-line"
+        aria-rowindex={virtual ? 1 : undefined}
+      >
         {#if selectable}
           <th scope="col" class="w-10 px-3 {pads[density] || pads.comfortable}">
             <Checkbox

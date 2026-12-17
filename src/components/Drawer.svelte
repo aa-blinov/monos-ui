@@ -50,12 +50,12 @@
     openOverlay(token, { modal: true });
     lastFocused = typeof document !== 'undefined' ? document.activeElement : null;
     await tick();
-    panel?.focus();
+    panel?.focus({ preventScroll: true });
   }
 
   function deactivate() {
     closeOverlay(token);
-    if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+    if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus({ preventScroll: true });
     lastFocused = null;
   }
 
@@ -93,7 +93,7 @@
     const all = focusables();
     if (!all.length) {
       event.preventDefault();
-      panel?.focus();
+      panel?.focus({ preventScroll: true });
       return;
     }
     const first = all[0];

@@ -383,7 +383,8 @@
         </div>
       </div>
       <details class="mt-3">
-        <summary class="cursor-pointer select-none text-xs text-ink-faint transition-colors duration-fast hover:text-ink"
+        <summary
+          class="cursor-pointer select-none text-xs text-ink-faint transition-colors duration-fast hover:text-ink"
           >Show code</summary
         >
         <CodeBlock class="mt-2" code={code.cta} language="svelte" maxHeight="14rem" label="Call to action markup" />
@@ -413,7 +414,8 @@
         {/if}
       </div>
       <details class="mt-3">
-        <summary class="cursor-pointer select-none text-xs text-ink-faint transition-colors duration-fast hover:text-ink"
+        <summary
+          class="cursor-pointer select-none text-xs text-ink-faint transition-colors duration-fast hover:text-ink"
           >Show code</summary
         >
         <CodeBlock class="mt-2" code={code.newsletter} language="svelte" maxHeight="14rem" label="Newsletter markup" />

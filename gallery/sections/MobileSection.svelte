@@ -54,17 +54,23 @@
   let refreshedAt = 'never';
 
   let deckBox;
-  let deckCards = [
+  const initialDeckCards = [
     { id: 'd1', title: 'Letter from Porto', body: 'The train arrives at noon.' },
     { id: 'd2', title: 'Books to read', body: 'Two novels and the atlas.' },
     { id: 'd3', title: 'Gift ideas', body: 'For the garden, for the desk.' },
   ];
+  let deckCards = [...initialDeckCards];
   let deckNote = 'Drag the top card sideways, or use its buttons.';
 
   function onDeckAction(event) {
     const { direction, item } = event.detail;
     deckCards = deckCards.filter((card) => card.id !== item.id);
     deckNote = `${direction === 'right' ? 'Kept' : 'Passed'} "${item.title}".`;
+  }
+
+  function resetDeck() {
+    deckCards = [...initialDeckCards];
+    deckNote = 'Deck reset.';
   }
 
   const startActions = [{ value: 'pin', label: 'Pin', tone: 'accent' }];
@@ -156,6 +162,39 @@
             </svg>
           </svelte:fragment>
         </BottomNav>
+
+        <BottomSheet
+          fixed={false}
+          bind:open={sheetOpen}
+          title="Sort notes"
+          description="The board keeps the order you pick."
+        >
+          <div class="-mx-5 divide-y divide-line border-y border-line">
+            {#each sorts as option}
+              <ListRow
+                title={option}
+                on:click={() => {
+                  sort = option;
+                  sheetOpen = false;
+                }}
+              >
+                <svelte:fragment slot="trailing">
+                  {#if sort === option}
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <polyline
+                        points="20 6 9 17 4 12"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  {/if}
+                </svelte:fragment>
+              </ListRow>
+            {/each}
+          </div>
+        </BottomSheet>
       </div>
     </div>
 
@@ -268,41 +307,20 @@
           </svelte:fragment>
         </SwipeDeck>
       {:else}
-        <p class="m-auto text-sm text-ink-soft">The deck is empty.</p>
+        <div class="m-auto flex flex-col items-center gap-3 text-center">
+          <p class="text-sm text-ink-soft">The deck is empty.</p>
+          <Button variant="secondary" size="sm" on:click={resetDeck}>Reset</Button>
+        </div>
       {/if}
     </div>
     <div class="flex gap-3">
-      <Button variant="secondary" size="sm" on:click={() => deckBox?.act('left')}>Pass</Button>
-      <Button variant="secondary" size="sm" on:click={() => deckBox?.act('right')}>Keep</Button>
+      <Button variant="secondary" size="sm" disabled={!deckCards.length} on:click={() => deckBox?.act('left')}
+        >Pass</Button
+      >
+      <Button variant="secondary" size="sm" disabled={!deckCards.length} on:click={() => deckBox?.act('right')}
+        >Keep</Button
+      >
     </div>
     <p class="text-xs text-ink-faint" aria-live="polite">{deckNote}</p>
   </div>
 </section>
-
-<BottomSheet bind:open={sheetOpen} title="Sort notes" description="The board keeps the order you pick.">
-  <div class="-mx-5 divide-y divide-line border-y border-line">
-    {#each sorts as option}
-      <ListRow
-        title={option}
-        on:click={() => {
-          sort = option;
-          sheetOpen = false;
-        }}
-      >
-        <svelte:fragment slot="trailing">
-          {#if sort === option}
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <polyline
-                points="20 6 9 17 4 12"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          {/if}
-        </svelte:fragment>
-      </ListRow>
-    {/each}
-  </div>
-</BottomSheet>

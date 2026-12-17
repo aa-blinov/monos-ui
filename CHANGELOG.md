@@ -1,5 +1,23 @@
 # Changelog
 
+## 3.10.0
+
+Twelve new components (162 total) plus smoother mobile overlays, swipe deck transitions, and form polish.
+
+### Added
+
+- **Forms:** `CurrencyField`, `PhoneField`, `TransferList`, and `SignaturePad`.
+- **Content & dev tools:** `JsonViewer`, `ImageCompare`, `StatusDot`, `Watermark`, and `AspectRatio`.
+- **Page & reading utilities:** `ReadingProgress`, `BackToTop`, and `Marquee`.
+- **`BottomSheet`:** added `fixed` prop (defaults to `true`) so sheets can open inside a contained frame (such as a phone preview) without locking page scroll.
+
+### Fixed
+
+- **`SwipeDeck`:** unified the front and behind card DOM node per keyed item to eliminate re-render flicker, slowed and smoothed the flight curve, and added an inline `Reset` button in the gallery's empty deck state.
+- **`BottomSheet` & `Drawer`:** removed inline `transform` conflict on enter, disabled `backdrop-blur-sm` frame drops, respected `fixed={false}` in `scrollLock`, and passed `{ preventScroll: true }` to `focus()` so opening a sheet never jumps page scroll.
+- **`TextArea`:** removed the resize handle and phantom scrollbar on compact (`rows <= 2`) fields.
+- **Gallery:** `Preview settings` now closes on outside click and `Escape`, uses commas instead of middots, and loads fonts with `display=block` to avoid FOUT on reload.
+
 ## 3.9.0
 
 Visual polish, calmer contrast across all six themes, updated typography preset, and smoother Lightbox zoom.

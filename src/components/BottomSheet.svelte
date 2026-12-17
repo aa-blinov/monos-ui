@@ -24,6 +24,7 @@
   export let closeOnBackdrop = true;
   export let closeOnEscape = true;
   export let dismissDistance = 96;
+  export let fixed = true;
 
   let className = '';
   export { className as class };
@@ -53,12 +54,12 @@
     openOverlay(token, { modal: true });
     lastFocused = typeof document !== 'undefined' ? document.activeElement : null;
     await tick();
-    panel?.focus();
+    panel?.focus({ preventScroll: true });
   }
 
   function deactivate() {
     closeOverlay(token);
-    if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+    if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus({ preventScroll: true });
     lastFocused = null;
     dragStart = null;
     dragOffset = 0;
@@ -98,7 +99,7 @@
     const all = focusables();
     if (!all.length) {
       event.preventDefault();
-      panel?.focus();
+      panel?.focus({ preventScroll: true });
       return;
     }
     const first = all[0];
@@ -134,7 +135,7 @@
 <svelte:window on:keydown={onKeydown} />
 
 {#if open}
-  <div use:scrollLock class="fixed inset-0 z-modal">
+  <div use:scrollLock={fixed} class="{fixed ? 'fixed' : 'absolute'} inset-0 z-modal overflow-hidden">
     <!-- The fade sits on a wrapper in the open block, so it runs as a local transition. -->
     <div class="absolute inset-0" in:fade out:fade>
       {#if closeOnBackdrop}
@@ -142,11 +143,11 @@
           type="button"
           tabindex="-1"
           aria-label={closeLabel}
-          class="absolute inset-0 h-full w-full cursor-default bg-scrim backdrop-blur-sm"
+          class="absolute inset-0 h-full w-full cursor-default bg-scrim"
           on:click={requestClose}
         ></button>
       {:else}
-        <div class="absolute inset-0 h-full w-full bg-scrim backdrop-blur-sm" aria-hidden="true"></div>
+        <div class="absolute inset-0 h-full w-full bg-scrim" aria-hidden="true"></div>
       {/if}
     </div>
     <div
@@ -161,9 +162,9 @@
       class="ui-sheet absolute inset-x-0 bottom-0 mx-auto flex w-full max-w-lg flex-col rounded-t-ui border border-b-0 border-line bg-canvas text-ink shadow-overlay outline-none {snaps[
         snap
       ] || snaps.auto} {className}"
-      style="padding-bottom: var(--ui-safe-bottom); transform: translateY({dragOffset}px);{dragStart === null
-        ? ''
-        : ' transition: none;'}"
+      style="padding-bottom: var(--ui-safe-bottom);{dragOffset
+        ? ` transform: translateY(${dragOffset}px);`
+        : ''}{dragStart === null ? '' : ' transition: none;'}"
     >
       <div
         role="separator"

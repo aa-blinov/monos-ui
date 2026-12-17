@@ -1,12 +1,12 @@
 # @monos/ui
 
-A Svelte component kit for Svelte 4 and 5: 150 components, a Tailwind preset, and a plain-CSS token layer with six themes in light and dark. The tokens work without Svelte or Tailwind; the components are source files that your bundler compiles.
+A Svelte component kit for Svelte 4 and 5: 162 components, a Tailwind preset, and a plain-CSS token layer with six themes in light and dark. The tokens work without Svelte or Tailwind; the components are source files that your bundler compiles.
 
 [![test](https://github.com/aa-blinov/monos-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/aa-blinov/monos-ui/actions/workflows/ci.yml) [![the gallery](https://img.shields.io/badge/gallery-live-7a9e9f)](https://aa-blinov.github.io/monos-ui/)
 
 The interface kit extracted from [Monos](https://github.com/aa-blinov/monos): warm paper, one radius, ranked buttons and a focus ring that belongs to the theme. The design system itself, in one page: [DESIGN.md](DESIGN.md).
 
-> **Status:** 3.9.0, source distribution with TypeScript declarations. Runs on Svelte 4 and on Svelte 5 (legacy mode, also inside a runes app). Not on npm yet; install from this repository.
+> **Status:** 3.10.0, source distribution with TypeScript declarations. Runs on Svelte 4 and on Svelte 5 (legacy mode, also inside a runes app). Not on npm yet; install from this repository.
 
 **Live gallery:** [aa-blinov.github.io/monos-ui](https://aa-blinov.github.io/monos-ui/)
 
