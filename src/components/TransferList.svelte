@@ -107,19 +107,17 @@
     <ul class="m-0 h-48 list-none space-y-0.5 overflow-y-auto p-1.5">
       {#each filteredAvailable as item (item.value)}
         <li>
-          <label
-            class="flex min-h-8 cursor-pointer items-center gap-2 rounded-[calc(var(--ui-radius)-2px)] px-2 text-sm text-ink-soft transition-colors duration-fast hover:bg-surface hover:text-ink max-sm:min-h-11 touch:min-h-11 {item.disabled ||
-            disabled
-              ? 'cursor-not-allowed opacity-40'
-              : ''}"
+          <div
+            class="flex min-h-8 items-center rounded-[calc(var(--ui-radius)-2px)] px-2 text-sm text-ink-soft transition-colors duration-fast hover:bg-surface hover:text-ink max-sm:min-h-11 touch:min-h-11"
           >
             <Checkbox
               checked={leftChecked.includes(item.value)}
               disabled={disabled || item.disabled}
               on:change={() => (leftChecked = toggle(leftChecked, item.value))}
-            />
-            <span class="min-w-0 truncate">{item.label ?? item.value}</span>
-          </label>
+            >
+              <span class="min-w-0 truncate">{item.label ?? item.value}</span>
+            </Checkbox>
+          </div>
         </li>
       {:else}
         <li class="px-2 py-6 text-center text-xs text-ink-faint">{emptyLabel}</li>
@@ -180,19 +178,17 @@
     <ul class="m-0 h-48 list-none space-y-0.5 overflow-y-auto p-1.5">
       {#each filteredChosen as item (item.value)}
         <li>
-          <label
-            class="flex min-h-8 cursor-pointer items-center gap-2 rounded-[calc(var(--ui-radius)-2px)] px-2 text-sm text-ink-soft transition-colors duration-fast hover:bg-surface hover:text-ink max-sm:min-h-11 touch:min-h-11 {item.disabled ||
-            disabled
-              ? 'cursor-not-allowed opacity-40'
-              : ''}"
+          <div
+            class="flex min-h-8 items-center rounded-[calc(var(--ui-radius)-2px)] px-2 text-sm text-ink-soft transition-colors duration-fast hover:bg-surface hover:text-ink max-sm:min-h-11 touch:min-h-11"
           >
             <Checkbox
               checked={rightChecked.includes(item.value)}
               disabled={disabled || item.disabled}
               on:change={() => (rightChecked = toggle(rightChecked, item.value))}
-            />
-            <span class="min-w-0 truncate">{item.label ?? item.value}</span>
-          </label>
+            >
+              <span class="min-w-0 truncate">{item.label ?? item.value}</span>
+            </Checkbox>
+          </div>
         </li>
       {:else}
         <li class="px-2 py-6 text-center text-xs text-ink-faint">{emptyLabel}</li>
