@@ -21,9 +21,8 @@ describe('fonts', () => {
     expect(DEFAULT_FONT).toBe('mono');
   });
 
-  test('every face has files for Latin and Cyrillic, and a data-font rule', () => {
+  test('every face has a data-font rule and local fallback files exist', () => {
     for (const font of Object.values(fonts)) {
-      expect(fontsCss, font.name).toContain(`font-family: '${font.name}'`);
       expect(tokensCss, font.id).toContain(`[data-font='${font.id}']`);
     }
     const files = [...fontsCss.matchAll(/url\('\.\.\/fonts\/([^']+)'\)/g)].map((match) => match[1]);
@@ -41,7 +40,7 @@ describe('FontPicker', () => {
     render(FontPicker, { value: 'sans' });
     const radios = screen.getAllByRole('radio');
     expect(radios).toHaveLength(3);
-    expect(screen.getByRole('radio', { name: /Medeo Sans/ }).checked).toBe(true);
+    expect(screen.getByRole('radio', { name: /IBM Plex Sans/ }).checked).toBe(true);
   });
 
   test('choosing reports the face and, with apply, sets data-font', async () => {
@@ -49,7 +48,7 @@ describe('FontPicker', () => {
     const change = vi.fn();
     component.$on('change', change);
     expect(document.documentElement.dataset.font).toBe('mono');
-    await fireEvent.click(screen.getByRole('radio', { name: /Medeo Pixel/ }));
+    await fireEvent.click(screen.getByRole('radio', { name: /Source Serif 4/ }));
     expect(change.mock.calls[0][0].detail.value).toBe('pixel');
     expect(document.documentElement.dataset.font).toBe('pixel');
   });

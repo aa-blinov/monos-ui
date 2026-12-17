@@ -5,7 +5,8 @@
   export let hint = '';
 </script>
 
-<div {id} class="mt-20 scroll-mt-20 border-t border-line pt-6">
+<div {id} class="{index === 1 ? 'mt-8' : 'mt-24'} scroll-mt-20">
+  <div class="mb-4 h-0.5 w-8 rounded-full bg-accent" aria-hidden="true"></div>
   <p class="text-whisper uppercase tracking-widest text-ink-faint">Part {index}</p>
   <h2 class="mt-1 text-2xl font-bold tracking-tight">{name}</h2>
   {#if hint}

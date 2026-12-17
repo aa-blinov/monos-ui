@@ -160,7 +160,7 @@
             aria-checked={item.checked === undefined ? undefined : item.checked ? 'true' : 'false'}
             aria-disabled={item.disabled ? 'true' : undefined}
             tabindex={item.disabled ? -1 : undefined}
-            class="flex min-h-8 w-full items-center gap-2.5 rounded-ui px-3 text-start text-sm outline-none transition-colors duration-fast max-sm:min-h-11 touch:min-h-11 focus:bg-surface focus:text-ink forced-colors:focus:outline forced-colors:focus:outline-2 forced-colors:focus:-outline-offset-2 forced-colors:focus:outline-[Highlight] {item.class ||
+            class="flex min-h-8 w-full items-center gap-2.5 rounded-[calc(var(--ui-radius)-2px)] px-3 text-start text-sm outline-none transition-colors duration-fast max-sm:min-h-11 touch:min-h-11 focus:bg-surface focus:text-ink forced-colors:focus:outline forced-colors:focus:outline-2 forced-colors:focus:-outline-offset-2 forced-colors:focus:outline-[Highlight] {item.class ||
               ''} {item.danger
               ? 'text-danger-text hover:bg-[color-mix(in_srgb,var(--ui-danger)_10%,transparent)] hover:text-danger-text'
               : 'text-ink-soft hover:bg-surface hover:text-ink'} {item.disabled ? 'cursor-not-allowed opacity-30' : ''}"

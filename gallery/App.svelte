@@ -351,65 +351,59 @@
 </nav>
 
 <div id="top" class="mx-auto max-w-7xl px-6 pb-10 pt-10">
-  <header class="grid gap-6 border-b border-line pb-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-    <div class="min-w-0">
-      <h1 class="text-3xl font-bold tracking-tight">The desk, as a kit</h1>
-      <p class="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
-        Warm paper, one radius, ranked buttons and a quiet focus ring. Pick a palette and a mode; everything below is
-        drawn from the same tokens.
-      </p>
-      <div class="mt-5 flex min-w-0 max-w-full items-center gap-2">
+  <header class="pb-8">
+    <h1 class="text-3xl font-bold tracking-tight">The desk, as a kit</h1>
+    <p class="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
+      Warm paper, one radius, ranked buttons and a quiet focus ring. Pick a palette and a mode; everything below is
+      drawn from the same tokens.
+    </p>
+    <div class="mt-5 flex flex-wrap items-center gap-2">
+      <div class="flex min-w-0 flex-1 items-center gap-2">
         <!-- A block that scrolls sideways must take keyboard focus (WCAG 2.1.1). -->
         <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
         <code
           tabindex="0"
           dir="ltr"
           aria-label="Install command"
-          class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-ui border bg-surface px-3 py-2 font-mono text-xs text-ink-soft {copied
+          class="flex h-9 min-w-0 flex-1 items-center overflow-x-auto whitespace-nowrap rounded-ui border bg-surface px-3 font-mono text-xs text-ink-soft {copied
             ? '!border-accent-text'
             : 'border-line'}">{INSTALL}</code
         >
         <Button
           variant="secondary"
-          size="sm"
-          class={copied ? '!border-accent-text !text-accent-text' : ''}
+          size="md"
+          class="h-9 shrink-0 {copied ? '!border-accent-text !text-accent-text' : ''}"
           on:click={copyInstall}>{copied ? 'Copied' : 'Copy'}</Button
         >
         <span class="sr-only" aria-live="polite">{copied ? 'Install command copied' : ''}</span>
       </div>
-      <p class="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-whisper uppercase tracking-widest text-ink-faint">
-        <span>{componentCount} components</span>
-        <span>6 themes · 2 modes</span>
-        <span>Svelte 4 + 5 · RTL ready</span>
-      </p>
-    </div>
 
-    <details class="group w-full lg:justify-self-end">
-      <summary
-        class="flex cursor-pointer list-none items-center justify-between gap-3 rounded-ui border border-line-control bg-surface px-3 py-2 text-xs text-ink-soft outline-none transition-colors duration-fast hover:border-ink-faint focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-focus)] [&::-webkit-details-marker]:hidden"
-      >
-        <span class="font-bold uppercase tracking-widest text-ink">Preview settings</span>
-        <span class="truncate text-ink-faint" dir="auto"
-          >{themes[theme].name} · {mode === 'system' ? 'System' : mode === 'dark' ? 'Dark' : 'Light'}</span
+      <details class="group relative w-full shrink-0 sm:w-auto">
+        <summary
+          class="flex h-9 cursor-pointer list-none items-center justify-between gap-3 rounded-ui border border-line-control bg-surface px-3 text-xs text-ink-soft outline-none transition-colors duration-fast hover:border-ink-faint focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-focus)] [&::-webkit-details-marker]:hidden"
         >
-        <svg
-          class="h-3.5 w-3.5 shrink-0 text-ink-soft transition-transform duration-fast group-open:rotate-180"
-          viewBox="0 0 12 12"
-          fill="none"
-          aria-hidden="true"
+          <span class="font-bold uppercase tracking-widest text-ink">Preview settings</span>
+          <span class="truncate text-ink-faint" dir="auto"
+            >{themes[theme].name} · {mode === 'system' ? 'System' : mode === 'dark' ? 'Dark' : 'Light'}</span
+          >
+          <svg
+            class="h-3.5 w-3.5 shrink-0 text-ink-soft transition-transform duration-fast group-open:rotate-180"
+            viewBox="0 0 12 12"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M3 4.5 6 7.5 9 4.5"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </summary>
+        <div
+          class="mt-2 grid gap-3 rounded-ui border border-line bg-canvas p-3 shadow-overlay sm:absolute sm:end-0 sm:top-full sm:z-20 sm:w-80"
         >
-          <path
-            d="M3 4.5 6 7.5 9 4.5"
-            stroke="currentColor"
-            stroke-width="1.4"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-      </summary>
-      <div
-        class="mt-3 grid gap-3 rounded-ui border border-line bg-canvas p-3 shadow-rest sm:grid-cols-2 lg:grid-cols-1"
-      >
         <Select
           label="Theme"
           bind:value={theme}
@@ -445,12 +439,18 @@
           size="sm"
         />
       </div>
-    </details>
+      </details>
+    </div>
+    <p class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-whisper uppercase tracking-widest text-ink-faint">
+      <span>{componentCount} components</span>
+      <span>6 themes · 2 modes</span>
+      <span>Svelte 4 + 5 · RTL ready</span>
+    </p>
   </header>
 
   <div class="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
     <aside class="hidden lg:block">
-      <nav class="sticky top-16 max-h-[calc(100vh-5rem)] overflow-y-auto pb-8 pt-8 pe-2" aria-label="Sections">
+      <nav class="gallery-sidebar-scroll sticky top-16 max-h-[calc(100vh-5rem)] overflow-y-auto pb-8 pt-8 pe-2" aria-label="Sections">
         <div class="mb-5">
           <SearchField
             bind:value={search}
@@ -460,12 +460,12 @@
             size="sm"
           />
           <div
-            class="mt-2 flex items-center justify-between gap-2 text-whisper uppercase tracking-widest text-ink-faint"
+            class="mt-2 flex items-center justify-between gap-2 whitespace-nowrap text-whisper uppercase tracking-wider text-ink-faint"
           >
-            <span aria-live="polite">{search ? `${resultCount} found` : 'Jump to a section'}</span>
+            <span aria-live="polite">{search ? `${resultCount} found` : 'Sections'}</span>
             <a
               href="https://github.com/aa-blinov/monos-ui/blob/main/docs/components.md"
-              class="transition-colors duration-fast hover:text-accent-text">API docs</a
+              class="shrink-0 transition-colors duration-fast hover:text-accent-text">API docs</a
             >
           </div>
         </div>

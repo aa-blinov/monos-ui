@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.9.0
+
+Visual polish, calmer contrast across all six themes, updated typography preset, and smoother Lightbox zoom.
+
+### Changed
+
+- **Themes (`src/themes.js`, `src/styles/themes.css`):** separated `surface2` and `line` across all 12 palettes, brought `surface / line` borders into a calm `1.37-1.58` corridor, restored descending `ink > inkSoft > inkFaint` hierarchy (all clearing AA), and softened harsh peak glare on dark themes.
+- **Typography (`src/fonts.js`, `src/styles/tokens.css`, `gallery/index.html`):** updated the three-face preset to `JetBrains Mono` (default), `IBM Plex Sans`, and `Source Serif 4`.
+- **`Table`:** added RTL-safe vertical column dividers (`divide-x divide-line rtl:divide-x-reverse`) and `tabular-nums` for aligned numeric columns.
+- **`SegmentedControl` and `Menu`:** concentric inner border radii (`calc(var(--ui-radius) - 2px)`).
+- **`Spinner`:** respects `prefers-reduced-motion` via `motion-reduce:animate-none`.
+- **Gallery:** replaced full-width section rules with spacing and a short accent mark, aligned the hero install/copy/settings row on one line, hid the sidebar scrollbar until hover, and collapsed `LandingSection` code recipes under `Show code`.
+
+### Fixed
+
+- **`Lightbox`:** deferred `setPointerCapture` until drag or pinch begins so double-click zoom works reliably on the first open, enabled smooth GPU-accelerated wheel zoom without transition lag, and kept the Expo-out curve for double-click and button zoom.
+
 ## 3.8.4
 
 A real-browser pass over the gallery at phone to desktop widths, in both reading directions, found one defect left from the 3.5.3 work.

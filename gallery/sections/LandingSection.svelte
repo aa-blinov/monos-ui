@@ -244,7 +244,12 @@
         />
       </div>
     </div>
-    <CodeBlock class="mt-3" code={code.hero} language="svelte" maxHeight="14rem" label="Hero markup" />
+    <details class="mt-3">
+      <summary class="cursor-pointer select-none text-xs text-ink-faint transition-colors duration-fast hover:text-ink"
+        >Show code</summary
+      >
+      <CodeBlock class="mt-2" code={code.hero} language="svelte" maxHeight="14rem" label="Hero markup" />
+    </details>
   </div>
 
   <!-- Feature grid -->
@@ -266,7 +271,12 @@
         {/each}
       </ul>
     </div>
-    <CodeBlock class="mt-3" code={code.features} language="svelte" maxHeight="14rem" label="Feature grid markup" />
+    <details class="mt-3">
+      <summary class="cursor-pointer select-none text-xs text-ink-faint transition-colors duration-fast hover:text-ink"
+        >Show code</summary
+      >
+      <CodeBlock class="mt-2" code={code.features} language="svelte" maxHeight="14rem" label="Feature grid markup" />
+    </details>
   </div>
 
   <!-- Logo cloud -->
@@ -282,7 +292,12 @@
         {/each}
       </ul>
     </div>
-    <CodeBlock class="mt-3" code={code.logos} language="svelte" maxHeight="14rem" label="Logo cloud markup" />
+    <details class="mt-3">
+      <summary class="cursor-pointer select-none text-xs text-ink-faint transition-colors duration-fast hover:text-ink"
+        >Show code</summary
+      >
+      <CodeBlock class="mt-2" code={code.logos} language="svelte" maxHeight="14rem" label="Logo cloud markup" />
+    </details>
   </div>
 
   <!-- Pricing -->
@@ -304,7 +319,12 @@
         label="Plans for the notes app"
       />
     </div>
-    <CodeBlock class="mt-3" code={code.pricing} language="svelte" maxHeight="14rem" label="Pricing markup" />
+    <details class="mt-3">
+      <summary class="cursor-pointer select-none text-xs text-ink-faint transition-colors duration-fast hover:text-ink"
+        >Show code</summary
+      >
+      <CodeBlock class="mt-2" code={code.pricing} language="svelte" maxHeight="14rem" label="Pricing markup" />
+    </details>
   </div>
 
   <!-- Testimonials -->
@@ -324,7 +344,12 @@
     <div class="mt-3 rounded-ui border border-line bg-canvas p-6 sm:p-10">
       <Testimonials items={quotes} layout={quoteLayout} label="What customers say" />
     </div>
-    <CodeBlock class="mt-3" code={code.quotes} language="svelte" maxHeight="14rem" label="Testimonials markup" />
+    <details class="mt-3">
+      <summary class="cursor-pointer select-none text-xs text-ink-faint transition-colors duration-fast hover:text-ink"
+        >Show code</summary
+      >
+      <CodeBlock class="mt-2" code={code.quotes} language="svelte" maxHeight="14rem" label="Testimonials markup" />
+    </details>
   </div>
 
   <!-- FAQ -->
@@ -337,7 +362,12 @@
       </div>
       <Accordion items={faq} label="Questions about the notes app" headingLevel={5} />
     </div>
-    <CodeBlock class="mt-3" code={code.faq} language="svelte" maxHeight="14rem" label="Questions markup" />
+    <details class="mt-3">
+      <summary class="cursor-pointer select-none text-xs text-ink-faint transition-colors duration-fast hover:text-ink"
+        >Show code</summary
+      >
+      <CodeBlock class="mt-2" code={code.faq} language="svelte" maxHeight="14rem" label="Questions markup" />
+    </details>
   </div>
 
   <!-- CTA band and newsletter -->
@@ -352,7 +382,12 @@
           <Button size="lg" variant="secondary">Talk to us</Button>
         </div>
       </div>
-      <CodeBlock class="mt-3" code={code.cta} language="svelte" maxHeight="14rem" label="Call to action markup" />
+      <details class="mt-3">
+        <summary class="cursor-pointer select-none text-xs text-ink-faint transition-colors duration-fast hover:text-ink"
+          >Show code</summary
+        >
+        <CodeBlock class="mt-2" code={code.cta} language="svelte" maxHeight="14rem" label="Call to action markup" />
+      </details>
     </div>
     <div class="min-w-0">
       <h3 class="text-sm font-bold">Newsletter</h3>
@@ -377,7 +412,12 @@
           </Notice>
         {/if}
       </div>
-      <CodeBlock class="mt-3" code={code.newsletter} language="svelte" maxHeight="14rem" label="Newsletter markup" />
+      <details class="mt-3">
+        <summary class="cursor-pointer select-none text-xs text-ink-faint transition-colors duration-fast hover:text-ink"
+          >Show code</summary
+        >
+        <CodeBlock class="mt-2" code={code.newsletter} language="svelte" maxHeight="14rem" label="Newsletter markup" />
+      </details>
     </div>
   </div>
 </section>

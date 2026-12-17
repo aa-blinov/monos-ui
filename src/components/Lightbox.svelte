@@ -64,6 +64,8 @@
   let panX = 0;
   let panY = 0;
   let gesturing = false;
+  let wheeling = false;
+  let wheelTimer = null;
 
   $: count = items.length;
   $: if (count && index > count - 1) index = count - 1;
@@ -125,6 +127,7 @@
 
   onDestroy(() => {
     clearTimeout(tapTimer);
+    clearTimeout(wheelTimer);
     if (!wasOpen) return;
     wasOpen = false;
     closeOverlay(token);
@@ -270,9 +273,9 @@
   function onPointerDown(event) {
     if ((event.button !== undefined && event.button > 0) || fromControl(event)) return;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    stage?.setPointerCapture?.(event.pointerId);
     gesturing = true;
     if (pointers.size === 2) {
+      stage?.setPointerCapture?.(event.pointerId);
       const [a, b] = [...pointers.values()];
       pinch = { distance: distance(a, b) || 1, zoom };
       start = null;
@@ -292,7 +295,10 @@
     if (!start) return;
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
-    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) start.moved = true;
+    if (!start.moved && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) {
+      start.moved = true;
+      stage?.setPointerCapture?.(event.pointerId);
+    }
     if (zoomed) [panX, panY] = clampPan(start.panX + dx, start.panY + dy);
   }
 
@@ -342,14 +348,18 @@
     toggleZoom({ x: event.clientX, y: event.clientY });
   }
 
-  // A trackpad pinch arrives as a wheel with Control held; a plain wheel is left to the page.
+  // The lightbox locks page scroll, so both mouse wheel and trackpad pinch zoom the picture.
   function onWheel(event) {
-    if (!event.ctrlKey) return;
+    if (isVideo) return;
     event.preventDefault();
-    setZoom(zoom * Math.exp(-event.deltaY / 100), { x: event.clientX, y: event.clientY });
+    wheeling = true;
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => (wheeling = false), 120);
+    const scale = event.ctrlKey ? 100 : 260;
+    setZoom(zoom * Math.exp(-event.deltaY / scale), { x: event.clientX, y: event.clientY });
   }
 
-  $: still = gesturing || reducedMotion();
+  $: still = gesturing || wheeling || reducedMotion();
 </script>
 
 <svelte:window on:keydown={onKeydown} />
@@ -464,7 +474,9 @@
             height={item.height || undefined}
             draggable="false"
             class="ui-lightbox-picture block h-auto max-h-full w-auto max-w-full select-none object-contain"
-            style="transform: translate({panX}px, {panY}px) scale({zoom});{still ? ' transition: none;' : ''}"
+            style="transform: translate3d({panX}px, {panY}px, 0) scale({zoom}); will-change: transform;{still
+              ? ' transition: none;'
+              : ''}"
             in:fade
           />
         {/if}

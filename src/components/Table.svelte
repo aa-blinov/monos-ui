@@ -355,14 +355,14 @@
   on:scroll={(event) => virtual && (scrollTop = event.currentTarget.scrollTop)}
 >
   <table
-    class="w-full border-collapse text-start text-sm text-ink {resizable ? 'table-fixed' : ''}"
+    class="w-full border-collapse text-start text-sm tabular-nums text-ink {resizable ? 'table-fixed' : ''}"
     aria-rowcount={virtual ? items.length + 1 : undefined}
   >
     {#if caption}
       <caption class="sr-only">{caption}</caption>
     {/if}
     <thead class="{stickyHeader ? 'sticky top-0 z-10' : ''} bg-canvas">
-      <tr class="border-b border-line" aria-rowindex={virtual ? 1 : undefined}>
+      <tr class="divide-x divide-line rtl:divide-x-reverse border-b border-line" aria-rowindex={virtual ? 1 : undefined}>
         {#if selectable}
           <th scope="col" class="w-10 px-3 {pads[density] || pads.comfortable}">
             <Checkbox
@@ -524,7 +524,7 @@
             </tr>
           {:else}
             <tr
-              class="border-b border-line last:border-b-0 hover:bg-surface"
+              class="divide-x divide-line rtl:divide-x-reverse border-b border-line last:border-b-0 hover:bg-surface"
               aria-rowindex={virtual ? item.position + 2 : undefined}
               style={virtual ? `height: ${rowHeight}px` : undefined}
             >

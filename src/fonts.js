@@ -7,24 +7,24 @@
 export const fonts = {
   mono: {
     id: 'mono',
-    name: 'Medeo Mono',
+    name: 'JetBrains Mono',
     category: 'Monospace',
-    note: 'The default: code and prose in one grid',
-    family: "'Medeo Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
+    note: 'The default: crisp code and prose in one grid',
+    family: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
   },
   sans: {
     id: 'sans',
-    name: 'Medeo Sans',
+    name: 'IBM Plex Sans',
     category: 'Sans serif',
-    note: 'A neutral interface face for long reading',
-    family: "'Medeo Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif",
+    note: 'A warm editorial interface face for long reading',
+    family: "'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif",
   },
   pixel: {
     id: 'pixel',
-    name: 'Medeo Pixel',
-    category: 'Display',
-    note: 'A dot-grid face for headings and moods',
-    family: "'Medeo Pixel', ui-monospace, SFMono-Regular, Menlo, monospace",
+    name: 'Source Serif 4',
+    category: 'Serif',
+    note: 'An optical-size screen serif for long reading',
+    family: "'Source Serif 4', Georgia, 'Times New Roman', serif",
   },
 };
 

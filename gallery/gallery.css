@@ -11,3 +11,19 @@ main section > h2 + p {
   font-size: 0.875rem;
   line-height: 1.6;
 }
+
+.gallery-sidebar-scroll {
+  scrollbar-color: transparent transparent;
+}
+
+.gallery-sidebar-scroll:hover {
+  scrollbar-color: var(--ui-line) transparent;
+}
+
+.gallery-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: transparent;
+}
+
+.gallery-sidebar-scroll:hover::-webkit-scrollbar-thumb {
+  background: var(--ui-line);
+}

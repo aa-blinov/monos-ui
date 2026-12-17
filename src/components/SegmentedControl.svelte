@@ -68,7 +68,7 @@
       disabled={disabled || option.disabled}
       class="relative inline-flex min-w-0 items-center justify-center transition-colors duration-fast focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--ui-focus)] disabled:cursor-not-allowed disabled:opacity-30 {wrap
         ? ''
-        : 'h-full'} {pill ? 'rounded-full' : 'rounded-ui'} {wrap
+        : 'h-full'} {pill ? 'rounded-full' : 'rounded-[calc(var(--ui-radius)-2px)]'} {wrap
         ? 'whitespace-normal break-words text-center leading-tight py-1'
         : 'whitespace-nowrap uppercase tracking-widest'} {full ? 'flex-1' : ''} {sizes[size] || sizes.md} {value ===
       option.value
@@ -82,7 +82,7 @@
         <span
           class="absolute inset-0 {pill
             ? 'rounded-full bg-ink'
-            : 'rounded-ui bg-[color-mix(in_srgb,var(--ui-accent)_12%,transparent)] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ui-accent)_45%,transparent)]'}"
+            : 'rounded-[calc(var(--ui-radius)-2px)] bg-[color-mix(in_srgb,var(--ui-accent)_12%,transparent)] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ui-accent)_45%,transparent)]'}"
           in:receive={{ key: 'marker' }}
           out:send={{ key: 'marker' }}
           aria-hidden="true"
